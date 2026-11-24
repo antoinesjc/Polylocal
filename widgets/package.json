@@ -12,6 +12,9 @@
   "devDependencies": {
     "d3-geo": "^3.1.1",
     "esbuild": "^0.24.0",
+    "playwright-core": "^1.65.1",
+    "postcss": "^8.5.33",
+    "postcss-prefix-selector": "^1.16.1",
     "topojson-client": "^3.1.0",
     "topojson-simplify": "^3.0.3",
     "world-atlas": "^2.0.2"
