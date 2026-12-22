@@ -1,0 +1,27 @@
+{
+  // polylocal.eu on Cloudflare: static pages from ./site (built by `npm run site` in widgets/),
+  // plus /api/contact and /api/subscribe for the forms. Every push to main redeploys it (Workers Builds).
+  "name": "polylocal",
+  "compatibility_date": "2026-12-15",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "vars": {
+    // Hosts that search engines may index. Every other host (new.polylocal.eu, *.workers.dev)
+    // is sent with "noindex" and a robots.txt that blocks everything.
+    "INDEXED_HOSTS": "polylocal.eu"
+  },
+  // Contact form messages and newsletter sign-ups (Cloudflare dashboard > Storage & databases > D1 > polylocal-site)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "polylocal-site", "database_id": "d3d935e0-1b8b-4138-8231-91b630721e5e" }
+  ],
+  // Test address while polylocal.eu still runs on Odoo. Add polylocal.eu and www.polylocal.eu here to switch over.
+  "routes": [
+    { "pattern": "new.polylocal.eu", "custom_domain": true }
+  ]
+}
