@@ -34,8 +34,10 @@ async function subscribe(request, env) {
 }
 
 // Old Odoo addresses that have no page of their own on the new site (English path, without /zh_TW).
+// Only used when no file matches, so the case studies and event pages keep their own addresses.
 function legacy(path) {
-  if (path === '/blog' || /^\/blog\/(case-studies-11|polylocal-updates-4|b2b-14|taiwan-market-trends-15)(\/page\/\d+)?\/?$/.test(path) || path.startsWith('/blog/tag/')) return '/insight';
+  // Blog listings, tags and older posts that were not carried over all land on Insights
+  if (path === '/blog' || path.startsWith('/blog/')) return '/insight';
   if (path === '/insights') return '/insight';
   if (path === '/contact' || path === '/contact-us') return '/contactus';
   if (path === '/about') return '/about-us';
