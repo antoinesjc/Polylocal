@@ -152,7 +152,7 @@ export const AGENCY = {
     results: {
       title: '我们的自有品牌，一年内\u200b积累八万名学习者',
       body: ['Mandarin Zest 是我们的在线中文学习品牌。从品牌、社交媒体、邮件营销、网店到会员 App，全部由我们打造。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
-      link: ['阅读 Mandarin Zest 案例（繁体中文）', `/zh_TW${CASE}`], alt: 'Mandarin Zest Club App 的两个界面',
+      link: ['阅读 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的两个界面',
     },
     team: {
       title: '你跟我们说中文，我们跟买家说他们的语言',

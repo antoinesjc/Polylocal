@@ -36,6 +36,8 @@ async function subscribe(request, env) {
 // Old Odoo addresses that have no page of their own on the new site (English path, without /zh_TW).
 // Only used when no file matches, so the case studies and event pages keep their own addresses.
 function legacy(path) {
+  // Pages of the site before December 2026
+  if (['/digital-marketing', '/b2b-lead-generation', '/pricing'].includes(path)) return '/services';
   // Blog listings, tags and older posts that were not carried over all land on Insights
   if (path === '/blog' || path.startsWith('/blog/')) return '/insight';
   if (path === '/insights') return '/insight';
@@ -74,8 +76,8 @@ async function route(request, env, url, indexed) {
 
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404) return asset;
-  const zh = p.startsWith('/zh_TW/');
-  const to = legacy(zh ? p.slice(6) : p.replace(/\/$/, '') || '/');
-  if (to) return Response.redirect(`${url.origin}${zh ? `/zh_TW${to === '/' ? '' : to}` : to}`, 301);
+  const zh = (p.match(/^\/zh_(?:TW|CN)(?=\/)/) || [''])[0];
+  const to = legacy(p.slice(zh.length).replace(/\/$/, '') || '/');
+  if (to) return Response.redirect(`${url.origin}${zh && to === '/' ? zh : zh + to}`, 301);
   return asset;
 }

@@ -1,5 +1,22 @@
 // Services: a row of squares. A click opens the matching panel (one at a time).
 // The drawings play one after the other, twice, once the row is on screen; then on hover or click.
+// Inner pages: drawings marked data-art play when they come into view, up to three times, and on hover.
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return;
+  function run(el) { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); }
+  document.querySelectorAll('[data-art]').forEach(function (el) {
+    var n = 0, t, o = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) { clearInterval(t); return; }
+      if (n < 3) { run(el); n += 1; clearInterval(t); t = setInterval(function () { if (n >= 3) { clearInterval(t); return; } run(el); n += 1; }, 4200); }
+    }, { threshold: 0.4 });
+    o.observe(el);
+    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') run(el); });
+  });
+  document.querySelectorAll('[data-seen]').forEach(function (el) {
+    var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { el.classList.add('seen'); o.disconnect(); } }, { threshold: 0.4 });
+    o.observe(el);
+  });
+})();
 (function () {
   var box = document.querySelector('.services');
   if (!box) return;

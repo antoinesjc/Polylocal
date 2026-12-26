@@ -3,31 +3,51 @@
 import { AGENCY } from './agency-text.js';
 import MAP from './dot-map.js';
 import { serviceArt } from './agency-art.js';
+import { PAGES, SLUGS } from './agency-pages-text.js';
 
 // Photos used on the homepage. Swap them here.
 const PHOTOS = {
-  asia: '/assets/photos/taipei-101-street.jpg',
-  europe: '/assets/photos/brussels-grand-place.jpg',
+  asia: '/assets/agency/gear.jpg',
+  europe: '/assets/agency/buyer.jpg',
 };
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const logo = (file, alt, h) => `<img src="/assets/logos/${file}" alt="${esc(alt)}" style="height:${h}px" loading="lazy">`;
 
-export function agencyHome(lang, href) {
-  const t = AGENCY[lang];
-  const H = t.hero;
+export function mapSvg(H) {
   // Map: Taipei to Brussels, over Europe and Greater China in colour, plus Singapore.
   const [tx, ty] = MAP.cities.taipei; const [bx, by] = MAP.cities.brussels;
   const [sx, sy] = MAP.cities.singapore;
   const route = `M${tx} ${ty}Q${((tx + bx) / 2).toFixed(0)} ${((ty + by) / 2 - Math.hypot(tx - bx, ty - by) * 0.3).toFixed(0)} ${bx} ${by}`;
   const pin = (x, y, dx, dy, name, cls) => `<g class="pin ${cls}"><circle cx="${x}" cy="${y}" r="9"/><text x="${x + dx}" y="${y + dy}"${dx ? '' : ' text-anchor="middle"'}>${esc(name)}</text></g>`;
-  const map = `<svg class="map" viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="${esc(H.map)}">
+  return `<svg class="map" viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="${esc(H.map)}">
     <defs><radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(700 300) scale(640 400)"><stop offset=".35" stop-color="#465D68"/><stop offset="1" stop-color="#465D68" stop-opacity="0"/></radialGradient></defs>
     <path class="dots" stroke="url(#fade)" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/><path class="dots asia" d="${MAP.dots.asia}"/>
     <g class="sg"><circle cx="${sx}" cy="${sy}" r="6"/><text x="${sx + 14}" y="${sy + 6}">${esc(H.cities.singapore)}</text></g>
     <path class="route-base" d="${route}"/><path class="route" d="${route}"/>
     ${pin(bx, by, 0, 38, H.cities.brussels, 'below')}${pin(tx, ty, 20, 8, H.cities.taipei, 'beside')}
   </svg>`;
+}
+
+export function auditForm(lang) {
+  const A = AGENCY[lang].audit; const f = A.f;
+  return `<form class="a-form" data-form="contact" novalidate>
+    <input type="hidden" name="subject" value="${esc(f.subject)}">
+    <label>${esc(f.name)}<input name="name" autocomplete="name" required></label>
+    <label>${esc(f.company)}<input name="company" autocomplete="organization"></label>
+    <label class="full">${esc(f.email)}<input type="email" name="email" autocomplete="email" required></label>
+    <label class="full">${esc(f.message)}<textarea name="message" rows="4" minlength="5" required></textarea></label>
+    <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="full send"><button class="b b-main" type="submit">${esc(f.send)}</button><p class="pl-note" role="status"></p></div>
+    <p class="full fine">${esc(A.privacy)}</p>
+  </form>`;
+}
+
+export function agencyHome(lang, href) {
+  const t = AGENCY[lang];
+  const H = t.hero;
+  const U = PAGES[lang].ui;
+  const map = mapSvg(H);
 
   const hero = `<section class="hero"><div class="wrap">
   <div class="hero-copy"><h1>${esc(H.title)}</h1><p class="hero-lead">${esc(H.lead)}</p>
@@ -40,7 +60,7 @@ export function agencyHome(lang, href) {
   const services = `<section class="services" id="services"><div class="wrap">
   <h2>${esc(S.title)}</h2>
   <div class="s-line">${S.items.map(([name], i) => `<h3><button type="button" class="s-tile c${i + 1}" id="s-tile-${i + 1}" aria-expanded="true" aria-controls="s-panel-${i + 1}"><span class="art">${art[i]}</span><span class="s-name">${esc(name)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path class="v" d="M8 2v12"/></svg></span></button></h3>`).join('')}</div>
-  <div class="s-panels">${S.items.map(([, text, gets, note], i) => `<div class="s-panel c${i + 1}" id="s-panel-${i + 1}" role="region" aria-labelledby="s-tile-${i + 1}"><div class="s-in"><div class="s-pad"><div><p class="s-text">${esc(text)}</p>${note ? `<p class="s-note">${esc(note)}</p>` : ''}</div><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div></div></div>`).join('')}</div>
+  <div class="s-panels">${S.items.map(([, text, gets, note], i) => `<div class="s-panel c${i + 1}" id="s-panel-${i + 1}" role="region" aria-labelledby="s-tile-${i + 1}"><div class="s-in"><div class="s-pad"><div><p class="s-text">${esc(text)}</p>${note ? `<p class="s-note">${esc(note)}</p>` : ''}<a class="s-more" href="${href(`/services/${SLUGS[i]}`, lang)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(S.items[i][0]) && lang !== 'en' ? ` ${S.items[i][0]}` : S.items[i][0]))}</a></div><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div></div></div>`).join('')}</div>
 </div></section>`;
 
   const P = t.plan;
@@ -67,19 +87,10 @@ export function agencyHome(lang, href) {
   <div class="logos-row"><div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
 </div></section>`;
 
-  const A = t.audit; const f = A.f;
+  const A = t.audit;
   const audit = `<section class="audit" id="audit"><div class="wrap a-grid">
   <div><h2>${esc(A.title)}</h2><p>${esc(A.body)}</p><ul>${A.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
-  <form class="a-form" data-form="contact" novalidate>
-    <input type="hidden" name="subject" value="${esc(f.subject)}">
-    <label>${esc(f.name)}<input name="name" autocomplete="name" required></label>
-    <label>${esc(f.company)}<input name="company" autocomplete="organization"></label>
-    <label class="full">${esc(f.email)}<input type="email" name="email" autocomplete="email" required></label>
-    <label class="full">${esc(f.message)}<textarea name="message" rows="4" minlength="5" required></textarea></label>
-    <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="full send"><button class="b b-main" type="submit">${esc(f.send)}</button><p class="pl-note" role="status"></p></div>
-    <p class="full fine">${esc(A.privacy)}</p>
-  </form>
+  ${auditForm(lang)}
 </div></section>`;
 
   return `${hero}${services}${plan}${results}${team}${audit}`;
@@ -87,25 +98,28 @@ export function agencyHome(lang, href) {
 
 const LANG_LINKS = [['en', 'EN', 'English'], ['zh-TW', '繁', '繁體中文'], ['zh-CN', '简', '简体中文']];
 
-export function agencyHeader(lang, path, href) {
-  const n = AGENCY[lang].nav;
-  const at = (a) => (path === '/' ? a : `${href('/', lang)}${a}`);
-  const links = n.links.map(([l, a]) => `<a href="${at(a)}">${esc(l)}</a>`).join('');
-  const langs = LANG_LINKS.map(([l, s, full]) => `<a href="${href(path, l)}" hreflang="${l}" lang="${l}" title="${full}"${l === lang ? ' aria-current="true"' : ''}>${s}</a>`).join('');
+export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-CN']) {
+  const n = AGENCY[lang].nav; const P = PAGES[lang];
+  const on = (p) => (path === p || path.startsWith(`${p}/`) ? ' aria-current="page"' : '');
+  const links = P.nav.map(([l, p]) => `<a href="${href(p, lang)}"${on(p)}>${esc(l)}</a>`).join('');
+  const langs = LANG_LINKS.filter(([l]) => langsHere.includes(l)).map(([l, s, full]) => `<a href="${href(path, l)}" hreflang="${l}" lang="${l}" title="${full}"${l === lang ? ' aria-current="true"' : ''}>${s}</a>`).join('');
+  const cta = `<a class="pl-cta" href="${href('/contactus', lang)}">${esc(n.cta)}</a>`;
   return `<a class="skip" href="#main">${esc(n.skip)}</a>
 <header class="pl-page pl-head ag-head"><div class="wrap">
   <a class="pl-logo" href="${href('/', lang)}" aria-label="${esc(n.home)}"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"></a>
   <nav class="pl-nav" aria-label="${esc(n.label)}">${links}</nav>
-  <div class="pl-tools"><div class="ag-langs" role="group" aria-label="${esc(n.langs)}">${langs}</div><a class="pl-cta" href="${at('#audit')}">${esc(n.cta)}</a></div>
-  <details class="pl-menu"><summary><span class="bars" aria-hidden="true"></span>${esc(n.menu)}</summary><div class="pl-menu-panel">${links}<a class="pl-cta" href="${at('#audit')}">${esc(n.cta)}</a></div></details>
+  <div class="pl-tools"><div class="ag-langs" role="group" aria-label="${esc(n.langs)}">${langs}</div><a class="ag-login" href="/portal">${esc(P.login)}</a>${cta}</div>
+  <details class="pl-menu"><summary><span class="bars" aria-hidden="true"></span>${esc(n.menu)}</summary><div class="pl-menu-panel">${links}<a href="/portal">${esc(P.login)}</a>${cta}</div></details>
 </div></header>`;
 }
 
 export function agencyFooter(lang, href) {
-  const t = AGENCY[lang].footer;
+  const t = AGENCY[lang].footer; const P = PAGES[lang]; const S = AGENCY[lang].services.items;
+  const a = (p, l) => `<li><a href="${href(p, lang)}">${esc(l)}</a></li>`;
   return `<footer class="ag-foot"><div class="ag-foot-in">
-  <img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p>
-  <nav><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a><a href="https://www.linkedin.com/company/polylocal" rel="noopener">LinkedIn</a><a href="${href('/privacy-policy', lang)}">${esc(t.privacy)}</a></nav>
-  <p class="legal">© 2026 Polylocal OÜ</p>
+  <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a><br><a href="https://www.linkedin.com/company/polylocal" rel="noopener">LinkedIn</a></p></div>
+  <nav aria-label="${esc(P.nav[0][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
+  <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal">${esc(P.login)}</a></li></ul></nav>
+  <p class="legal">© 2026 Polylocal OÜ, Tallinn, Estonia <a href="${href('/privacy-policy', lang)}">${esc(t.privacy)}</a></p>
 </div></footer>`;
 }

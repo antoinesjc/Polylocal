@@ -15,31 +15,25 @@ import postcss from 'postcss';
 import prefixer from 'postcss-prefix-selector';
 import { ARTICLES } from '../src/articles/index.js';
 import BASE_CSS from '../src/shared/styles.js';
-import { SITE, NAV, SEO, FORMS, PRIVACY, NOT_FOUND } from '../src/site/config.js';
+import { SITE, NAV, SEO, FORMS, PRIVACY } from '../src/site/config.js';
 import CONTACT from '../src/contact/i18n.js';
 import FOOTER from '../src/footer/i18n.js';
 import { AGENCY } from '../src/site/agency-text.js';
 import { agencyHome, agencyHeader, agencyFooter } from '../src/site/agency-home.js';
+import { agencyPages, notFound } from '../src/site/agency-pages.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
 const OUT = join(ROOT, '../site');
 const PORT = 8766;
 const LANGS = ['en', 'zh-TW'];
 const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN' };
-// Pages already in the new three-language agency version. The others follow page by page.
+// Every page is in three languages, except the older articles.
 const AGENCY_LANGS = ['en', 'zh-TW', 'zh-CN'];
-const AGENCY_PATHS = ['/', '/privacy-policy'];
-const langsOf = (path) => (AGENCY_PATHS.includes(path) ? AGENCY_LANGS : LANGS);
+const langsOf = (path) => (Object.values(ARTICLES).some((a) => a.id !== 'mandarin-zest' && a.url === path) ? LANGS : AGENCY_LANGS);
 
-// Pages: English path, widget, extra attributes.
+// Older articles (still widgets): they stay online for search engines, but nothing links to them.
 const PAGES = [
-  { path: '/digital-marketing', widget: 'polylocal-digital-marketing' },
-  { path: '/b2b-lead-generation', widget: 'polylocal-lead-generation' },
-  { path: '/pricing', widget: 'polylocal-pricing' },
-  { path: '/insight', widget: 'polylocal-insights' },
-  { path: '/about-us', widget: 'polylocal-about' },
-  { path: '/contactus', widget: 'polylocal-contact' },
-  ...Object.values(ARTICLES).filter((a) => a.id !== 'redai').map((a) => ({ path: a.url, widget: 'polylocal-article', attrs: `article="${a.id}"`, article: a })),
+  ...Object.values(ARTICLES).filter((a) => !['redai', 'mandarin-zest'].includes(a.id)).map((a) => ({ path: a.url, widget: 'polylocal-article', attrs: `article="${a.id}"`, article: a })),
 ];
 
 // Same as src/shared/lang.js (which needs a browser to load).
@@ -180,7 +174,7 @@ ${agency ? AGENCY_FONTS(lang) : `<link rel="preconnect" href="https://fonts.goog
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Open+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">`}
 <link rel="stylesheet" href="/css/site.css">
-${css ? `<link rel="stylesheet" href="/css/${css}.css">` : ''}`;
+${css && css !== 'agency' ? `<link rel="stylesheet" href="/css/${css}.css">` : ''}<link rel="stylesheet" href="/css/agency.css">`;
 }
 
 function header(lang, path) {
@@ -243,14 +237,14 @@ function doc({ lang, path, title, description, css, image, body, footerHtml, age
 ${head({ lang, path, title, description, css, image, agency })}
 </head>
 <body>
-${agency ? agencyHeader(lang, path, href) : header(lang, path)}
+${agencyHeader(lang, path, href, langsOf(path))}
 <main id="main" class="pl-page${css ? ` pl-${css}` : ''}">
 ${body}
 </main>
 ${footerHtml}
 <script>window.PL_FORMS=${JSON.stringify(FORMS[lang])};</script>
 <script src="/js/site.js" defer></script>
-${body.includes('class="s-line"') ? '<script src="/js/agency.js" defer></script>' : ''}${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}
+${agency ? '<script src="/js/agency.js" defer></script>' : ''}${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}
 </body>
 </html>
 `;
@@ -273,16 +267,12 @@ async function render(widget, lang, attrs = '') {
     const css = host.shadowRoot.querySelector('style').textContent;
     const clone = host.shadowRoot.querySelector('.page').cloneNode(true);
     clone.querySelectorAll('*').forEach((el) => { if (el.tagName.includes('-')) el.innerHTML = ''; });
-    // Former clients (Dec 2026) no longer appear on the new site. The widgets keep them until Odoo is switched off.
-    const former = /redai|acroparts|teema|碩哲|interpreter at Taiwan Expo|Dorota/i;
-    if (tag === 'polylocal-pricing') [...clone.querySelectorAll('section')].filter((el) => former.test(el.outerHTML)).forEach((el) => el.remove());
-    const hit = (el) => former.test(el.outerHTML);
-    [...clone.querySelectorAll('a, article, li, figure, blockquote')].filter(hit).forEach((el) => { if (el.isConnected || clone.contains(el)) (el.closest('a, article') || el).remove(); });
-    [...clone.querySelectorAll('section')].filter(hit).forEach((el) => el.remove());
+    // Former clients (Dec 2026) no longer appear on the new site. In the older articles only links to them
+    // are left to remove. The widgets themselves keep everything until Odoo is switched off.
+    [...clone.querySelectorAll('a')].filter((el) => /redai|acroparts|teema/i.test(el.outerHTML)).forEach((el) => el.remove());
     return { css, html: clone.innerHTML };
   }, widget);
   await page.close();
-  if (widget === 'polylocal-insights') out.html = out.html.replace(/>3(<\/[^>]+>\s*(?:<[^>]+>)?\s*(?:case studies|[^<]*案例))/, '>2$1');
   out.html = out.html
     .replaceAll(`http://localhost:${PORT}/assets/`, '/assets/')
     .replace(/<slot name="form">[\s\S]*?<\/slot>/, contactForm(lang))
@@ -295,15 +285,6 @@ async function render(widget, lang, attrs = '') {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(join(OUT, 'css'), { recursive: true });
 await mkdir(join(OUT, 'js'), { recursive: true });
-
-// Footer, once per language.
-const footers = {};
-let footerCss = '';
-for (const lang of LANGS) {
-  const f = await render('polylocal-footer', lang);
-  footerCss = f.pageCss;
-  footers[lang] = `<footer class="pl-page pl-footer">\n${f.html}\n</footer>`;
-}
 
 const cssDone = new Set();
 const sitemap = [];
@@ -328,7 +309,7 @@ for (const p of PAGES) {
     }
     const out = join(OUT, file(p.path, lang));
     await mkdir(dirname(out), { recursive: true });
-    await writeFile(out, doc({ lang, path: p.path, title, description, css, image, body: r.html, footerHtml: footers[lang] }));
+    await writeFile(out, doc({ lang, path: p.path, title, description, css, image, body: r.html, footerHtml: agencyFooter(lang, href) }));
     sitemap.push(p.path);
     count += 1;
   }
@@ -336,7 +317,7 @@ for (const p of PAGES) {
 
 // Homepage (agency version, three languages).
 const read = (f) => readFile(join(ROOT, f), 'utf8');
-await writeFile(join(OUT, 'css', 'agency.css'), `/* generated by scripts/build-site.mjs from src/site/agency*.css */\n${await read('src/site/agency-chrome.css')}\n${scope(await read('src/site/agency.css'), '.pl-agency')}`);
+await writeFile(join(OUT, 'css', 'agency.css'), `/* generated by scripts/build-site.mjs from src/site/agency*.css */\n${await read('src/site/agency-chrome.css')}\n${scope(await read('src/site/agency.css'), '.pl-agency')}\n${scope(await read('src/site/agency-pages.css'), '.pl-agency')}`);
 // Client portal (demo): plain files.
 for (const [from, to] of [['portal.html', 'portal.html'], ['portal.css', 'css/portal.css'], ['portal.js', 'js/portal.js'], ['portal-data.js', 'js/portal-data.js']]) await cp(join(ROOT, 'src/portal', from), join(OUT, to));
 await writeFile(join(OUT, 'js', 'agency.js'), await read('src/site/agency-client.js'));
@@ -351,6 +332,13 @@ for (const lang of AGENCY_LANGS) {
   await writeFile(out, doc({ lang, path: '/', title, description, css: 'agency', image: `${SITE}/assets/photos/brussels-grand-place.jpg`, body: agencyHome(lang, href), footerHtml: agencyFooter(lang, href), agency: true }));
   sitemap.push('/');
   count += 1;
+  for (const p of agencyPages(lang, href)) {
+    const f = join(OUT, file(p.path, lang));
+    await mkdir(dirname(f), { recursive: true });
+    await writeFile(f, doc({ lang, path: p.path, title: p.title, description: p.description, css: 'agency', image: `${SITE}/assets/agency/${p.image}.jpg`, body: p.body, footerHtml: agencyFooter(lang, href), agency: true }));
+    sitemap.push(p.path);
+    count += 1;
+  }
 }
 
 // Privacy policy and 404.
@@ -363,20 +351,14 @@ for (const lang of AGENCY_LANGS) {
   count += 1;
 }
 {
-  const t = NOT_FOUND.en; const z = NOT_FOUND['zh-TW'];
-  const body = `<section class="hero ink pl-404"><div class="dots" aria-hidden="true"></div><div class="wrap">
-  <p class="eyebrow light"><span class="rule"></span>${esc(t.kicker)}</p>
-  <h1>${esc(t.title)}</h1><p class="lead">${esc(t.body)}</p>
-  <p class="lead" lang="zh-TW">${esc(z.title)} ${esc(z.body)}</p>
-  <div class="btns"><a class="btn primary" href="/">${esc(t.home)}</a><a class="btn ghost" href="/insight">${esc(t.insights)}</a><a class="btn ghost" href="/zh_TW">${esc(z.home)}</a></div>
-</div></section>`;
-  const html = doc({ lang: 'en', path: '/404', title: 'Page not found | Polylocal', description: t.body, body, footerHtml: footers.en })
+  const body = notFound(href);
+  const html = doc({ lang: 'en', path: '/404', title: 'Page not found | Polylocal', description: 'This page has moved.', css: 'agency', body, footerHtml: agencyFooter('en', href), agency: true })
     .replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, '').replace('<head>', '<head>\n<meta name="robots" content="noindex">');
   await writeFile(join(OUT, '404.html'), html);
 }
 
 // Shared CSS: brand base (scoped), footer, site chrome.
-await writeFile(join(OUT, 'css', 'site.css'), `/*! Polylocal site styles | generated by scripts/build-site.mjs */\n${scope(BASE_CSS, '.pl-page')}\n${scope(footerCss, '.pl-footer')}\n${SITE_CSS}`);
+await writeFile(join(OUT, 'css', 'site.css'), `/*! Polylocal site styles | generated by scripts/build-site.mjs */\n${scope(BASE_CSS, '.pl-page')}\n${SITE_CSS}`);
 // The CSS custom properties live on .pl-page; the header and forms use them too.
 
 // Scripts and files.

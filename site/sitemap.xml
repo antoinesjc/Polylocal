@@ -3,20 +3,6 @@
   <url><loc>https://polylocal.eu/</loc></url>
   <url><loc>https://polylocal.eu/zh_TW</loc></url>
   <url><loc>https://polylocal.eu/zh_CN</loc></url>
-  <url><loc>https://polylocal.eu/digital-marketing</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/digital-marketing</loc></url>
-  <url><loc>https://polylocal.eu/b2b-lead-generation</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/b2b-lead-generation</loc></url>
-  <url><loc>https://polylocal.eu/pricing</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/pricing</loc></url>
-  <url><loc>https://polylocal.eu/insight</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/insight</loc></url>
-  <url><loc>https://polylocal.eu/about-us</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/about-us</loc></url>
-  <url><loc>https://polylocal.eu/contactus</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/contactus</loc></url>
-  <url><loc>https://polylocal.eu/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29</loc></url>
   <url><loc>https://polylocal.eu/blog/case-studies-11/case-study-growing-a-global-community-for-former-taiwan-residents-formosa-network-30</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/blog/case-studies-11/case-study-growing-a-global-community-for-former-taiwan-residents-formosa-network-30</loc></url>
   <url><loc>https://polylocal.eu/blog/polylocal-updates-4/polylocal-s-first-public-event-bringing-taiwan-europe-business-conversations-to-life-3</loc></url>
@@ -27,6 +13,45 @@
   <url><loc>https://polylocal.eu/zh_TW/blog/polylocal-updates-4/taiwan-expo-2026-in-warsaw-polylocal-s-take-on-a-growing-partnership-25</loc></url>
   <url><loc>https://polylocal.eu/blog/case-studies-11/a-networking-evening-in-taipei-with-founduz-38</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/blog/case-studies-11/a-networking-evening-in-taipei-with-founduz-38</loc></url>
+  <url><loc>https://polylocal.eu/services</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services</loc></url>
+  <url><loc>https://polylocal.eu/services/buyer-lists</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/buyer-lists</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/buyer-lists</loc></url>
+  <url><loc>https://polylocal.eu/services/linkedin-outreach</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/linkedin-outreach</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/linkedin-outreach</loc></url>
+  <url><loc>https://polylocal.eu/services/cold-email</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/cold-email</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/cold-email</loc></url>
+  <url><loc>https://polylocal.eu/services/seo</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/seo</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/seo</loc></url>
+  <url><loc>https://polylocal.eu/services/paid-ads</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/paid-ads</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/paid-ads</loc></url>
+  <url><loc>https://polylocal.eu/about-us</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/about-us</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/about-us</loc></url>
+  <url><loc>https://polylocal.eu/contactus</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/contactus</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/contactus</loc></url>
+  <url><loc>https://polylocal.eu/insight</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight</loc></url>
+  <url><loc>https://polylocal.eu/insight/which-european-market-first</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/which-european-market-first</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/which-european-market-first</loc></url>
+  <url><loc>https://polylocal.eu/insight/cold-email-rules-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/cold-email-rules-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/cold-email-rules-europe</loc></url>
+  <url><loc>https://polylocal.eu/insight/what-buyers-check-before-they-answer</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/what-buyers-check-before-they-answer</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/what-buyers-check-before-they-answer</loc></url>
+  <url><loc>https://polylocal.eu/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29</loc></url>
   <url><loc>https://polylocal.eu/privacy-policy</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/privacy-policy</loc></url>
   <url><loc>https://polylocal.eu/zh_CN/privacy-policy</loc></url>
