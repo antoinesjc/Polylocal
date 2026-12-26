@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://polylocal.eu/</loc></url>
   <url><loc>https://polylocal.eu/zh_TW</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN</loc></url>
   <url><loc>https://polylocal.eu/digital-marketing</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/digital-marketing</loc></url>
   <url><loc>https://polylocal.eu/b2b-lead-generation</loc></url>
@@ -30,4 +31,5 @@
   <url><loc>https://polylocal.eu/zh_TW/blog/case-studies-11/a-networking-evening-in-taipei-with-founduz-38</loc></url>
   <url><loc>https://polylocal.eu/privacy-policy</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/privacy-policy</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/privacy-policy</loc></url>
 </urlset>

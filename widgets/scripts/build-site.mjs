@@ -18,16 +18,21 @@ import BASE_CSS from '../src/shared/styles.js';
 import { SITE, NAV, SEO, FORMS, PRIVACY, NOT_FOUND } from '../src/site/config.js';
 import CONTACT from '../src/contact/i18n.js';
 import FOOTER from '../src/footer/i18n.js';
+import { AGENCY } from '../src/site/agency-text.js';
+import { agencyHome, agencyHeader, agencyFooter } from '../src/site/agency-home.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
 const OUT = join(ROOT, '../site');
 const PORT = 8766;
 const LANGS = ['en', 'zh-TW'];
-const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW' };
+const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN' };
+// Pages already in the new three-language agency version. The others follow page by page.
+const AGENCY_LANGS = ['en', 'zh-TW', 'zh-CN'];
+const AGENCY_PATHS = ['/', '/privacy-policy'];
+const langsOf = (path) => (AGENCY_PATHS.includes(path) ? AGENCY_LANGS : LANGS);
 
 // Pages: English path, widget, extra attributes.
 const PAGES = [
-  { path: '/', widget: 'polylocal-home' },
   { path: '/digital-marketing', widget: 'polylocal-digital-marketing' },
   { path: '/b2b-lead-generation', widget: 'polylocal-lead-generation' },
   { path: '/pricing', widget: 'polylocal-pricing' },
@@ -39,7 +44,7 @@ const PAGES = [
 
 // Same as src/shared/lang.js (which needs a browser to load).
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const localHref = (path, lang) => (!path || /^(https?:|mailto:|tel:|#)/.test(path) ? path : lang === 'zh-TW' ? `/zh_TW${path === '/' ? '' : path}` : path);
+const localHref = (path, lang) => (!path || /^(https?:|mailto:|tel:|#)/.test(path) ? path : lang.startsWith('zh') ? `/${lang.replace('-', '_')}${path === '/' ? '' : path}` : path);
 
 // ---------- tiny static server for the widgets folder ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css' };
@@ -144,21 +149,23 @@ const href = (p, lang) => localHref(p, lang);
 const file = (p, lang) => {
   const full = href(p, lang);
   if (full === '/') return 'index.html';
-  if (full === '/zh_TW') return 'zh_TW/index.html';
+  if (/^\/zh_(TW|CN)$/.test(full)) return `${full.slice(1)}/index.html`;
   return `${full.slice(1)}.html`;
 };
 const titleOf = (a, lang) => a[lang].title.filter(Boolean).join(lang === 'zh-TW' ? '' : ' ');
 
-function head({ lang, path, title, description, css, image }) {
-  const url = (l) => SITE + (href(path, l) === '/zh_TW' ? '/zh_TW' : href(path, l));
+// Agency pages host the Latin fonts themselves; only the Taiwan pages also load Noto Sans TC.
+const AGENCY_FONTS = (lang) => `<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>${lang === 'zh-TW' ? '\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap">' : ''}`;
+
+function head({ lang, path, title, description, css, image, agency }) {
+  const url = (l) => SITE + href(path, l);
   const img = image || `${SITE}/assets/photos/taipei-101-street.jpg`;
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url(lang)}">
-<link rel="alternate" hreflang="en" href="${url('en')}">
-<link rel="alternate" hreflang="zh-TW" href="${url('zh-TW')}">
+${langsOf(path).map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${url('en')}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Polylocal">
@@ -166,12 +173,12 @@ function head({ lang, path, title, description, css, image }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url(lang)}">
 <meta property="og:image" content="${esc(img)}">
-<meta property="og:locale" content="${lang === 'zh-TW' ? 'zh_TW' : 'en_GB'}">
+<meta property="og:locale" content="${lang === 'en' ? 'en_GB' : lang.replace('-', '_')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+${agency ? AGENCY_FONTS(lang) : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Open+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Open+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">`}
 <link rel="stylesheet" href="/css/site.css">
 ${css ? `<link rel="stylesheet" href="/css/${css}.css">` : ''}`;
 }
@@ -229,21 +236,21 @@ function newsletterForm(lang) {
 <p class="pl-note" role="status"></p>`;
 }
 
-function doc({ lang, path, title, description, css, image, body, footerHtml }) {
+function doc({ lang, path, title, description, css, image, body, footerHtml, agency }) {
   return `<!doctype html>
 <html lang="${HTML_LANG[lang]}">
 <head>
-${head({ lang, path, title, description, css, image })}
+${head({ lang, path, title, description, css, image, agency })}
 </head>
 <body>
-${header(lang, path)}
+${agency ? agencyHeader(lang, path, href) : header(lang, path)}
 <main id="main" class="pl-page${css ? ` pl-${css}` : ''}">
 ${body}
 </main>
 ${footerHtml}
 <script>window.PL_FORMS=${JSON.stringify(FORMS[lang])};</script>
 <script src="/js/site.js" defer></script>
-${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}
+${body.includes('id="ag-data"') ? '<script src="/js/agency.js" defer></script>' : ''}${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}
 </body>
 </html>
 `;
@@ -320,13 +327,30 @@ for (const p of PAGES) {
   }
 }
 
+// Homepage (agency version, three languages).
+const read = (f) => readFile(join(ROOT, f), 'utf8');
+await writeFile(join(OUT, 'css', 'agency.css'), `/* generated by scripts/build-site.mjs from src/site/agency*.css */\n${await read('src/site/agency-chrome.css')}\n${scope(await read('src/site/agency.css'), '.pl-agency')}`);
+await writeFile(join(OUT, 'js', 'agency.js'), await read('src/site/agency-client.js'));
+await mkdir(join(OUT, 'fonts'), { recursive: true });
+for (const f of ['manrope', 'open-sans']) for (const sub of ['latin', 'latin-ext']) {
+  await cp(join(ROOT, `node_modules/@fontsource-variable/${f}/files/${f}-${sub}-wght-normal.woff2`), join(OUT, `fonts/${f}-${sub}.woff2`));
+}
+for (const lang of AGENCY_LANGS) {
+  const [title, description] = AGENCY[lang].seo;
+  const out = join(OUT, file('/', lang));
+  await mkdir(dirname(out), { recursive: true });
+  await writeFile(out, doc({ lang, path: '/', title, description, css: 'agency', image: `${SITE}/assets/photos/warsaw-dusk.jpg`, body: agencyHome(lang, href), footerHtml: agencyFooter(lang, href), agency: true }));
+  sitemap.push('/');
+  count += 1;
+}
+
 // Privacy policy and 404.
-for (const lang of LANGS) {
+for (const lang of AGENCY_LANGS) {
   const t = PRIVACY[lang];
   const [title, description] = SEO['/privacy-policy'][lang];
   const body = `<article class="pl-doc"><p class="eyebrow">Polylocal</p><h1>${esc(t.title)}</h1><p class="upd">${esc(t.updated)}</p>${t.sections.map(([h, x]) => `<h2>${esc(h)}</h2><p>${esc(x)}</p>`).join('')}</article>`;
   await mkdir(join(OUT, 'zh_TW'), { recursive: true });
-  await writeFile(join(OUT, file('/privacy-policy', lang)), doc({ lang, path: '/privacy-policy', title, description, body, footerHtml: footers[lang] }));
+  await writeFile(join(OUT, file('/privacy-policy', lang)), doc({ lang, path: '/privacy-policy', title, description, css: 'agency', body, footerHtml: agencyFooter(lang, href), agency: true }));
   count += 1;
 }
 {
@@ -337,7 +361,7 @@ for (const lang of LANGS) {
   <p class="lead" lang="zh-TW">${esc(z.title)} ${esc(z.body)}</p>
   <div class="btns"><a class="btn primary" href="/">${esc(t.home)}</a><a class="btn ghost" href="/insight">${esc(t.insights)}</a><a class="btn ghost" href="/zh_TW">${esc(z.home)}</a></div>
 </div></section>`;
-  const html = doc({ lang: 'en', path: '/404', title: 'Page not found | Polylocal', description: t.body, css: 'home', body, footerHtml: footers.en })
+  const html = doc({ lang: 'en', path: '/404', title: 'Page not found | Polylocal', description: t.body, body, footerHtml: footers.en })
     .replace(/<link rel="(canonical|alternate)"[^>]*>\n/g, '').replace('<head>', '<head>\n<meta name="robots" content="noindex">');
   await writeFile(join(OUT, '404.html'), html);
 }
@@ -353,7 +377,7 @@ await cp(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true });
 await cp(join(ROOT, 'assets/favicon.png'), join(OUT, 'assets/favicon.png')).catch(() => {});
 
 // Sitemap (used once the site runs on polylocal.eu).
-const urls = [...new Set(sitemap), '/privacy-policy'].flatMap((p) => LANGS.map((l) => `${SITE}${href(p, l) === '/zh_TW' ? '/zh_TW' : href(p, l)}`));
+const urls = [...new Set(['/', ...sitemap, '/privacy-policy'])].flatMap((p) => langsOf(p).map((l) => `${SITE}${href(p, l)}`));
 await writeFile(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 
 await browser.close();

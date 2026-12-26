@@ -22,3 +22,12 @@ except polylocal.eu), while polylocal.eu itself still runs on Odoo.
   (tables `messages` and `subscribers`).
 - Same addresses as on Odoo (`/zh_TW/...` for Chinese); old blog listing pages redirect to `/insight`.
 - To switch over: add `polylocal.eu` and `www.polylocal.eu` to `routes` in `wrangler.jsonc`.
+
+### Marketing-agency version (from December 2026)
+
+The new site has three languages: English (`/`), 繁體中文 (`/zh_TW`) and 简体中文 (`/zh_CN`).
+The homepage and the privacy policy are done; the other pages still use the widgets above.
+
+- Text: `widgets/src/site/agency-text.js`. Layout: `agency-home.js`, `agency.css`, `agency-chrome.css`.
+- These files are separate from `widgets/src/home/`, which the Odoo site still loads from GitHub Pages.
+- To move another page over, add its path to `AGENCY_PATHS` in `widgets/scripts/build-site.mjs`.

@@ -69,8 +69,8 @@ async function route(request, env, url, indexed) {
     try { return p === '/api/contact' ? await contact(request, env) : await subscribe(request, env); }
     catch (e) { return json({ ok: false, error: 'Could not save. Please email contact@polylocal.eu.' }, 500); }
   }
-  // Odoo served /zh_TW and /zh_TW/ alike; keep /zh_TW working without the slash
-  if (p === '/zh_TW') return env.ASSETS.fetch(new Request(`${url.origin}/zh_TW/`, request));
+  // Odoo served /zh_TW and /zh_TW/ alike; keep /zh_TW (and /zh_CN) working without the slash
+  if (p === '/zh_TW' || p === '/zh_CN') return env.ASSETS.fetch(new Request(`${url.origin}${p}/`, request));
 
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404) return asset;

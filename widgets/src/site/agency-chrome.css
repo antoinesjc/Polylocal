@@ -1,0 +1,23 @@
+/* Fonts (self-hosted: Google Fonts is unreliable in Mainland China), header and footer */
+@font-face{font-family:'Manrope';font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB}
+@font-face{font-family:'Manrope';font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Open Sans';font-weight:300 800;font-display:swap;src:url(/fonts/open-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB}
+@font-face{font-family:'Open Sans';font-weight:300 800;font-display:swap;src:url(/fonts/open-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+html[lang="zh-CN"] .pl-page{--zh:'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC',system-ui,sans-serif;--sans:'Open Sans',var(--zh);--display:'Manrope',var(--zh)}
+body{background:#fff}
+.pl-page.ag-head{background:rgba(255,255,255,.96);border-bottom:1px solid #DDE6EA}
+.ag-head .wrap{max-width:1296px}
+.ag-langs{display:flex}
+.pl-head .ag-langs a{display:grid;place-items:center;min-width:38px;height:44px;font:700 14px/1 var(--display);color:var(--muted);text-decoration:none}
+.pl-head .ag-langs a:hover{color:var(--ink)}
+.pl-head .ag-langs a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--clay)}
+.pl-head.ag-head .pl-cta{border-radius:6px;padding:14px 18px}
+.ag-head .pl-menu-panel{background:#fff}
+.ag-foot{background:#fff;color:#3C4A50;font:15px/1.6 'Open Sans','PingFang TC','PingFang SC','Microsoft JhengHei','Microsoft YaHei',system-ui,sans-serif}
+.ag-foot-in{box-sizing:border-box;max-width:1296px;margin:0 auto;padding:48px 32px;display:grid;grid-template-columns:auto 1fr auto;gap:16px 40px;align-items:center}
+.ag-foot p{margin:0}
+.ag-foot nav{display:flex;flex-wrap:wrap;gap:8px 28px}
+.ag-foot a{color:#17222A;padding:6px 0}
+.ag-foot .legal{grid-column:1/-1;font-size:14px;color:#56656C}
+@media (max-width:1060px){.pl-page.ag-head .pl-tools{margin-left:auto}.pl-page.ag-head .pl-menu{margin-left:0}.ag-foot-in{grid-template-columns:1fr}}
+@media (max-width:640px){.ag-head .wrap,.ag-foot-in{padding-left:20px;padding-right:20px}.ag-head .pl-logo img{width:112px;height:28px}.pl-head .ag-langs a{min-width:32px}}

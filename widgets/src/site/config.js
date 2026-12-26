@@ -55,6 +55,7 @@ export const SEO = {
   '/privacy-policy': {
     en: ['Privacy policy | Polylocal', 'How Polylocal handles the details you send through this website.'],
     'zh-TW': ['隱私權政策 | Polylocal', 'Polylocal 如何處理你透過本網站提供的資料。'],
+    'zh-CN': ['隐私政策 | Polylocal', 'Polylocal 如何处理你通过本网站提供的信息。'],
   },
 };
 
@@ -71,6 +72,12 @@ export const FORMS = {
     sent: '謝謝你的訊息！我們會盡快回覆你。',
     error: '發生錯誤，請再試一次，或寫信至 contact@polylocal.eu。',
     subscribed: '感謝訂閱！',
+  },
+  'zh-CN': {
+    sending: '发送中…',
+    sent: '谢谢你的留言！我们会尽快回复你。',
+    error: '发生错误，请重试，或发邮件至 contact@polylocal.eu。',
+    subscribed: '感谢订阅！',
   },
 };
 
@@ -98,6 +105,18 @@ export const PRIVACY = {
       ['資料保存', '本網站與你提供的資料由 Cloudflare 託管。訊息會在我們聯繫期間保留，電子報 Email 則保留至你取消訂閱為止。'],
       ['你的權利', '你可以隨時寫信至 contact@polylocal.eu，要求查看、更正或刪除你的資料，也可以隨時取消訂閱電子報。'],
       ['Cookie', '本網站不使用廣告或追蹤用的 Cookie。'],
+    ],
+  },
+  'zh-CN': {
+    title: '隐私政策',
+    updated: '最后更新：2026 年 12 月',
+    sections: [
+      ['关于我们', '本网站由 Polylocal 运营。如对你的信息有任何疑问，请发邮件至 contact@polylocal.eu。'],
+      ['我们收集的信息', '当你使用联系表单时，我们会收到你的姓名、邮箱和留言内容，以及你选填的公司名称、电话和主题。订阅电子报时，我们会收到你的邮箱。我们也会记录你提交表单的页面，以及连接所在的国家或地区。'],
+      ['使用目的', '这些信息仅用于回复你，以及在你订阅后发送电子报。我们不会出售，也不会提供给任何第三方。'],
+      ['信息保存', '本网站和你提供的信息由 Cloudflare 托管。留言会在我们联系期间保留，电子报邮箱则保留至你取消订阅为止。'],
+      ['你的权利', '你可以随时发邮件至 contact@polylocal.eu，要求查看、更正或删除你的信息，也可以随时取消订阅电子报。'],
+      ['Cookie', '本网站不使用广告或跟踪类 Cookie。'],
     ],
   },
 };
