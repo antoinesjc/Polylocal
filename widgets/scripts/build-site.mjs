@@ -339,7 +339,7 @@ for (const lang of AGENCY_LANGS) {
   const [title, description] = AGENCY[lang].seo;
   const out = join(OUT, file('/', lang));
   await mkdir(dirname(out), { recursive: true });
-  await writeFile(out, doc({ lang, path: '/', title, description, css: 'agency', image: `${SITE}/assets/photos/warsaw-dusk.jpg`, body: agencyHome(lang, href), footerHtml: agencyFooter(lang, href), agency: true }));
+  await writeFile(out, doc({ lang, path: '/', title, description, css: 'agency', image: `${SITE}/assets/photos/brussels-grand-place.jpg`, body: agencyHome(lang, href), footerHtml: agencyFooter(lang, href), agency: true }));
   sitemap.push('/');
   count += 1;
 }

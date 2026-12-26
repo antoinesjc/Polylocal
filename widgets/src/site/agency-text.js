@@ -3,15 +3,9 @@
 // not translated from the English. No em dashes. Edit here, then `npm run site`.
 
 // Hero example: what a buyer types, who we contact, what the ad says. Shared by all languages.
-export const MARKETS = ['pl', 'de', 'fr', 'es'];
+export const MARKETS = ['de', 'fr', 'it', 'es', 'nl'];
 export const PRODUCTS = ['tools', 'bike', 'software'];
 export const EXAMPLES = {
-  pl: {
-    job: 'Kierownik ds. zakupów',
-    tools: ['producent narzędzi precyzyjnych', 'Próbki narzędzi precyzyjnych do testów'],
-    bike: ['dostawca części rowerowych', 'Próbki części rowerowych do testów'],
-    software: ['oprogramowanie do zarządzania produkcją', 'Demo oprogramowania do zarządzania produkcją'],
-  },
   de: {
     job: 'Einkaufsleiter',
     tools: ['Hersteller Präzisionswerkzeuge', 'Muster unserer Präzisionswerkzeuge zum Testen'],
@@ -30,6 +24,18 @@ export const EXAMPLES = {
     bike: ['proveedor de piezas de bicicleta', 'Muestras de piezas de bicicleta para probar'],
     software: ['software de gestión de producción', 'Demo de nuestro software de gestión de producción'],
   },
+  it: {
+    job: 'Responsabile acquisti',
+    tools: ['produttore di utensili di precisione', 'Campioni di utensili di precisione da provare'],
+    bike: ['fornitore di componenti per biciclette', 'Campioni di componenti per biciclette da provare'],
+    software: ['software di gestione della produzione', 'Demo del nostro software di gestione della produzione'],
+  },
+  nl: {
+    job: 'Inkoopmanager',
+    tools: ['fabrikant precisiegereedschap', 'Monsters van precisiegereedschap om te testen'],
+    bike: ['leverancier fietsonderdelen', 'Monsters van fietsonderdelen om te testen'],
+    software: ['software voor productiebeheer', 'Demo van onze software voor productiebeheer'],
+  },
 };
 
 const REDAI = '/blog/case-studies-11/redai-two-polish-buyers-in-six-months-37';
@@ -44,8 +50,10 @@ export const AGENCY = {
       primary: 'Get a free market audit', secondary: 'See our services',
       sell: 'You sell', buyer: 'Your buyer is in',
       products: { tools: 'Precision tools', bike: 'Bicycle parts', software: 'Factory software' },
-      markets: { pl: 'Poland', de: 'Germany', fr: 'France', es: 'Spain' },
-      langs: { pl: 'Polish', de: 'German', fr: 'French', es: 'Spanish' },
+      markets: { de: 'Germany', fr: 'France', it: 'Italy', es: 'Spain', nl: 'Netherlands' },
+      langs: { de: 'German', fr: 'French', it: 'Italian', es: 'Spanish', nl: 'Dutch' },
+      map: 'Map: your company in Asia, connected to buyers in Europe',
+      cities: { taipei: 'Taipei', shanghai: 'Shanghai', shenzhen: 'Shenzhen', de: 'Berlin', fr: 'Paris', it: 'Milan', es: 'Madrid', nl: 'Amsterdam' },
       types: 'What they type into Google', meets: 'Who we contact on LinkedIn', ad: 'What your ad says',
       gloss: { tools: 'precision tools manufacturer', bike: 'bicycle parts supplier', software: 'production management software' },
       job: 'purchasing manager',
@@ -57,8 +65,8 @@ export const AGENCY = {
       items: [
         ['Buyer lists', 'We find the companies that could buy from you, and the person in each one who makes the decision.', ['Companies filtered by country, industry and size', 'Names, job titles and checked contact details', 'A spreadsheet that is yours to keep']],
         ['LinkedIn outreach', 'Buyers look you up before they answer. We fix what they see, then start the conversation.', ['Company page and sales profiles rewritten', 'Invitations and follow-ups in the buyer’s language', 'Posts aimed at the people who decide']],
-        ['Cold email', 'Short, personal emails sent from a properly prepared domain. Interested replies go straight to your sales team.', ['Domain set-up and warm-up', 'Email sequences written for each market', 'Replies sorted and passed on'], 'Some countries, including Germany and Poland, require consent before a marketing email. There, we open with other channels.'],
-        ['SEO', 'We get you found for the words European buyers use, which are rarely the ones in your catalogue.', ['Keyword and competitor research per market', 'Technical fixes on your website', 'Pages and articles written by people who speak the language']],
+        ['Cold email', 'Short, personal emails sent from a properly prepared domain. Interested replies go straight to your sales team.', ['Domain set-up and warm-up', 'Email sequences written for each market', 'Replies sorted and passed on'], 'Some countries, such as Germany, require consent before a marketing email. There, we open with other channels.'],
+        ['SEO', 'We get you found for the words European buyers use, which are rarely the ones in your catalogue.', ['Keyword and competitor research per market', 'Technical fixes on your website', 'Pages and articles written for each market, in its language']],
         ['Paid ads', 'Ads on search and social media in the markets you choose, leading to pages your buyers can read.', ['Channel, audience and budget plan', 'Ads and landing pages in the local language', 'Enquiries tracked, campaigns adjusted']],
       ],
     },
@@ -76,15 +84,15 @@ export const AGENCY = {
       note: 'A typical plan. Yours depends on your product, your market and what the audit shows.',
     },
     results: {
-      title: 'Redai found two Polish buyers in six months',
-      body: ['Redai makes precision tools in Taiwan. It had a good product, but no contacts in Poland and no sales materials written for Polish customers.', 'We adapted its website and catalogues, identified potential buyers, contacted them in Polish and followed up until they were ready to talk.'],
-      link: ['Read the Redai case study', REDAI], alt: 'Warsaw city centre at dusk',
+      title: 'Redai found two European buyers in six months',
+      body: ['Redai makes precision tools in Taiwan. It had a good product, but no contacts in Europe and no sales materials written for European customers.', 'We adapted its website and catalogues, identified potential buyers, contacted them in their own language and followed up until they were ready to talk. The first two buyers, both in Poland, came within six months.'],
+      link: ['Read the Redai case study', REDAI], alt: 'Europe on a globe',
       own: 'We also do this for ourselves. Mandarin Zest, our own Chinese-learning brand, went from zero to more than 80,000 learners in one year.',
     },
     team: {
       title: 'You talk to us in Mandarin. Your buyers hear from us in their language.',
-      body: 'Our team works in Mandarin, English, Polish, French, German and Spanish, from three cities.',
-      cities: [['Taipei', 'Close to you, in your time zone'], ['Warsaw', 'Poland and Central and Eastern Europe'], ['Brussels', 'France, Belgium and the rest of the EU']],
+      body: 'We know both sides, and we explain each to the other: European buyers to you, and your company to them.',
+      cities: [['On your side', 'Calls, plans and reports in Mandarin, written in Traditional or Simplified Chinese.'], ['On your buyers’ side', 'Campaigns written for each market, from Spain to Sweden.']],
       clients: 'We have worked with', press: 'Featured in',
     },
     audit: {
@@ -106,8 +114,10 @@ export const AGENCY = {
       primary: '預約免費市場健檢', secondary: '看服務項目',
       sell: '你的產品', buyer: '買家所在地',
       products: { tools: '精密工具', bike: '自行車零件', software: '工廠管理軟體' },
-      markets: { pl: '波蘭', de: '德國', fr: '法國', es: '西班牙' },
-      langs: { pl: '波蘭文', de: '德文', fr: '法文', es: '西班牙文' },
+      markets: { de: '德國', fr: '法國', it: '義大利', es: '西班牙', nl: '荷蘭' },
+      langs: { de: '德文', fr: '法文', it: '義大利文', es: '西班牙文', nl: '荷蘭文' },
+      map: '地圖：把你在亞洲的公司與歐洲買家連起來',
+      cities: { taipei: '台北', shanghai: '上海', shenzhen: '深圳', de: '柏林', fr: '巴黎', it: '米蘭', es: '馬德里', nl: '阿姆斯特丹' },
       types: '他們在 Google 輸入', meets: '我們在 LinkedIn 聯繫', ad: '你的廣告這樣寫',
       gloss: { tools: '精密工具製造商', bike: '自行車零件供應商', software: '生產管理軟體' },
       job: '採購經理',
@@ -119,8 +129,8 @@ export const AGENCY = {
       items: [
         ['買家名單', '找出可能向你採購的公司，以及每家公司裡真正做決定的人。', ['依國家、產業與規模篩選的公司', '姓名、職稱與查證過的聯絡方式', '整理好的試算表，完全歸你所有']],
         ['LinkedIn 開發', '買家回覆之前，一定會先查你是誰。我們先把門面整理好，再主動開口。', ['重寫公司專頁與業務個人檔案', '用買家的語言發送邀請並持續跟進', '寫給決策者看的貼文']],
-        ['開發信', '簡短、有針對性，從準備妥當的網域寄出。有興趣的回覆，直接轉給你的業務。', ['網域設定與預熱', '為每個市場撰寫的系列信件', '回信分類與轉交'], '德國、波蘭等國規定，行銷郵件須事先取得同意。在這些市場，我們會先從其他管道開始。'],
-        ['SEO', '歐洲買家搜尋的字，往往不是你型錄上的字。我們讓你出現在他們真正搜尋的結果裡。', ['各市場的關鍵字與競爭對手研究', '網站技術問題修正', '由精通當地語言的人撰寫的頁面與文章']],
+        ['開發信', '簡短、有針對性，從準備妥當的網域寄出。有興趣的回覆，直接轉給你的業務。', ['網域設定與預熱', '為每個市場撰寫的系列信件', '回信分類與轉交'], '德國等國家規定，行銷郵件須事先取得同意。在這些市場，我們會先從其他管道開始。'],
+        ['SEO', '歐洲買家搜尋的字，往往不是你型錄上的字。我們讓你出現在他們真正搜尋的結果裡。', ['各市場的關鍵字與競爭對手研究', '網站技術問題修正', '為每個市場、以當地語言撰寫的頁面與文章']],
         ['廣告投放', '在你選定的市場投放搜尋與社群廣告，並導向買家看得懂的頁面。', ['管道、受眾與預算規劃', '當地語言的廣告與到達頁面', '追蹤詢問成效，持續調整']],
       ],
     },
@@ -138,15 +148,15 @@ export const AGENCY = {
       note: '以上為一般情況，實際規劃會依你的產品、市場與健檢結果調整。',
     },
     results: {
-      title: 'Redai 在六個月內\u200b找到兩家波蘭買主',
-      body: ['Redai 是台灣的精密工具製造商。產品很好，但在波蘭沒有人脈，也沒有為波蘭客戶準備的銷售資料。', '我們調整了網站與型錄，找出潛在買家，用波蘭文聯繫，並持續跟進到對方願意坐下來談。'],
-      link: ['閱讀 Redai 案例', REDAI], alt: '黃昏時的華沙市中心',
+      title: 'Redai 在六個月內\u200b找到兩家歐洲買主',
+      body: ['Redai 是台灣的精密工具製造商。產品很好，但在歐洲沒有人脈，也沒有為歐洲客戶準備的銷售資料。', '我們調整了網站與型錄，找出潛在買家，用對方的語言聯繫，並持續跟進到對方願意坐下來談。六個月內，波蘭的前兩家買主就此到位。'],
+      link: ['閱讀 Redai 案例', REDAI], alt: '地球儀上的歐洲',
       own: '我們也這樣經營自己的品牌。我們的中文學習品牌 Mandarin Zest，一年內從零成長到超過八萬名學習者。',
     },
     team: {
       title: '你跟我們說中文，我們跟買家說他們的語言',
-      body: '團隊分布在三座城市，使用中文、英文、波蘭文、法文、德文與西班牙文工作。',
-      cities: [['台北', '就在你身邊，沒有時差'], ['華沙', '波蘭與中東歐市場'], ['布魯塞爾', '法國、比利時與歐盟其他市場']],
+      body: '我們熟悉兩端的市場與做事方式，幫你把歐洲講清楚，也幫歐洲買家認識你。',
+      cities: [['在你這一端', '會議、企劃與報告全程使用中文。'], ['在買家那一端', '從西班牙到瑞典，為每個市場撰寫專屬的行銷內容。']],
       clients: '合作過的企業與組織', press: '媒體報導',
     },
     audit: {
@@ -168,8 +178,10 @@ export const AGENCY = {
       primary: '预约免费市场诊断', secondary: '查看服务内容',
       sell: '你的产品', buyer: '买家所在地',
       products: { tools: '精密工具', bike: '自行车配件', software: '工厂管理软件' },
-      markets: { pl: '波兰', de: '德国', fr: '法国', es: '西班牙' },
-      langs: { pl: '波兰语', de: '德语', fr: '法语', es: '西班牙语' },
+      markets: { de: '德国', fr: '法国', it: '意大利', es: '西班牙', nl: '荷兰' },
+      langs: { de: '德语', fr: '法语', it: '意大利语', es: '西班牙语', nl: '荷兰语' },
+      map: '地图：把你在亚洲的公司与欧洲买家连起来',
+      cities: { taipei: '台北', shanghai: '上海', shenzhen: '深圳', de: '柏林', fr: '巴黎', it: '米兰', es: '马德里', nl: '阿姆斯特丹' },
       types: '他们在谷歌输入', meets: '我们在 LinkedIn 联系', ad: '你的广告这样写',
       gloss: { tools: '精密工具制造商', bike: '自行车配件供应商', software: '生产管理软件' },
       job: '采购经理',
@@ -181,8 +193,8 @@ export const AGENCY = {
       items: [
         ['买家名单', '找出可能向你采购的公司，以及每家公司里真正拍板的人。', ['按国家、行业和规模筛选的公司', '姓名、职位和核实过的联系方式', '整理好的表格，完全归你所有']],
         ['LinkedIn 开发', '买家回复之前，一定会先查你是谁。我们先把主页做好，再主动开口。', ['重写公司主页和业务员个人主页', '用买家的语言发送邀请并持续跟进', '写给决策人看的帖子']],
-        ['开发信', '简短、有针对性，从准备妥当的域名发出。有意向的回复，直接转给你的业务团队。', ['域名设置与预热', '为每个市场撰写的系列邮件', '回复分类与转交'], '德国、波兰等国规定，营销邮件须事先征得同意。在这些市场，我们会先从其他渠道入手。'],
-        ['谷歌 SEO', '欧洲买家搜索的词，往往不是你产品目录上的词。我们让你出现在他们真正搜索的结果里。', ['各市场的关键词与竞争对手研究', '独立站技术问题修复', '由精通当地语言的人撰写的页面和文章']],
+        ['开发信', '简短、有针对性，从准备妥当的域名发出。有意向的回复，直接转给你的业务团队。', ['域名设置与预热', '为每个市场撰写的系列邮件', '回复分类与转交'], '德国等国家规定，营销邮件须事先征得同意。在这些市场，我们会先从其他渠道入手。'],
+        ['谷歌 SEO', '欧洲买家搜索的词，往往不是你产品目录上的词。我们让你出现在他们真正搜索的结果里。', ['各市场的关键词与竞争对手研究', '独立站技术问题修复', '为每个市场、以当地语言撰写的页面和文章']],
         ['广告投放', '在你选定的市场投放搜索和社交媒体广告，并引导到买家看得懂的页面。', ['渠道、受众与预算规划', '当地语言的广告和落地页', '跟踪询盘效果，持续优化']],
       ],
     },
@@ -200,15 +212,15 @@ export const AGENCY = {
       note: '以上为一般情况，实际方案会根据你的产品、市场和诊断结果调整。',
     },
     results: {
-      title: 'Redai 在六个月内\u200b找到两家波兰买家',
-      body: ['Redai 是台湾的精密工具制造商。产品很好，但在波兰没有人脉，也没有为波兰客户准备的销售资料。', '我们调整了网站和产品目录，找出潜在买家，用波兰语联系，并持续跟进到对方愿意坐下来谈。'],
-      link: ['阅读 Redai 案例（繁体中文）', `/zh_TW${REDAI}`], alt: '黄昏时的华沙市中心',
+      title: 'Redai 在六个月内\u200b找到两家欧洲买家',
+      body: ['Redai 是台湾的精密工具制造商。产品很好，但在欧洲没有人脉，也没有为欧洲客户准备的销售资料。', '我们调整了网站和产品目录，找出潜在买家，用对方的语言联系，并持续跟进到对方愿意坐下来谈。六个月内，波兰的前两家买家就此到位。'],
+      link: ['阅读 Redai 案例（繁体中文）', `/zh_TW${REDAI}`], alt: '地球仪上的欧洲',
       own: '我们也这样经营自己的品牌。我们的中文学习品牌 Mandarin Zest，一年内从零增长到超过八万名学习者。',
     },
     team: {
       title: '你跟我们说中文，我们跟买家说他们的语言',
-      body: '团队分布在三座城市，使用中文、英语、波兰语、法语、德语和西班牙语工作。',
-      cities: [['台北', '沟通没有时差'], ['华沙', '波兰与中东欧市场'], ['布鲁塞尔', '法国、比利时与欧盟其他市场']],
+      body: '我们熟悉两端的市场和做事方式，帮你把欧洲讲清楚，也帮欧洲买家认识你。',
+      cities: [['在你这一端', '会议、方案和报告全程使用中文。'], ['在买家那一端', '从西班牙到瑞典，为每个市场撰写专属的营销内容。']],
       clients: '合作过的企业与组织', press: '媒体报道',
     },
     audit: {

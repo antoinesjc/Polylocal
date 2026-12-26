@@ -31,3 +31,5 @@ The homepage and the privacy policy are done; the other pages still use the widg
 - Text: `widgets/src/site/agency-text.js`. Layout: `agency-home.js`, `agency.css`, `agency-chrome.css`.
 - These files are separate from `widgets/src/home/`, which the Odoo site still loads from GitHub Pages.
 - To move another page over, add its path to `AGENCY_PATHS` in `widgets/scripts/build-site.mjs`.
+- Homepage map: `node scripts/build-dot-map.mjs` in `widgets/` regenerates `src/site/dot-map.js`. It is drawn in dots, with no country borders.
+- Homepage photos: the `PHOTOS` list at the top of `agency-home.js`.

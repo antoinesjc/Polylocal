@@ -1,6 +1,14 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour (market switcher): agency-client.js.
 import { AGENCY, EXAMPLES, MARKETS, PRODUCTS } from './agency-text.js';
+import MAP from './dot-map.js';
+
+// Photos used on the homepage. Swap them here.
+const PHOTOS = {
+  results: '/assets/photos/europe-globe.jpg',
+  asia: '/assets/photos/taipei-101-street.jpg',
+  europe: '/assets/photos/brussels-grand-place.jpg',
+};
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const logo = (file, alt, h) => `<img src="/assets/logos/${file}" alt="${esc(alt)}" style="height:${h}px" loading="lazy">`;
@@ -8,23 +16,40 @@ const logo = (file, alt, h) => `<img src="/assets/logos/${file}" alt="${esc(alt)
 export function agencyHome(lang, href) {
   const t = AGENCY[lang];
   const H = t.hero;
-  const ex = EXAMPLES.pl;
+  const first = MARKETS[0];
+  const ex = EXAMPLES[first];
   const pick = (name, label, keys, text) => `<div class="pick" role="group" aria-label="${esc(label)}"><span class="pick-label">${esc(label)}</span><span class="opts">${keys.map((k, i) => `<button type="button" data-${name}="${k}" aria-pressed="${i === 0}">${esc(text[k])}</button>`).join('')}</span></div>`;
-  const title = esc(H.title).replace('{lang}', `<span data-out="lang">${esc(H.langs.pl)}</span>`);
+  const title = esc(H.title).replace('{lang}', `<span data-out="lang">${esc(H.langs[first])}</span>`);
+
+  // Map: every Asian city is linked to every market; the chosen market's lines light up.
+  const C = MAP.cities;
+  const ORIGINS = ['taipei', 'shanghai', 'shenzhen'];
+  const arc = (a, b, lift) => {
+    const [x1, y1] = C[a]; const [x2, y2] = C[b];
+    return `M${x1} ${y1}Q${((x1 + x2) / 2).toFixed(0)} ${((y1 + y2) / 2 - Math.hypot(x2 - x1, y2 - y1) * lift).toFixed(0)} ${x2} ${y2}`;
+  };
+  const pin = (k, cls, dx, dy, anchor) => `<g class="pin ${cls}"${MARKETS.includes(k) ? ` data-for="${k}"` : ''}><circle cx="${C[k][0]}" cy="${C[k][1]}" r="7"/><text x="${C[k][0] + dx}" y="${C[k][1] + dy}" text-anchor="${anchor}">${esc(H.cities[k])}</text></g>`;
+  const on = (k) => (k === first ? ' on' : '');
+  const map = `<svg class="map" viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="${esc(H.map)}">
+    <path class="dots" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/>
+    ${MARKETS.map((k) => `<path class="dots eu country${on(k)}" data-for="${k}" d="${MAP.dots[k]}"/>`).join('')}
+    ${MARKETS.map((k) => `<g class="arcs${on(k)}" data-for="${k}">${ORIGINS.map((o, i) => `<path d="${arc(o, k, [0.3, 0.22, 0.15][i])}"/>`).join('')}</g>`).join('')}
+    ${MARKETS.map((k) => pin(k, `market${on(k)}`, 0, -18, 'middle')).join('')}
+    ${pin('taipei', 'origin', 16, 6, 'start')}${pin('shanghai', 'origin minor', 16, 2, 'start')}${pin('shenzhen', 'origin minor', -8, 28, 'middle')}
+  </svg>`;
 
   const hero = `<section class="hero"><div class="wrap">
-  <h1>${title}</h1>
-  <div class="hero-grid">
+  <div class="hero-top"><h1>${title}</h1>
     <div class="hero-copy"><p class="hero-lead">${esc(H.lead)}</p>
-      <div class="actions"><a class="b b-main" href="#audit">${esc(H.primary)}</a><a class="b b-line" href="#services">${esc(H.secondary)}</a></div></div>
-    <div class="demo">
-      <div class="picks">${pick('product', H.sell, PRODUCTS, H.products)}${pick('market', H.buyer, MARKETS, H.markets)}</div>
-      <dl class="found" aria-live="polite">
-        <div class="f-search"><dt>${esc(H.types)}</dt><dd><span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="q" data-out="query" lang="pl">${esc(ex.tools[0])}</span></span><span class="gloss" data-out="gloss">${esc(H.gloss.tools)}</span></dd></div>
-        <div><dt>${esc(H.meets)}</dt><dd><b data-out="job" lang="pl">${esc(ex.job)}</b><span class="gloss">${esc(H.job)}</span></dd></div>
-        <div><dt>${esc(H.ad)}</dt><dd><b data-out="ad" lang="pl">${esc(ex.tools[1])}</b><span class="gloss" data-out="adGloss">${esc(H.adGloss.tools)}</span></dd></div>
-      </dl>
-    </div>
+      <div class="actions"><a class="b b-main" href="#audit">${esc(H.primary)}</a><a class="b b-line" href="#services">${esc(H.secondary)}</a></div></div></div>
+  ${map}
+  <div class="demo">
+    <div class="picks">${pick('market', H.buyer, MARKETS, H.markets)}${pick('product', H.sell, PRODUCTS, H.products)}</div>
+    <dl class="found" aria-live="polite">
+      <div class="f-search"><dt>${esc(H.types)}</dt><dd><span class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="q" data-out="query" lang="${first}">${esc(ex.tools[0])}</span></span><span class="gloss" data-out="gloss">${esc(H.gloss.tools)}</span></dd></div>
+      <div><dt>${esc(H.meets)}</dt><dd><b data-out="job" lang="${first}">${esc(ex.job)}</b><span class="gloss">${esc(H.job)}</span></dd></div>
+      <div><dt>${esc(H.ad)}</dt><dd><b data-out="ad" lang="${first}">${esc(ex.tools[1])}</b><span class="gloss" data-out="adGloss">${esc(H.adGloss.tools)}</span></dd></div>
+    </dl>
   </div>
 </div></section>`;
 
@@ -46,15 +71,15 @@ export function agencyHome(lang, href) {
 
   const R = t.results;
   const results = `<section class="results" id="results"><div class="wrap r-grid">
-  <figure><img src="/assets/photos/warsaw-dusk.jpg" alt="${esc(R.alt)}" width="1170" height="780" loading="lazy"></figure>
+  <figure><img src="${PHOTOS.results}" alt="${esc(R.alt)}" loading="lazy"></figure>
   <div class="r-copy"><h2>${esc(R.title)}</h2>${R.body.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="more" href="${esc(R.link[1].startsWith('/zh_') ? R.link[1] : href(R.link[1], lang))}">${esc(R.link[0])}</a><p class="own">${esc(R.own)}</p></div>
 </div></section>`;
 
   const T = t.team;
-  const photos = ['taipei-101-street.jpg', 'warsaw-night.jpg', 'brussels-grand-place.jpg'];
+  const photos = [PHOTOS.asia, PHOTOS.europe];
   const team = `<section class="team" id="team"><div class="wrap">
   <div class="team-head"><h2>${esc(T.title)}</h2><p>${esc(T.body)}</p></div>
-  <ul class="cities">${T.cities.map(([c, x], i) => `<li><img src="/assets/photos/${photos[i]}" alt="" loading="lazy"><h3>${esc(c)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
+  <ul class="cities">${T.cities.map(([c, x], i) => `<li><img src="${photos[i]}" alt="" loading="lazy"><h3>${esc(c)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
   <div class="logos-row"><div><p>${esc(T.clients)}</p><div class="lg">${logo('redai.png', 'Redai', 26)}${logo('acroparts.png', 'Acroparts Technology', 34)}${logo('teema.png', 'TEEMA', 30)}</div></div>
   <div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
 </div></section>`;
@@ -74,7 +99,7 @@ export function agencyHome(lang, href) {
   </form>
 </div></section>`;
 
-  const data = { H: { langs: H.langs, gloss: H.gloss, adGloss: H.adGloss }, E: EXAMPLES };
+  const data = { first, H: { langs: H.langs, gloss: H.gloss, adGloss: H.adGloss }, E: EXAMPLES };
   return `${hero}${services}${plan}${results}${team}${audit}
 <script type="application/json" id="ag-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
