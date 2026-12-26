@@ -6,7 +6,6 @@ import { serviceArt } from './agency-art.js';
 
 // Photos used on the homepage. Swap them here.
 const PHOTOS = {
-  results: '/assets/photos/europe-globe.jpg',
   asia: '/assets/photos/taipei-101-street.jpg',
   europe: '/assets/photos/brussels-grand-place.jpg',
 };
@@ -56,8 +55,8 @@ export function agencyHome(lang, href) {
 
   const R = t.results;
   const results = `<section class="results" id="results"><div class="wrap r-grid">
-  <figure><img src="${PHOTOS.results}" alt="${esc(R.alt)}" loading="lazy"></figure>
-  <div class="r-copy"><h2>${esc(R.title)}</h2>${R.body.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="more" href="${esc(R.link[1].startsWith('/zh_') ? R.link[1] : href(R.link[1], lang))}">${esc(R.link[0])}</a><p class="own">${esc(R.own)}</p></div>
+  <figure class="phones"><img src="/assets/photos/mz-app-home.jpg" alt="${esc(R.alt)}" loading="lazy"><img src="/assets/photos/mz-app-notes.jpg" alt="" loading="lazy"></figure>
+  <div class="r-copy"><h2>${esc(R.title)}</h2>${R.body.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="more" href="${esc(R.link[1].startsWith('/zh_') ? R.link[1] : href(R.link[1], lang))}">${esc(R.link[0])}</a></div>
 </div></section>`;
 
   const T = t.team;
@@ -65,8 +64,7 @@ export function agencyHome(lang, href) {
   const team = `<section class="team" id="team"><div class="wrap">
   <div class="team-head"><h2>${esc(T.title)}</h2><p>${esc(T.body)}</p></div>
   <ul class="cities">${T.cities.map(([c, x], i) => `<li><img src="${photos[i]}" alt="" loading="lazy"><h3>${esc(c)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
-  <div class="logos-row"><div><p>${esc(T.clients)}</p><div class="lg">${logo('redai.png', 'Redai', 26)}${logo('acroparts.png', 'Acroparts Technology', 34)}${logo('teema.png', 'TEEMA', 30)}</div></div>
-  <div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
+  <div class="logos-row"><div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
 </div></section>`;
 
   const A = t.audit; const f = A.f;

@@ -211,3 +211,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .pl-doc h1{margin:0;font-size:clamp(36px,4.4vw,56px);line-height:1.15}
 .pl-doc h2{margin:40px 0 0;font-size:24px;line-height:1.35}
 :host{background:#fff}
+
+.results figure.phones{background:var(--sky);display:flex;justify-content:center;gap:28px;overflow:hidden;padding:64px 24px 0}
+.results .phones img{position:static;width:min(250px,42%);height:auto;object-fit:contain;align-self:flex-start;border-radius:26px;border:7px solid var(--ink)}
+.results .phones img+img{margin-top:72px}
+@media (max-width:1060px){.results figure.phones{padding-top:36px}.results .phones img{width:200px}.results .phones img+img{margin-top:40px}}
+@media (max-width:640px){.results figure.phones{height:320px;gap:16px}.results .phones img{width:44%;border-width:5px;border-radius:20px}}

@@ -2,7 +2,7 @@
 // Each Chinese version is written for its own readers (Traditional / Simplified Chinese),
 // not translated from the English. No em dashes. Edit here, then `npm run site`.
 
-const REDAI = '/blog/case-studies-11/redai-two-polish-buyers-in-six-months-37';
+const CASE = '/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29';
 
 export const AGENCY = {
   en: {
@@ -40,16 +40,15 @@ export const AGENCY = {
       note: 'A typical plan. Yours depends on your product, your market and what the audit shows.',
     },
     results: {
-      title: 'Redai found two European buyers in six months',
-      body: ['Redai makes precision tools in Taiwan. It had a good product, but no contacts in Europe and no sales materials written for European customers.', 'We adapted its website and catalogues, identified potential buyers, contacted them in their own language and followed up until they were ready to talk. The first two buyers, both in Poland, came within six months.'],
-      link: ['Read the Redai case study', REDAI], alt: 'Europe on a globe',
-      own: 'We also do this for ourselves. Mandarin Zest, our own Chinese-learning brand, went from zero to more than 80,000 learners in one year.',
+      title: 'We took our own brand to 80,000 learners in one year',
+      body: ['Mandarin Zest teaches Chinese online. We built everything around it: the brand, the social media, the email list, the shop and an app for members.', 'It now reaches more than 80,000 learners, and its Instagram following grew sixfold. We use the same methods to make your company known in Europe.'],
+      link: ['Read the Mandarin Zest case study', CASE], alt: 'Two screens of the Mandarin Zest Club app',
     },
     team: {
       title: 'You talk to us in Mandarin. Your buyers hear from us in their language.',
       body: 'We know both sides, and we explain each to the other: European buyers to you, and your company to them.',
       cities: [['On your side', 'Calls, plans and reports in Mandarin, written in Traditional or Simplified Chinese.'], ['On your buyers’ side', 'Campaigns written for each market, from Spain to Sweden.']],
-      clients: 'We have worked with', press: 'Featured in',
+      press: 'Featured in',
     },
     audit: {
       title: 'See what European buyers find when they look for you',
@@ -96,16 +95,15 @@ export const AGENCY = {
       note: '以上為一般情況，實際規劃會依你的產品、市場與健檢結果調整。',
     },
     results: {
-      title: 'Redai 在六個月內\u200b找到兩家歐洲買主',
-      body: ['Redai 是台灣的精密工具製造商。產品很好，但在歐洲沒有人脈，也沒有為歐洲客戶準備的銷售資料。', '我們調整了網站與型錄，找出潛在買家，用對方的語言聯繫，並持續跟進到對方願意坐下來談。六個月內，波蘭的前兩家買主就此到位。'],
-      link: ['閱讀 Redai 案例', REDAI], alt: '地球儀上的歐洲',
-      own: '我們也這樣經營自己的品牌。我們的中文學習品牌 Mandarin Zest，一年內從零成長到超過八萬名學習者。',
+      title: '我們的自有品牌，一年內\u200b累積八萬名學習者',
+      body: ['Mandarin Zest 是我們的線上中文學習品牌。從品牌、社群媒體、電子報、網路商店到會員 App，全部由我們打造。', '如今學習者超過八萬人，Instagram 追蹤人數成長六倍。我們用同樣的方法，讓歐洲市場認識你的公司。'],
+      link: ['閱讀 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的兩個畫面',
     },
     team: {
       title: '你跟我們說中文，我們跟買家說他們的語言',
       body: '我們熟悉兩端的市場與做事方式，幫你把歐洲講清楚，也幫歐洲買家認識你。',
       cities: [['在你這一端', '會議、企劃與報告全程使用中文。'], ['在買家那一端', '從西班牙到瑞典，為每個市場撰寫專屬的行銷內容。']],
-      clients: '合作過的企業與組織', press: '媒體報導',
+      press: '媒體報導',
     },
     audit: {
       title: '看看歐洲買家搜尋時，找到的是誰',
@@ -152,16 +150,15 @@ export const AGENCY = {
       note: '以上为一般情况，实际方案会根据你的产品、市场和诊断结果调整。',
     },
     results: {
-      title: 'Redai 在六个月内\u200b找到两家欧洲买家',
-      body: ['Redai 是台湾的精密工具制造商。产品很好，但在欧洲没有人脉，也没有为欧洲客户准备的销售资料。', '我们调整了网站和产品目录，找出潜在买家，用对方的语言联系，并持续跟进到对方愿意坐下来谈。六个月内，波兰的前两家买家就此到位。'],
-      link: ['阅读 Redai 案例（繁体中文）', `/zh_TW${REDAI}`], alt: '地球仪上的欧洲',
-      own: '我们也这样经营自己的品牌。我们的中文学习品牌 Mandarin Zest，一年内从零增长到超过八万名学习者。',
+      title: '我们的自有品牌，一年内\u200b积累八万名学习者',
+      body: ['Mandarin Zest 是我们的在线中文学习品牌。从品牌、社交媒体、邮件营销、网店到会员 App，全部由我们打造。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
+      link: ['阅读 Mandarin Zest 案例（繁体中文）', `/zh_TW${CASE}`], alt: 'Mandarin Zest Club App 的两个界面',
     },
     team: {
       title: '你跟我们说中文，我们跟买家说他们的语言',
       body: '我们熟悉两端的市场和做事方式，帮你把欧洲讲清楚，也帮欧洲买家认识你。',
       cities: [['在你这一端', '会议、方案和报告全程使用中文。'], ['在买家那一端', '从西班牙到瑞典，为每个市场撰写专属的营销内容。']],
-      clients: '合作过的企业与组织', press: '媒体报道',
+      press: '媒体报道',
     },
     audit: {
       title: '看看欧洲买家搜索时，找到的是谁',
