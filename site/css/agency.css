@@ -58,25 +58,65 @@ body{background:#fff}
 
 .pl-agency .services{background:#fff;padding:0}
 .pl-agency .services .wrap{padding-top:112px;padding-bottom:104px}
-.pl-agency .s-grid{margin-top:52px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:64px 28px}
-.pl-agency .s-item{grid-column:span 2}
-.pl-agency .s-item:nth-child(-n+2){grid-column:span 3}
-.pl-agency .art{border-radius:14px;overflow:hidden;height:270px;padding:20px 16px}
-.pl-agency .s-item:nth-child(-n+2) .art{height:330px}
-.pl-agency .art svg{display:block;width:100%;height:100%}
+.pl-agency .s-line{margin-top:48px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding-bottom:18px}
+.pl-agency .s-line h3{margin:0;font-size:inherit}
+.pl-agency .c1{--bg:#DCE9F0;--fg:#17222A;--soft:#3C4A50;--mark:#9A5C54}
+.pl-agency .c2{--bg:#3E6C82;--fg:#fff;--soft:#fff;--mark:#E8C2BB}
+.pl-agency .c3{--bg:#E9CDC8;--fg:#17222A;--soft:#3C4A50;--mark:#9A5C54}
+.pl-agency .c4{--bg:#17222A;--fg:#fff;--soft:#DCE6EB;--mark:#D9A69E}
+.pl-agency .c5{--bg:#A9CADB;--fg:#17222A;--soft:#17222A;--mark:#7A443D}
+.pl-agency .s-tile{position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:1;padding:14px 14px 16px;border:0;border-radius:14px;background:var(--bg);color:var(--fg);cursor:pointer;text-align:left}
+.pl-agency .s-tile::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 14px);height:0;background:var(--bg)}
+.pl-agency .s-tile[aria-expanded="true"]::after{height:33px}
+.pl-agency .s-tile .art{flex:1;min-height:0;display:block}
+.pl-agency .s-tile .art svg{display:block;width:100%;height:100%}
 .pl-agency .art text{font-family:var(--display)}
-.pl-agency .art-1{background:#DCE9F0;padding-bottom:0}
-.pl-agency .art-2{background:#3E6C82}
-.pl-agency .art-3{background:#E9CDC8}
-.pl-agency .art-4{background:#17222A}
-.pl-agency .art-5{background:#A9CADB}
-.pl-agency .s-item h3{font-size:clamp(24px,2.1vw,30px);line-height:1.2;color:var(--ink);margin-top:26px}
-.pl-agency .s-item p{font-size:17px;line-height:1.6;color:var(--text);margin-top:10px;max-width:34em}
-.pl-agency .s-item ul{margin-top:18px}
-.pl-agency .s-item .s-note{margin-top:16px;font-size:14px;color:var(--muted)}
-.pl-agency .s-item ul,.pl-agency .audit ul{list-style:none;padding:0;display:grid;gap:10px;align-content:start}
-.pl-agency .s-item li{font-size:16px;line-height:1.5;color:var(--text-2);padding-left:22px;position:relative}
-.pl-agency .s-item li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:5px;border-left:2px solid var(--clay-dk);border-bottom:2px solid var(--clay-dk);transform:rotate(-45deg)}
+.pl-agency .s-name{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;font:800 18px/1.2 var(--display);letter-spacing:-.01em}
+.pl-agency .s-name svg{width:16px;height:16px;flex:none;margin-bottom:3px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.pl-agency .s-name .v{transform-origin:center;transition:transform .3s}
+.pl-agency [aria-expanded="true"] .s-name .v{transform:scaleY(0)}
+.pl-agency .s-panel{display:grid;grid-template-rows:0fr;visibility:hidden}
+.pl-agency .ready .s-panel{transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1),visibility 0s .4s}
+.pl-agency .s-panel:not([inert]){grid-template-rows:1fr;visibility:visible}
+.pl-agency .ready .s-panel:not([inert]){transition:grid-template-rows .4s cubic-bezier(.3,.7,.2,1)}
+.pl-agency .s-in{overflow:hidden;min-height:0;background:var(--bg);color:var(--fg);border-radius:14px}
+.pl-agency .s-panel.c1 .s-in{border-top-left-radius:0}
+.pl-agency .s-panel.c5 .s-in{border-top-right-radius:0}
+.pl-agency .s-pad{padding:36px 40px 40px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:28px 64px}
+.pl-agency .s-text{font:700 clamp(20px,1.75vw,25px)/1.45 var(--display);letter-spacing:-.01em;max-width:27em}
+.pl-agency .s-note{margin-top:16px;font-size:15px;line-height:1.6;color:var(--soft);max-width:36em}
+.pl-agency .s-pad ul{gap:12px}
+
+/* the drawings: each plays once when its square gets .play */
+.pl-agency .play [class^="m-"]{animation:1s cubic-bezier(.3,.7,.2,1) both;transform-box:fill-box;transform-origin:center}
+.pl-agency .play .m-pick{animation-name:pick;animation-duration:1.3s}
+.pl-agency .play .m-pop{animation-name:pop;animation-duration:.45s;animation-delay:1.2s}
+.pl-agency .play .m-pop.late{animation-delay:1.6s}
+.pl-agency .play .m-say1{animation-name:say;animation-duration:.4s;animation-delay:.1s}
+.pl-agency .play .m-say2{animation-name:say;animation-duration:.4s;animation-delay:.8s}
+.pl-agency .play .m-say3{animation-name:say;animation-duration:.4s;animation-delay:1.5s}
+.pl-agency .play .m-in1{animation-name:slide;animation-duration:.5s}
+.pl-agency .play .m-in2{animation-name:slide;animation-duration:.5s;animation-delay:.4s}
+.pl-agency .play .m-rise{animation-name:rise;animation-duration:.7s;animation-delay:.9s}
+.pl-agency .play .m-climb{animation-name:climb;animation-duration:1.1s;animation-delay:.2s}
+.pl-agency .play .m-down{animation-name:down;animation-duration:1.1s;animation-delay:.2s}
+.pl-agency .play .m-draw{stroke-dasharray:1;animation-name:draw;animation-delay:.3s}
+.pl-agency .play .m-cursor{animation-name:cursor;animation-duration:.9s}
+.pl-agency .play .m-press{animation-name:press;animation-duration:.35s;animation-delay:.9s}
+.pl-agency .play .m-open{animation-name:say;animation-duration:.5s;animation-delay:1.2s}
+@keyframes pick{0%{transform:translateY(-90px)}45%{transform:translateY(50px)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:none}}
+@keyframes say{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+@keyframes slide{0%{opacity:0;transform:translateX(-50px)}100%{opacity:1;transform:none}}
+@keyframes rise{0%{transform:translateY(44px)}100%{transform:none}}
+@keyframes climb{0%{transform:translateY(100px)}100%{transform:none}}
+@keyframes down{0%{transform:translateY(-78px)}100%{transform:none}}
+@keyframes draw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+@keyframes cursor{0%{transform:translate(110px,70px)}100%{transform:none}}
+@keyframes press{50%{transform:scale(.94)}}
+.pl-agency .s-pad ul,.pl-agency .audit ul{list-style:none;padding:0;display:grid;gap:10px;align-content:start}
+.pl-agency .s-pad li{font-size:16px;line-height:1.5;color:var(--fg);padding-left:24px;position:relative}
+.pl-agency .s-pad li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:5px;border-left:2px solid var(--mark);border-bottom:2px solid var(--mark);transform:rotate(-45deg)}
 
 .pl-agency .plan{background:#DCE9F0}
 .pl-agency .plan .wrap{padding-top:104px;padding-bottom:88px}
@@ -148,9 +188,9 @@ html[lang^="zh"] .pl-agency .hero-lead{line-height:1.85}
   .pl-agency .hero h1{font-size:clamp(38px,6.6vw,64px);max-width:none}
   .pl-agency .map{width:100%;margin:0}
   .pl-agency .plan-head,.pl-agency .team-head{gap:20px}
-  .pl-agency .s-item,.pl-agency .s-item:nth-child(-n+2){grid-column:span 3}
-  .pl-agency .s-item:last-child{grid-column:1/-1}
-  .pl-agency .art,.pl-agency .s-item:nth-child(-n+2) .art{height:270px}
+  .pl-agency .s-line{grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;overflow-x:auto;scrollbar-width:none;margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px}
+  .pl-agency .s-line::-webkit-scrollbar{display:none}
+  .pl-agency .s-panel .s-in{border-radius:14px}
   .pl-agency .r-grid{grid-template-columns:minmax(0,1fr);gap:0}
   .pl-agency .results figure{margin:0 -32px;min-height:0;height:380px}
   .pl-agency .r-copy{padding:64px 0 80px}
@@ -179,9 +219,9 @@ html[lang^="zh"] .pl-agency .hero-lead{line-height:1.85}
   .pl-agency .hero-lead{font-size:17px}
   .pl-agency .actions .b{width:100%}
   .pl-agency .services .wrap,.pl-agency .plan .wrap,.pl-agency .team .wrap,.pl-agency .a-grid{padding-top:72px;padding-bottom:64px}
-  .pl-agency .s-grid{gap:48px 0;margin-top:36px}
-  .pl-agency .s-item,.pl-agency .s-item:nth-child(-n+2),.pl-agency .s-item:last-child{grid-column:1/-1}
-  .pl-agency .art,.pl-agency .s-item:nth-child(-n+2) .art{height:auto;aspect-ratio:1.55}
+  .pl-agency .s-line{grid-template-columns:repeat(5,150px);margin:32px -20px 0;padding-left:20px;padding-right:20px}
+  .pl-agency .s-name{font-size:16px}
+  .pl-agency .s-pad{grid-template-columns:minmax(0,1fr);padding:26px 22px 30px}
   .pl-agency .results figure{margin:0 -20px;height:260px}
   .pl-agency .cities{grid-template-columns:1fr;gap:32px}
   .pl-agency .cities img{height:220px}
