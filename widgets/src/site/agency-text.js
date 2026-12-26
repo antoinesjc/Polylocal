@@ -45,9 +45,10 @@ export const AGENCY = {
       link: ['Read the Mandarin Zest case study', CASE], alt: 'Two screens of the Mandarin Zest Club app',
     },
     team: {
-      title: 'You talk to us in Mandarin. Your buyers hear from us in their language.',
-      body: 'We know both sides, and we explain each to the other: European buyers to you, and your company to them.',
-      cities: [['On your side', 'Calls, plans and reports in Mandarin, written in Traditional or Simplified Chinese.'], ['On your buyers’ side', 'Campaigns written for each market, from Spain to Sweden.']],
+      say: ['You say it in Mandarin.', 'They read it in {x}.'],
+      asia: ['Your call with us', 'Meetings, plans and reports in Mandarin, written in Traditional or Simplified Chinese.'],
+      europe: ['What your buyer reads', 'Emails, pages and ads written by a native speaker for each market, from Spain to Sweden.'],
+      langs: ['German', 'French', 'Spanish', 'Italian', 'Dutch', 'Swedish'],
       press: 'Featured in',
     },
     audit: {
@@ -100,9 +101,10 @@ export const AGENCY = {
       link: ['閱讀 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的兩個畫面',
     },
     team: {
-      title: '你跟我們說中文，我們跟買家說他們的語言',
-      body: '我們熟悉兩端的市場與做事方式，幫你把歐洲講清楚，也幫歐洲買家認識你。',
-      cities: [['在你這一端', '會議、企劃與報告全程使用中文。'], ['在買家那一端', '從西班牙到瑞典，為每個市場撰寫專屬的行銷內容。']],
+      say: ['你用中文說，', '買家用{x}讀。'],
+      asia: ['你和我們的會議', '會議、企劃與報告全程使用中文。'],
+      europe: ['買家收到的訊息', '從西班牙到瑞典，郵件、網頁與廣告都由當地母語寫手撰寫。'],
+      langs: ['德文', '法文', '西班牙文', '義大利文', '荷蘭文', '瑞典文'],
       press: '媒體報導',
     },
     audit: {
@@ -155,9 +157,10 @@ export const AGENCY = {
       link: ['阅读 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的两个界面',
     },
     team: {
-      title: '你跟我们说中文，我们跟买家说他们的语言',
-      body: '我们熟悉两端的市场和做事方式，帮你把欧洲讲清楚，也帮欧洲买家认识你。',
-      cities: [['在你这一端', '会议、方案和报告全程使用中文。'], ['在买家那一端', '从西班牙到瑞典，为每个市场撰写专属的营销内容。']],
+      say: ['你用中文说，', '买家用{x}读。'],
+      asia: ['你和我们的会议', '会议、方案和报告全程使用中文。'],
+      europe: ['买家收到的信息', '从西班牙到瑞典，邮件、网页和广告都由当地母语写手撰写。'],
+      langs: ['德语', '法语', '西班牙语', '意大利语', '荷兰语', '瑞典语'],
       press: '媒体报道',
     },
     audit: {
@@ -169,4 +172,11 @@ export const AGENCY = {
     },
     footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策' },
   },
+};
+
+// One sentence, shown in Chinese and in each buyer language on the homepage (same order as team.langs).
+// The Chinese sentence is written the same way in Traditional and Simplified.
+export const SAMPLE = {
+  zh: '十天就可以交付。',
+  eu: [['de', 'Lieferung in zehn\u00a0Tagen.'], ['fr', 'Livraison en dix\u00a0jours.'], ['es', 'Entrega en diez\u00a0días.'], ['it', 'Consegna in dieci\u00a0giorni.'], ['nl', 'Levering in tien\u00a0dagen.'], ['sv', 'Leverans inom tio\u00a0dagar.']],
 };

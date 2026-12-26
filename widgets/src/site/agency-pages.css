@@ -18,7 +18,7 @@
 .x-crumb a{color:inherit;text-underline-offset:4px}
 .b-hero{margin-top:32px;background:var(--fg);color:var(--bg)}.b-hero:hover{opacity:.88}
 .x-sec{background:#fff}
-.x-sec>.wrap{padding-top:96px;padding-bottom:96px}
+.x-sec>.wrap{padding-top:120px;padding-bottom:120px}
 .x-tint{background:#EDF3F6}
 /* the buyer's path */
 .x-path{list-style:none;margin:0;padding:34px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
@@ -33,7 +33,7 @@
 @keyframes walk{0%{left:0}25%,32%{left:26%}55%,62%{left:51.5%}100%{left:77%}}
 @keyframes lit{from{opacity:.3}to{opacity:1}}
 .x-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
-.x-row+.x-row{margin-top:72px}
+.x-row+.x-row{margin-top:104px}
 .x-row:nth-of-type(even) .x-art{order:2}
 .x-art{display:block;background:var(--bg);border-radius:14px;padding:34px 30px}
 .x-art .art{display:block}.x-art svg{display:block;width:100%;height:auto;max-height:290px}
@@ -73,8 +73,8 @@
 .x-tile{display:flex;flex-direction:column;aspect-ratio:1.25;padding:14px 16px 16px;border-radius:14px;background:var(--bg);color:var(--fg);text-decoration:none}
 .x-tile .art{flex:1;min-height:0}.x-tile .art svg{width:100%;height:100%;display:block}
 .x-tile .s-name svg{transition:transform .2s}.x-tile:hover .s-name svg{transform:translateX(4px)}
-.x-band{background:#E9CDC8;color:var(--ink)}
-.x-band .wrap{padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:28px 72px;align-items:center;justify-content:space-between}
+.x-band{background:linear-gradient(168deg,#2F4753 0%,#5A4A50 52%,#8A4F48 100%);color:#fff}.x-band h2{color:#fff}.x-band .b{background:#fff;color:var(--ink)}.x-band .b:hover{background:#DCE9F0}
+.x-band .wrap{padding-top:112px;padding-bottom:104px;display:flex;flex-wrap:wrap;gap:28px 72px;align-items:center;justify-content:space-between}
 .x-band p{margin-top:14px;font-size:18px;line-height:1.65;max-width:40em}
 /* about */
 .x-about .wrap{padding-bottom:56px}
@@ -101,8 +101,8 @@
 .x-contact h2{font-size:24px;margin-top:44px}
 .x-nextsteps{list-style:none;padding:0;margin:20px 0 0;counter-reset:n}
 .x-contact .x-nextsteps li{counter-increment:n;position:relative;padding:0 0 24px 58px;border:0;font:inherit}
-.x-nextsteps li::before{content:counter(n);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 17px/1 var(--display)}
-.x-nextsteps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;border-left:2px dashed var(--ink)}
+.x-nextsteps li::before{content:counter(n);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:800 17px/1 var(--display)}
+.x-nextsteps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;border-left:2px dashed rgba(255,255,255,.6)}
 .x-nextsteps b{font:800 19px/1.4 var(--display)}.x-contact .x-nextsteps p{margin-top:4px;font:17px/1.6 var(--sans)}
 .x-direct{margin-top:22px}.x-direct a{color:inherit;font-weight:700}
 /* insights */
@@ -174,7 +174,7 @@ p{text-wrap:pretty}
   .x-prose p,.x-prose li{font-size:18px}
   .x-case .wrap>div:first-child,.x-mz .wrap>div:first-child{padding-bottom:0}.x-phones{height:320px;gap:16px}
   .x-strip{justify-content:flex-start;overflow-x:auto;padding:36px 20px;gap:16px}.x-strip img{width:180px;flex:none}
-  .x-pair img{height:56vw}.x-band .b{width:100%}
+  .x-pair img{height:56vw}.x-band .b{width:100%}.x-band .wrap{row-gap:72px;padding-top:88px;padding-bottom:80px}
 }
 @keyframes walk-m{0%{top:0}25%,32%{top:28%}55%,62%{top:58%}100%{top:calc(100% - 17px)}}
 @media (prefers-reduced-motion:reduce){.x-path.seen li,.x-path.seen .x-line i{animation:none}}

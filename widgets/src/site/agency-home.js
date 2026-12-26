@@ -1,14 +1,14 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour of the service squares: agency-client.js.
-import { AGENCY } from './agency-text.js';
+import { AGENCY, SAMPLE } from './agency-text.js';
 import MAP from './dot-map.js';
 import { serviceArt } from './agency-art.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
 
 // Photos used on the homepage. Swap them here.
 const PHOTOS = {
-  asia: '/assets/agency/gear.jpg',
-  europe: '/assets/agency/buyer.jpg',
+  asia: '/assets/agency/round-taipei.jpg',
+  europe: '/assets/agency/round-brussels.jpg',
 };
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +25,7 @@ export function mapSvg(H) {
     <path class="dots" stroke="url(#fade)" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/><path class="dots asia" d="${MAP.dots.asia}"/>
     <g class="sg"><circle cx="${sx}" cy="${sy}" r="6"/><text x="${sx + 14}" y="${sy + 6}">${esc(H.cities.singapore)}</text></g>
     <path class="route-base" d="${route}"/><path class="route" d="${route}"/>
-    ${pin(bx, by, 0, 38, H.cities.brussels, 'below')}${pin(tx, ty, 20, 8, H.cities.taipei, 'beside')}
+    ${pin(bx, by, 0, 50, H.cities.brussels, 'below')}${pin(tx, ty, 20, 8, H.cities.taipei, 'beside')}
   </svg>`;
 }
 
@@ -80,10 +80,15 @@ export function agencyHome(lang, href) {
 </div></section>`;
 
   const T = t.team;
-  const photos = [PHOTOS.asia, PHOTOS.europe];
+  // The last word of the title and the European sentence change together (agency-client.js).
+  const swap = (list) => list.map((x, i) => `<span${x[1] ? ` lang="${x[0]}"` : ''}${i ? ' aria-hidden="true"' : ' class="on"'}>${esc(x[1] || x[0])}</span>`).join('');
+  const [say1, say2] = T.say; const [pre, post] = say2.split('{x}');
   const team = `<section class="team" id="team"><div class="wrap">
-  <div class="team-head"><h2>${esc(T.title)}</h2><p>${esc(T.body)}</p></div>
-  <ul class="cities">${T.cities.map(([c, x], i) => `<li><img src="${photos[i]}" alt="" loading="lazy"><h3>${esc(c)}</h3><p>${esc(x)}</p></li>`).join('')}</ul>
+  <h2>${esc(say1)}<br>${esc(pre)}<span class="swap" data-swap>${swap(T.langs.map((x) => [x])).replace(/<\/span>/g, `<i>${esc(post)}</i></span>`)}</span></h2>
+  <div class="talk">
+    <div class="t-row t-asia"><img class="t-photo" data-orbit src="${PHOTOS.asia}" alt="" width="900" height="900" loading="lazy"><div><p class="t-say" lang="zh">${esc(SAMPLE.zh)}</p><h3>${esc(T.asia[0])}</h3><p>${esc(T.asia[1])}</p></div></div>
+    <div class="t-row t-europe"><div><p class="t-say"><span class="swap" data-swap>${swap(SAMPLE.eu)}</span></p><h3>${esc(T.europe[0])}</h3><p>${esc(T.europe[1])}</p></div><img class="t-photo" data-orbit src="${PHOTOS.europe}" alt="" width="1000" height="1000" loading="lazy"></div>
+  </div>
   <div class="logos-row"><div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
 </div></section>`;
 
