@@ -2,6 +2,7 @@
 // Text: agency-text.js. Styles: agency.css.
 import { AGENCY } from './agency-text.js';
 import MAP from './dot-map.js';
+import { serviceArt } from './agency-art.js';
 
 // Photos used on the homepage. Swap them here.
 const PHOTOS = {
@@ -36,9 +37,10 @@ export function agencyHome(lang, href) {
 </div></section>`;
 
   const S = t.services;
+  const art = serviceArt(esc(S.you));
   const services = `<section class="services" id="services"><div class="wrap">
   <h2>${esc(S.title)}</h2>
-  <div class="s-list">${S.items.map(([name, text, gets, note]) => `<article class="s-row"><h3>${esc(name)}</h3><div class="s-text"><p>${esc(text)}</p>${note ? `<p class="s-note">${esc(note)}</p>` : ''}</div><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></article>`).join('')}</div>
+  <div class="s-grid">${S.items.map(([name, text, gets, note], i) => `<article class="s-item"><div class="art art-${i + 1}">${art[i]}</div><h3>${esc(name)}</h3><p>${esc(text)}</p><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>${note ? `<p class="s-note">${esc(note)}</p>` : ''}</article>`).join('')}</div>
 </div></section>`;
 
   const P = t.plan;

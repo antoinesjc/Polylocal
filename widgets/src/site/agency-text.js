@@ -17,7 +17,7 @@ export const AGENCY = {
     },
     services: {
       title: 'Five ways to reach European buyers, run by one team',
-      gets: 'What you get',
+      gets: 'What you get', you: 'You',
       items: [
         ['Buyer lists', 'We find the companies that could buy from you, and the person in each one who makes the decision.', ['Companies filtered by country, industry and size', 'Names, job titles and checked contact details', 'A spreadsheet that is yours to keep']],
         ['LinkedIn outreach', 'Buyers look you up before they answer. We fix what they see, then start the conversation.', ['Company page and sales profiles rewritten', 'Invitations and follow-ups in the buyer’s language', 'Posts aimed at the people who decide']],
@@ -73,7 +73,7 @@ export const AGENCY = {
     },
     services: {
       title: '五種接觸歐洲買家的方式，一個團隊全部搞定',
-      gets: '你會得到',
+      gets: '你會得到', you: '你',
       items: [
         ['買家名單', '找出可能向你採購的公司，以及每家公司裡真正做決定的人。', ['依國家、產業與規模篩選的公司', '姓名、職稱與查證過的聯絡方式', '整理好的試算表，完全歸你所有']],
         ['LinkedIn 開發', '買家回覆之前，一定會先查你是誰。我們先把門面整理好，再主動開口。', ['重寫公司專頁與業務個人檔案', '用買家的語言發送邀請並持續跟進', '寫給決策者看的貼文']],
@@ -129,7 +129,7 @@ export const AGENCY = {
     },
     services: {
       title: '五种触达欧洲买家的方式，一个团队全部负责',
-      gets: '你会得到',
+      gets: '你会得到', you: '你',
       items: [
         ['买家名单', '找出可能向你采购的公司，以及每家公司里真正拍板的人。', ['按国家、行业和规模筛选的公司', '姓名、职位和核实过的联系方式', '整理好的表格，完全归你所有']],
         ['LinkedIn 开发', '买家回复之前，一定会先查你是谁。我们先把主页做好，再主动开口。', ['重写公司主页和业务员个人主页', '用买家的语言发送邀请并持续跟进', '写给决策人看的帖子']],

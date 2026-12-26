@@ -58,14 +58,25 @@ body{background:#fff}
 
 .pl-agency .services{background:#fff;padding:0}
 .pl-agency .services .wrap{padding-top:112px;padding-bottom:104px}
-.pl-agency .s-list{margin-top:56px;border-top:2px solid var(--ink)}
-.pl-agency .s-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4.4fr) minmax(0,4fr);gap:40px;padding:36px 0;border-bottom:1px solid #D5DEE2}
-.pl-agency .s-row h3{font-size:clamp(26px,2.5vw,34px);line-height:1.15;color:var(--ink)}
-.pl-agency .s-row p{font-size:18px;line-height:1.6;color:var(--text)}
-.pl-agency .s-row .s-note{margin-top:14px;font-size:15px;color:var(--muted)}
-.pl-agency .s-row ul,.pl-agency .audit ul{list-style:none;padding:0;display:grid;gap:10px;align-content:start}
-.pl-agency .s-row li{font-size:16px;line-height:1.5;color:var(--text-2);padding-left:22px;position:relative}
-.pl-agency .s-row li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:5px;border-left:2px solid var(--clay-dk);border-bottom:2px solid var(--clay-dk);transform:rotate(-45deg)}
+.pl-agency .s-grid{margin-top:52px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:64px 28px}
+.pl-agency .s-item{grid-column:span 2}
+.pl-agency .s-item:nth-child(-n+2){grid-column:span 3}
+.pl-agency .art{border-radius:14px;overflow:hidden;height:270px;padding:20px 16px}
+.pl-agency .s-item:nth-child(-n+2) .art{height:330px}
+.pl-agency .art svg{display:block;width:100%;height:100%}
+.pl-agency .art text{font-family:var(--display)}
+.pl-agency .art-1{background:#DCE9F0;padding-bottom:0}
+.pl-agency .art-2{background:#3E6C82}
+.pl-agency .art-3{background:#E9CDC8}
+.pl-agency .art-4{background:#17222A}
+.pl-agency .art-5{background:#A9CADB}
+.pl-agency .s-item h3{font-size:clamp(24px,2.1vw,30px);line-height:1.2;color:var(--ink);margin-top:26px}
+.pl-agency .s-item p{font-size:17px;line-height:1.6;color:var(--text);margin-top:10px;max-width:34em}
+.pl-agency .s-item ul{margin-top:18px}
+.pl-agency .s-item .s-note{margin-top:16px;font-size:14px;color:var(--muted)}
+.pl-agency .s-item ul,.pl-agency .audit ul{list-style:none;padding:0;display:grid;gap:10px;align-content:start}
+.pl-agency .s-item li{font-size:16px;line-height:1.5;color:var(--text-2);padding-left:22px;position:relative}
+.pl-agency .s-item li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:5px;border-left:2px solid var(--clay-dk);border-bottom:2px solid var(--clay-dk);transform:rotate(-45deg)}
 
 .pl-agency .plan{background:#DCE9F0}
 .pl-agency .plan .wrap{padding-top:104px;padding-bottom:88px}
@@ -137,8 +148,9 @@ html[lang^="zh"] .pl-agency .hero-lead{line-height:1.85}
   .pl-agency .hero h1{font-size:clamp(38px,6.6vw,64px);max-width:none}
   .pl-agency .map{width:100%;margin:0}
   .pl-agency .plan-head,.pl-agency .team-head{gap:20px}
-  .pl-agency .s-row{grid-template-columns:1fr 1fr;gap:20px 40px}
-  .pl-agency .s-row h3{grid-column:1/-1}
+  .pl-agency .s-item,.pl-agency .s-item:nth-child(-n+2){grid-column:span 3}
+  .pl-agency .s-item:last-child{grid-column:1/-1}
+  .pl-agency .art,.pl-agency .s-item:nth-child(-n+2) .art{height:270px}
   .pl-agency .r-grid{grid-template-columns:minmax(0,1fr);gap:0}
   .pl-agency .results figure{margin:0 -32px;min-height:0;height:380px}
   .pl-agency .r-copy{padding:64px 0 80px}
@@ -167,8 +179,9 @@ html[lang^="zh"] .pl-agency .hero-lead{line-height:1.85}
   .pl-agency .hero-lead{font-size:17px}
   .pl-agency .actions .b{width:100%}
   .pl-agency .services .wrap,.pl-agency .plan .wrap,.pl-agency .team .wrap,.pl-agency .a-grid{padding-top:72px;padding-bottom:64px}
-  .pl-agency .s-row{grid-template-columns:1fr;gap:16px;padding:28px 0}
-  .pl-agency .s-row p{font-size:17px}
+  .pl-agency .s-grid{gap:48px 0;margin-top:36px}
+  .pl-agency .s-item,.pl-agency .s-item:nth-child(-n+2),.pl-agency .s-item:last-child{grid-column:1/-1}
+  .pl-agency .art,.pl-agency .s-item:nth-child(-n+2) .art{height:auto;aspect-ratio:1.55}
   .pl-agency .results figure{margin:0 -20px;height:260px}
   .pl-agency .cities{grid-template-columns:1fr;gap:32px}
   .pl-agency .cities img{height:220px}
