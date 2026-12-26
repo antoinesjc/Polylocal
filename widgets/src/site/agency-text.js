@@ -9,7 +9,7 @@ export const AGENCY = {
     seo: ['Polylocal | Digital marketing agency for Taiwanese and Chinese companies in Europe', 'Buyer lists, LinkedIn, cold email, SEO and paid ads for Taiwanese and Chinese companies selling to Europe, in your buyers’ own language.'],
     nav: { label: 'Main', menu: 'Menu', home: 'Polylocal home', skip: 'Skip to content', langs: 'Language', links: [['Services', '#services'], ['First three months', '#plan'], ['Results', '#results'], ['Team', '#team']], cta: 'Free market audit' },
     hero: {
-      title: 'Your next buyer is in Europe. Let’s\u00a0get\u00a0you\u00a0found.',
+      title: 'Your next buyer is\u00a0in\u00a0Europe. Let’s\u00a0get\u00a0you\u00a0found.',
       lead: 'Polylocal is the digital marketing agency for Taiwanese and Chinese companies selling to Europe. We reach your buyers in their own language and turn their interest into sales meetings.',
       primary: 'Get a free market audit', secondary: 'See our services',
       map: 'Map: Taipei connected to Brussels, Greater China and Singapore to Europe',

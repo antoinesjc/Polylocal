@@ -22,16 +22,16 @@ export function agencyHome(lang, href) {
   const route = `M${tx} ${ty}Q${((tx + bx) / 2).toFixed(0)} ${((ty + by) / 2 - Math.hypot(tx - bx, ty - by) * 0.3).toFixed(0)} ${bx} ${by}`;
   const pin = (x, y, dx, dy, name, cls) => `<g class="pin ${cls}"><circle cx="${x}" cy="${y}" r="9"/><text x="${x + dx}" y="${y + dy}"${dx ? '' : ' text-anchor="middle"'}>${esc(name)}</text></g>`;
   const map = `<svg class="map" viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="${esc(H.map)}">
-    <path class="dots" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/><path class="dots asia" d="${MAP.dots.asia}"/>
+    <defs><radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(700 300) scale(640 400)"><stop offset=".35" stop-color="#465D68"/><stop offset="1" stop-color="#465D68" stop-opacity="0"/></radialGradient></defs>
+    <path class="dots" stroke="url(#fade)" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/><path class="dots asia" d="${MAP.dots.asia}"/>
     <g class="sg"><circle cx="${sx}" cy="${sy}" r="6"/><text x="${sx + 14}" y="${sy + 6}">${esc(H.cities.singapore)}</text></g>
     <path class="route-base" d="${route}"/><path class="route" d="${route}"/>
     ${pin(bx, by, 0, 38, H.cities.brussels, 'below')}${pin(tx, ty, 20, 8, H.cities.taipei, 'beside')}
   </svg>`;
 
   const hero = `<section class="hero"><div class="wrap">
-  <div class="hero-top"><h1>${esc(H.title)}</h1>
-    <div class="hero-copy"><p class="hero-lead">${esc(H.lead)}</p>
-      <div class="actions"><a class="b b-main" href="#audit">${esc(H.primary)}</a><a class="b b-line" href="#services">${esc(H.secondary)}</a></div></div></div>
+  <div class="hero-copy"><h1>${esc(H.title)}</h1><p class="hero-lead">${esc(H.lead)}</p>
+    <div class="actions"><a class="b b-main" href="#audit">${esc(H.primary)}</a><a class="b b-line" href="#services">${esc(H.secondary)}</a></div></div>
   ${map}
 </div></section>`;
 
