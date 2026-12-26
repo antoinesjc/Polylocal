@@ -1,18 +1,18 @@
 // Homepage text for the marketing-agency version of polylocal.eu, in three languages.
-// Each Chinese version is written for its own readers (Taiwan / Mainland China),
+// Each Chinese version is written for its own readers (Traditional / Simplified Chinese),
 // not translated from the English. No em dashes. Edit here, then `npm run site`.
 
 const REDAI = '/blog/case-studies-11/redai-two-polish-buyers-in-six-months-37';
 
 export const AGENCY = {
   en: {
-    seo: ['Polylocal | Digital marketing agency for Taiwanese and Chinese companies in Europe', 'Buyer lists, LinkedIn, cold email, SEO and paid ads for Taiwanese and Chinese companies selling to Europe, in your buyers’ own language.'],
+    seo: ['Polylocal | Digital marketing agency for Asian companies in Europe', 'Buyer lists, LinkedIn, cold email, SEO and paid ads for Asian companies selling to Europe, in your buyers’ own language.'],
     nav: { label: 'Main', menu: 'Menu', home: 'Polylocal home', skip: 'Skip to content', langs: 'Language', links: [['Services', '#services'], ['First three months', '#plan'], ['Results', '#results'], ['Team', '#team']], cta: 'Free market audit' },
     hero: {
       title: 'Your next buyer is\u00a0in\u00a0Europe. Let’s\u00a0get\u00a0you\u00a0found.',
-      lead: 'Polylocal is the digital marketing agency for Taiwanese and Chinese companies selling to Europe. We reach your buyers in their own language and turn their interest into sales meetings.',
+      lead: 'Your product is ready for Europe, but buyers there don’t know you yet. Polylocal is the digital marketing agency that introduces Asian companies to European buyers in their own language, and turns interest into sales meetings.',
       primary: 'Get a free market audit', secondary: 'See our services',
-      map: 'Map: Taipei connected to Brussels, Greater China and Singapore to Europe',
+      map: 'Map: Taipei connected to Brussels, Asia to Europe',
       cities: { taipei: 'Taipei', brussels: 'Brussels', singapore: 'Singapore' },
     },
     services: {
@@ -58,17 +58,17 @@ export const AGENCY = {
       f: { name: 'Name', company: 'Company', email: 'Work email', message: 'What do you sell, and where in Europe?', send: 'Request my free audit', subject: 'Free market audit' },
       privacy: 'We only use your details to reply to you.',
     },
-    footer: { line: 'Digital marketing for Taiwanese and Chinese companies in Europe.', privacy: 'Privacy policy' },
+    footer: { line: 'Digital marketing for Asian companies in Europe.', privacy: 'Privacy policy' },
   },
 
   'zh-TW': {
-    seo: ['Polylocal | 協助台灣與中國企業開拓歐洲市場的數位行銷公司', '買家名單、LinkedIn 開發、開發信、SEO 與廣告投放，用歐洲買家的母語，為你帶來詢問與商務會議。'],
+    seo: ['Polylocal | 協助亞洲企業開拓歐洲市場的數位行銷公司', '買家名單、LinkedIn 開發、開發信、SEO 與廣告投放，用歐洲買家的母語，為你帶來詢問與商務會議。'],
     nav: { label: '主選單', menu: '選單', home: 'Polylocal 首頁', skip: '跳到主要內容', langs: '語言', links: [['服務項目', '#services'], ['前三個月', '#plan'], ['成果', '#results'], ['團隊', '#team']], cta: '免費市場健檢' },
     hero: {
       title: '下一個買家在歐洲，我們讓他們找到你。',
-      lead: 'Polylocal 是專為台灣與中國企業服務的歐洲數位行銷公司。我們用買家的母語找到他們，把興趣變成一場場商務會議。',
+      lead: '產品準備好了，歐洲買家卻還不認識你。Polylocal 是專為亞洲企業服務的歐洲數位行銷公司，用買家的母語把你介紹給他們，把興趣變成商務會議。',
       primary: '預約免費市場健檢', secondary: '看服務項目',
-      map: '地圖：從台北連結布魯塞爾，從大中華區與新加坡連結歐洲',
+      map: '地圖：從台北連結布魯塞爾，從亞洲連結歐洲',
       cities: { taipei: '台北', brussels: '布魯塞爾', singapore: '新加坡' },
     },
     services: {
@@ -114,17 +114,17 @@ export const AGENCY = {
       f: { name: '姓名', company: '公司名稱', email: '公司 Email', message: '你的產品是什麼？想進入歐洲哪個市場？', send: '預約免費市場健檢', subject: '免費市場健檢' },
       privacy: '你的資料只會用來回覆你。',
     },
-    footer: { line: '協助台灣與中國企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策' },
+    footer: { line: '協助亞洲企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策' },
   },
 
   'zh-CN': {
-    seo: ['Polylocal | 帮助中国企业开拓欧洲市场的数字营销公司', '买家名单、LinkedIn 开发、开发信、谷歌 SEO 与广告投放，用欧洲买家的母语，为你带来询盘和商务会议。'],
+    seo: ['Polylocal | 帮助亚洲企业开拓欧洲市场的数字营销公司', '买家名单、LinkedIn 开发、开发信、谷歌 SEO 与广告投放，用欧洲买家的母语，为你带来询盘和商务会议。'],
     nav: { label: '主菜单', menu: '菜单', home: 'Polylocal 首页', skip: '跳到主要内容', langs: '语言', links: [['服务内容', '#services'], ['前三个月', '#plan'], ['成果', '#results'], ['团队', '#team']], cta: '免费市场诊断' },
     hero: {
       title: '下一个买家在欧洲，我们让他们找到你。',
-      lead: 'Polylocal 是专为中国大陆和台湾企业服务的欧洲数字营销公司。我们用买家的母语找到他们，把兴趣变成一场场商务会议。',
+      lead: '产品准备好了，欧洲买家却还不认识你。Polylocal 是专为亚洲企业服务的欧洲数字营销公司，用买家的母语把你介绍给他们，把兴趣变成商务会议。',
       primary: '预约免费市场诊断', secondary: '查看服务内容',
-      map: '地图：从台北连接布鲁塞尔，从大中华区和新加坡连接欧洲',
+      map: '地图：从台北连接布鲁塞尔，从亚洲连接欧洲',
       cities: { taipei: '台北', brussels: '布鲁塞尔', singapore: '新加坡' },
     },
     services: {
@@ -170,6 +170,6 @@ export const AGENCY = {
       f: { name: '姓名', company: '公司名称', email: '公司邮箱', message: '你的产品是什么？想进入欧洲哪个市场？', send: '预约免费市场诊断', subject: '免费市场诊断' },
       privacy: '你的信息只会用来回复你。',
     },
-    footer: { line: '帮助中国大陆和台湾企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策' },
+    footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策' },
   },
 };
