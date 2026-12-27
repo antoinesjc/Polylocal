@@ -96,7 +96,7 @@ export const AGENCY = {
       note: '以上為一般情況，實際規劃會依你的產品、市場與健檢結果調整。',
     },
     results: {
-      title: '一年內，我們帶 Mandarin Zest \u200b累積八萬名學習者',
+      title: '一年內，我們帶 Mandarin\u00a0Zest \u200b累積八萬名學習者',
       body: ['Mandarin Zest 是線上中文學習品牌。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與付費會員制度。', '如今學習者超過八萬人，Instagram 追蹤人數成長六倍。我們用同樣的方法，讓歐洲市場認識你的公司。'],
       link: ['閱讀 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的兩個畫面',
     },
@@ -152,7 +152,7 @@ export const AGENCY = {
       note: '以上为一般情况，实际方案会根据你的产品、市场和诊断结果调整。',
     },
     results: {
-      title: '一年内，我们带 Mandarin Zest \u200b积累八万名学习者',
+      title: '一年内，我们带 Mandarin\u00a0Zest \u200b积累八万名学习者',
       body: ['Mandarin Zest 是在线中文学习品牌。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和付费会员体系。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
       link: ['阅读 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的两个界面',
     },
