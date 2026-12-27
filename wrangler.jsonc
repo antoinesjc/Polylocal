@@ -17,7 +17,9 @@
   "vars": {
     // Hosts that search engines may index. Every other host (new.polylocal.eu, *.workers.dev)
     // is sent with "noindex" and a robots.txt that blocks everything.
-    "INDEXED_HOSTS": "polylocal.eu"
+    "INDEXED_HOSTS": "polylocal.eu",
+    // The site is live: new.polylocal.eu sends visitors to polylocal.eu
+    "LIVE": "1"
   },
   // Messages of the old contact form, no longer written to (Cloudflare dashboard > Storage & databases > D1 > polylocal-site)
   "d1_databases": [
@@ -28,6 +30,7 @@
   // polylocal.eu is the address of the site. new.polylocal.eu was the test address: keep it, sent newsletters link to it to unsubscribe.
   "routes": [
     { "pattern": "polylocal.eu", "custom_domain": true },
+    { "pattern": "www.polylocal.eu", "custom_domain": true },
     { "pattern": "new.polylocal.eu", "custom_domain": true }
   ]
 }
