@@ -97,13 +97,14 @@ export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-C
   const n = AGENCY[lang].nav; const P = PAGES[lang];
   const on = (p) => (path === p || path.startsWith(`${p}/`) ? ' aria-current="page"' : '');
   const links = P.nav.map(([l, p]) => `<a href="${href(p, lang)}"${on(p)}>${esc(l)}</a>`).join('');
-  const langs = LANG_LINKS.filter(([l]) => langsHere.includes(l)).map(([l, s, full]) => `<a href="${href(path, l)}" hreflang="${l}" lang="${l}" title="${full}"${l === lang ? ' aria-current="true"' : ''}>${s}</a>`).join('');
+  const here = LANG_LINKS.find(([l]) => l === lang);
+  const langs = LANG_LINKS.filter(([l]) => langsHere.includes(l)).map(([l, , full]) => `<a href="${href(path, l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${full}</a>`).join('');
   const cta = `<a class="pl-cta" href="${href('/contactus', lang)}">${esc(n.cta)}</a>`;
   return `<a class="skip" href="#main">${esc(n.skip)}</a>
 <header class="pl-page pl-head ag-head"><div class="wrap">
   <a class="pl-logo" href="${href('/', lang)}" aria-label="${esc(n.home)}"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"></a>
   <nav class="pl-nav" aria-label="${esc(n.label)}">${links}</nav>
-  <div class="pl-tools"><div class="ag-langs" role="group" aria-label="${esc(n.langs)}">${langs}</div><a class="ag-login" href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a>${cta}</div>
+  <div class="pl-tools"><details class="ag-langs" data-drop><summary aria-label="${esc(n.langs)}: ${here[2]}"><span class="full">${here[2]}</span><span class="short">${here[1]}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary><div>${langs}</div></details><a class="ag-login" href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a>${cta}</div>
   <details class="pl-menu"><summary><span class="bars" aria-hidden="true"></span>${esc(n.menu)}</summary><div class="pl-menu-panel">${links}<a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a>${cta}</div></details>
 </div></header>`;
 }

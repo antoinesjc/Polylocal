@@ -25,6 +25,14 @@
   var ERR = { missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
 
   // The admin and freelancers work in English; a client (or the admin looking as a client) in the client's language.
+  var LANG_MENU = [['en', 'English', 'en'], ['tw', '繁體中文', 'zh-TW'], ['cn', '简体中文', 'zh-CN']];
+  // Language menu: shows the current language, opens on click.
+  function langMenu() {
+    var cur = LANG_MENU.filter(function (l) { return l[0] === V.lang; })[0];
+    return '<details class="langs"><summary aria-label="Language: ' + cur[1] + '">' + cur[1] + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary><div>' + LANG_MENU.map(function (l) { return '<button type="button" class="lng" lang="' + l[2] + '" data-lang="' + l[0] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('') + '</div></details>';
+  }
+  document.addEventListener('click', function (e) { document.querySelectorAll('details.langs[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  document.addEventListener('keydown', function (e) { var d = e.key === 'Escape' && document.querySelector('details.langs[open]'); if (d) { d.removeAttribute('open'); d.querySelector('summary').focus(); } });
   function L() { return !S || S.me.role === 'client' || V.as ? V.lang : 'en'; }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var today = function () { return iso(new Date()); };
@@ -70,7 +78,7 @@
     return '<main class="login"><div><img src="/assets/logos/polylocal.png" alt="Polylocal" width="144" height="36">' + (V.step === 'email'
       ? '<h1>' + t.login + '</h1><p>' + t.intro + '</p><form id="f-email">' + field(t.email, inp('email', V.email, 'type="email" autocomplete="email" required maxlength="200" autofocus')) + err + '<button class="btn">' + t.get + '</button></form>'
       : '<h1>' + t.sent + '</h1><p>' + esc(t.sentP).replace('{x}', '<b>' + esc(V.email) + '</b>') + '</p><form id="f-code">' + field(t.code, inp('code', '', 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus')) + err + '<button class="btn">' + t.enter + '</button></form><div class="more">' + btn('data-other', t.other) + '</div>') +
-      '<p class="nil">' + t.help + '</p><div class="langs">' + LANG.map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '" title="' + l[2] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('') + '</div></div></main>';
+      '<p class="nil">' + t.help + '</p>' + langMenu() + '</div></main>';
   }
 
   // ---------- frame ----------
@@ -106,8 +114,8 @@
       },
       reports: function () { return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<div>' + c.reports.map(function (r) { return '<article class="report"><time>' + day(r.date) + '</time><h3>' + esc(r.title) + '</h3><p>' + esc(r.body) + '</p>' + (r.link ? '<p>' + ext(r.link, t.see) + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="nil">' + t.noRep + '</p>'); },
     };
-    var langs = LANG.map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '" title="' + l[2] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
-    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, '<div class="langs">' + langs + '</div>');
+    var langs = langMenu();
+    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, langs);
   }
 
   // ---------- tasks ----------

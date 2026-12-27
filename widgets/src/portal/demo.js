@@ -11,6 +11,14 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
+  var LANG_MENU = [['en', 'English', 'en'], ['tw', '繁體中文', 'zh-TW'], ['cn', '简体中文', 'zh-CN']];
+  // Language menu: shows the current language, opens on click.
+  function langMenu() {
+    var cur = LANG_MENU.filter(function (l) { return l[0] === V.lang; })[0];
+    return '<details class="langs"><summary aria-label="Language: ' + cur[1] + '">' + cur[1] + '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary><div>' + LANG_MENU.map(function (l) { return '<button type="button" class="lng" lang="' + l[2] + '" data-lang="' + l[0] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('') + '</div></details>';
+  }
+  document.addEventListener('click', function (e) { document.querySelectorAll('details.langs[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  document.addEventListener('keydown', function (e) { var d = e.key === 'Escape' && document.querySelector('details.langs[open]'); if (d) { d.removeAttribute('open'); d.querySelector('summary').focus(); } });
   var L = function (o) { return o && o.en !== undefined ? (o[V.role === 'client' ? V.lang : 'en'] || o.en) : o; };
   var LOC = { en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' };
   function day(d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC[V.role === 'client' ? V.lang : 'en'], { day: 'numeric', month: V.role === 'client' && V.lang !== 'en' ? 'long' : 'short' }); }
@@ -69,8 +77,8 @@
         return '<div class="intro"><h1>' + t.res + '</h1></div><div class="charts">' + K.map(function (k) { return chart(c, k, t[k]); }).join('') + '</div><details class="tbl"><summary>' + t.table + '</summary><div class="scroll"><table><thead><tr><th>' + t.week + '</th>' + K.map(function (k) { return '<th class="n">' + t[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + c.weeks.map(function (w, i) { return '<tr><td>' + day(w) + '</td>' + K.map(function (k) { return '<td class="n">' + c.stats[k][i] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details><section class="report"><h2>' + t.rep + '</h2><p>' + esc(L(c.report)) + '</p></section>';
       },
     };
-    var langs = [['en', 'EN'], ['tw', '繁'], ['cn', '简']].map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
-    return (V.from === 'admin' ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. <button type="button" class="link" data-back>Back to admin</button></div>' : '') + shell(c.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2] }, body, '<div class="langs">' + langs + '</div>');
+    var langs = langMenu();
+    return (V.from === 'admin' ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. <button type="button" class="link" data-back>Back to admin</button></div>' : '') + shell(c.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2] }, body, langs);
   }
 
   // ---------- tasks (freelancer and admin) ----------

@@ -7,12 +7,19 @@ html[lang="zh-CN"] .pl-page{--zh:'PingFang SC','Microsoft YaHei','Noto Sans SC',
 body{background:#fff}
 .pl-page.ag-head{background:rgba(255,255,255,.96);border-bottom:1px solid #DDE6EA}
 .ag-head .wrap{max-width:1296px}
-/* language toggle: one track, the current language raised */
-.ag-langs{display:flex;padding:3px;border-radius:9px;background:#E1E9ED}
-.pl-head .ag-langs a{display:grid;place-items:center;min-width:38px;height:34px;border-radius:7px;font:700 14px/1 var(--display);color:#4A5A62;text-decoration:none;transition:background .15s,color .15s}
-.pl-head .ag-langs a:hover{color:var(--ink);background:#EDF3F6}
-.pl-head .ag-langs a[aria-current]{color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(23,34,42,.22)}
-.pl-head .ag-langs a:focus-visible{outline:3px solid #81AEC4;outline-offset:1px}
+/* language menu */
+.ag-langs{position:relative}
+.ag-langs summary{display:flex;align-items:center;gap:7px;height:44px;padding:0 10px;border-radius:7px;cursor:pointer;list-style:none;font:700 15px/1 var(--display);color:var(--ink);white-space:nowrap;user-select:none}
+.ag-langs summary::-webkit-details-marker{display:none}
+.ag-langs summary:hover,.ag-langs[open] summary{background:#EDF3F6}
+.ag-langs summary:focus-visible,.pl-head .ag-langs a:focus-visible{outline:3px solid #81AEC4;outline-offset:1px}
+.ag-langs svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.ag-langs[open] svg{transform:rotate(180deg)}
+.ag-langs .short{display:none}
+.ag-langs>div{position:absolute;z-index:30;top:calc(100% + 8px);right:0;min-width:164px;padding:6px;border-radius:9px;background:#fff;border:1px solid #C9D6DC;box-shadow:0 10px 26px rgba(23,34,42,.16)}
+.pl-head .ag-langs a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 12px;border-radius:6px;font:600 15px/1.2 var(--display);color:var(--ink);text-decoration:none}
+.pl-head .ag-langs a:hover{background:#EDF3F6}
+.pl-head .ag-langs a[aria-current]{font-weight:800}
+.pl-head .ag-langs a[aria-current]::after{content:"";width:11px;height:6px;border-left:2.4px solid var(--clay-dk);border-bottom:2.4px solid var(--clay-dk);transform:rotate(-45deg) translate(1px,-2px)}
 .pl-head.ag-head .pl-cta{border-radius:6px;padding:14px 18px}
 .ag-head .pl-menu-panel{background:#fff}
 .ag-foot{background:#fff;color:#3C4A50;font:15px/1.6 'Open Sans','PingFang TC','PingFang SC','Microsoft JhengHei','Microsoft YaHei',system-ui,sans-serif}
@@ -34,7 +41,7 @@ body{background:#fff}
 .ag-news button{height:48px;padding:0 20px;border:0;border-radius:6px;background:#D9A299;color:#17222A;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}.ag-news button:hover{background:#E6BAB2}.ag-news button:disabled{opacity:.6}
 .ag-news .trap{position:absolute;left:-9999px}.ag-foot .ag-news .pl-note{color:#fff;font-weight:600}.ag-foot .ag-news .pl-note:empty{display:none}.ag-foot .ag-news .ag-news-fine{font-size:13.5px;line-height:1.55;margin-top:12px}
 @media (max-width:1060px){.pl-page.ag-head .pl-tools{margin-left:auto}.pl-page.ag-head .pl-menu{margin-left:0}.ag-head .ag-login{display:none}.ag-foot-in{grid-template-columns:1fr 1fr}.ag-foot-a,.ag-news{grid-column:1/-1}}
-@media (max-width:640px){.ag-head .wrap,.ag-foot-in{padding-left:20px;padding-right:20px}.ag-head .pl-logo img{width:112px;height:28px}.pl-head .ag-langs a{min-width:34px;height:38px}}
+@media (max-width:640px){.ag-head .wrap,.ag-foot-in{padding-left:20px;padding-right:20px}.ag-head .pl-logo img{width:112px;height:28px}.ag-langs .full{display:none}.ag-langs .short{display:inline}}
 
 /* button in the phone menu */
 .ag-head .pl-menu-panel a.pl-cta,.pl-page .pl-menu-panel a.pl-cta,header .pl-menu-panel a.pl-cta{color:#fff!important}
@@ -43,5 +50,6 @@ body{background:#fff}
 .ag-foot .ag-social a{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:#17222A}
 .ag-social svg{width:26px;height:26px;display:block}
 .ag-foot .ag-social a:hover{background:#E4ECF0;color:#3E6C82}
-@media (max-width:380px){.ag-head .pl-logo img{width:96px;height:24px}.pl-head .ag-langs a{min-width:31px}.ag-head .wrap{padding-left:14px;padding-right:14px}}
+@media (max-width:380px){.ag-head .pl-logo img{width:96px;height:24px}.ag-head .wrap{padding-left:14px;padding-right:14px}}
 @media (max-width:345px){.ag-head .pl-menu summary{font-size:0;gap:0}}
+@media (max-width:345px){.pl-agency .hero h1{font-size:32px}}

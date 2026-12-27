@@ -40,6 +40,12 @@
     });
   });
 
+  // Language menu: close on a click elsewhere or on Escape.
+  document.querySelectorAll('details[data-drop]').forEach(function (d) {
+    document.addEventListener('click', function (e) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.removeAttribute('open'); d.querySelector('summary').focus(); } });
+  });
+
   // Close the mobile menu when a link in it is used, or on Escape.
   var menu = document.querySelector('.pl-menu');
   if (menu) {
