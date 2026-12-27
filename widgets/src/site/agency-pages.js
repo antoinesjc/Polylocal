@@ -1,8 +1,8 @@
 // Inner pages of the agency site. Each entry: path, and for each language title, description, image and body.
 // Text: agency-pages-text.js. Styles: agency-pages.css.
 import { AGENCY } from './agency-text.js';
-import { PAGES, SLUGS, GUIDES as FIRST } from './agency-pages-text.js';
-import { MORE, MORE_SLUGS } from './agency-guides-text.js';
+import { PAGES, SLUGS } from './agency-pages-text.js';
+import { GUIDE_TEXT, GUIDES } from './agency-guides-text.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
@@ -11,8 +11,6 @@ import { mapSvg, flowMap, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (n) => `/assets/agency/${n}.jpg`;
-// The trade fair guide comes first and is shown large on Insights.
-const GUIDES = [MORE_SLUGS[0], ...FIRST, ...MORE_SLUGS.slice(1)];
 export const MZ_PATH = '/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29';
 
 export function agencyPages(lang, href) {
@@ -65,7 +63,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   }
 
   // ---- insights and guides
-  const guides = [MORE[lang][0], ...T.guides, ...MORE[lang].slice(1)];
+  const guides = GUIDE_TEXT[lang]; // the first one is shown large on Insights
   const card = (g, i) => `<a class="x-guide" href="${to(`/insight/${GUIDES[i]}`)}"><img src="${img(g.img)}" alt="" loading="lazy"><span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.min} ${esc(U.minutes)}</small></span></a>`;
   {
     const t = T.insight; const m = T.mz;

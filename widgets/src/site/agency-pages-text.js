@@ -2,11 +2,6 @@
 // Rules: say "Asian companies", never list Taiwan and China side by side; lead with the client's
 // problem; no em dashes; no names of the people behind Polylocal; no former clients.
 export const SLUGS = ['buyer-lists', 'linkedin-optimization', 'email-marketing', 'seo', 'paid-ads', 'training'];
-export const GUIDES = ['which-european-market-first', 'cold-email-rules-europe', 'what-buyers-check-before-they-answer'];
-const LAW = {
-  de: 'https://www.gesetze-im-internet.de/uwg_2004/__7.html',
-  fr: 'https://www.cnil.fr/la-prospection-commerciale-par-courrier-electronique',
-};
 
 export const PAGES = {
   en: {
@@ -78,30 +73,6 @@ export const PAGES = {
       seo: ['Insights: selling to Europe from Asia | Polylocal', 'Short, practical guides for Asian companies that want to sell in Europe, and a case study.'],
       h1: 'What we wish more companies knew before they start in Europe.', lead: 'Short guides, written from practice. No theory, no fifty-page reports.', guides: 'Guides', caseT: 'Case study',
     },
-    guides: [
-      { t: 'Which European market should you start with?', d: '“Europe” is not a market. Four questions to choose the first country.', img: 'amsterdam', min: 3, b: [
-        ['p', 'Many companies want to enter “Europe”. But a buyer in Spain and a buyer in Sweden read different websites, visit different trade fairs and speak different languages. Trying to reach all of them at once usually means reaching none of them.'],
-        ['p', 'Choose one country, learn how it works, then use what you learned in the next one. These four questions help you choose.'],
-        ['h', '1. Where is someone already interested?'], ['p', 'Look at your enquiries, your website visitors and the business cards from your last trade fair. Two serious contacts from one country tell you more than a market report.'],
-        ['h', '2. Where are your documents ready?'], ['p', 'Much of the paperwork is shared across the European Union, but some sectors have national approvals or labels. Start where you can deliver without waiting for another certificate.'],
-        ['h', '3. In which language can you answer?'], ['p', 'Marketing in German only makes sense if somebody can answer a German email. That can be us, a distributor or a colleague, but decide it before the first campaign.'],
-        ['h', '4. Who is already there?'], ['p', 'Some competitors are a good sign, because people understand the product. If five strong local brands own the market, a smaller country next door may be an easier start.'],
-        ['h', 'Then give it three months'], ['p', 'Pick one country, one product and one offer. After three months you will know if buyers answer, what they ask and what stops them. That is enough to continue, change or move on.'] ] },
-      { t: 'Can you send cold emails in Europe?', d: 'Sometimes. Germany and France show how different the rules can be.', img: 'berlin', min: 3, b: [
-        ['p', 'There is no single European answer. Each country has its own rules for marketing emails to businesses, next to the general privacy law (GDPR). Two neighbours show how far apart they can be.'],
-        ['h', 'Germany: ask first'], ['p', 'German competition law treats advertising by email without clear consent given in advance as unacceptable harassment. It makes no exception for companies you don’t know yet. There is a narrow exception for your existing customers.'], ['l', 'Read the law (in German)', LAW.de],
-        ['p', 'What to do instead: search, ads and trade fairs come first. On LinkedIn, invite people to a conversation and leave the sales pitch out, because private messages can fall under the same rule. Email follows once someone has said yes.'],
-        ['h', 'France: possible, with conditions'], ['p', 'In France you may write to professionals without asking first, if the message has to do with their job. You have to say who you are, and make it easy to refuse further messages.'], ['l', 'Read the guidance of the French privacy authority', LAW.fr],
-        ['h', 'Good habits everywhere'], ['u', ['Write to people who have a reason to care, not to everybody', 'Say who you are and where you found their address', 'Offer a simple way to say no, and respect it', 'Keep a record of where each contact comes from', 'Check the rules of each country before the first email']],
-        ['p', 'We checked these sources in December 2026. This is general information, not legal advice. Rules change, so ask a lawyer before a large campaign.'] ] },
-      { t: 'What buyers check before they answer you', d: 'Your message was fine. Then they looked you up. A list to go through today.', img: 'parts', min: 2, b: [
-        ['p', 'A buyer who receives a message from an unknown company in Asia does the same thing almost every time: they look you up. In a few minutes they decide if you are worth an answer.'],
-        ['h', 'Your website'], ['u', ['Is it in a language they read well?', 'Can they see within a few seconds what you make, and for whom?', 'Is there a name, a phone number and an address?', 'Does it look maintained, or is the latest news from 2021?']],
-        ['h', 'Your proof'], ['u', ['Certificates they can download, not just logos', 'Real photos of the factory and the product', 'Customers or projects they may know']],
-        ['h', 'Your people'], ['u', ['Does the person who wrote to them exist on LinkedIn?', 'Does the profile say what they do, in clear English?']],
-        ['h', 'The practical side'], ['u', ['Minimum order, samples and delivery time', 'Who answers questions, and how fast']],
-        ['p', 'Ask someone outside your company to look you up and tell you what they see. If they hesitate, your buyers do too. Fix that before you send the next hundred messages.'] ] },
-    ],
     mz: {
       seo: ['Case study: how Mandarin Zest grew to 80,000 learners | Polylocal', 'We grew their social media, set up their email marketing, and designed their website, app and membership structure.'],
       h1: 'How Mandarin Zest grew to 80,000 learners in one year', lead: 'Mandarin Zest teaches Chinese online. We grew their social media, set up their email marketing, and designed their website, their app and the structure of their membership.',
@@ -179,30 +150,6 @@ export const PAGES = {
       seo: ['觀點：從亞洲賣到歐洲 | Polylocal', '寫給想進入歐洲市場的亞洲企業，簡短實用的指南，以及實際案例。'],
       h1: '進軍歐洲之前，\u200b我們希望更多公司\u200b知道的事。', lead: '簡短的指南，來自實務經驗。不談空泛理論，也沒有五十頁的報告。', guides: '指南', caseT: '案例',
     },
-    guides: [
-      { t: '進軍歐洲，該從哪個國家開始？', d: '「歐洲」不是一個市場。用四個問題選出第一個國家。', img: 'amsterdam', min: 3, b: [
-        ['p', '很多公司想進入「歐洲」。但西班牙的買家和瑞典的買家，看不同的網站、參加不同的展會，說的語言也不一樣。想一次接觸所有人，結果往往一個也沒接觸到。'],
-        ['p', '先選一個國家，弄懂它的運作方式，再把經驗帶到下一個。以下四個問題可以幫你選擇。'],
-        ['h', '1. 哪裡已經有人感興趣？'], ['p', '看看詢問信、網站訪客，以及上次參展收到的名片。同一個國家有兩個認真的聯絡人，比一份市場報告更有參考價值。'],
-        ['h', '2. 哪裡的文件已經備齊？'], ['p', '歐盟各國有許多共通的文件，但部分產業仍有各國自己的核准或標示規定。先從不必再等一張證書就能出貨的地方開始。'],
-        ['h', '3. 你能用哪種語言回覆？'], ['p', '用德文做行銷，前提是有人能回德文信。可以是我們、經銷商或同事，但要在第一檔活動之前決定。'],
-        ['h', '4. 誰已經在那裡？'], ['p', '有競爭對手是好事，代表市場懂這類產品。但如果已有五個強勢的當地品牌，隔壁較小的國家或許更容易起步。'],
-        ['h', '然後給它三個月'], ['p', '選一個國家、一項產品、一個方案。三個月後，你會知道買家會不會回覆、問些什麼、為什麼卻步。這些已足以決定繼續、調整，或換下一個市場。'] ] },
-      { t: '在歐洲可以寄開發信嗎？', d: '要看國家。德國與法國，正好說明規定可以差多少。', img: 'berlin', min: 3, b: [
-        ['p', '歐洲沒有統一的答案。除了共通的個資法規（GDPR），各國對寄給企業的行銷郵件都有自己的規定。兩個相鄰的國家，差別就很大。'],
-        ['h', '德國：先取得同意'], ['p', '依德國的競爭法，事先未獲明確同意就寄送廣告郵件，屬於不可接受的騷擾。即使對方是企業，只要還不是你的客戶，也沒有例外。現有客戶則有範圍很窄的例外。'], ['l', '閱讀條文（德文）', LAW.de],
-        ['p', '可以怎麼做：先靠搜尋、廣告與商展。在 LinkedIn 上，先邀請對方交流，不要直接推銷，因為私訊也可能適用同樣的規定。對方同意後再寄信。'],
-        ['h', '法國：可以，但有條件'], ['p', '在法國，只要內容與對方的工作有關，可以不先徵求同意就寫信給專業人士。但必須表明身分，並讓對方能輕鬆拒絕後續來信。'], ['l', '閱讀法國個資主管機關的說明（法文）', LAW.fr],
-        ['h', '到哪裡都適用的好習慣'], ['u', ['只寫給有理由在意的人，而不是所有人', '說明你是誰，以及從哪裡取得地址', '提供簡單的拒絕方式，並且尊重對方的決定', '記錄每個聯絡人的來源', '寄出第一封信之前，先查清楚該國規定']],
-        ['p', '以上資料來源查核於 2026 年 12 月。本文為一般資訊，並非法律意見。規定可能改變，大規模寄送前請先諮詢律師。'] ] },
-      { t: '買家回覆你之前，會先查什麼？', d: '你的訊息沒問題，然後他們去查了你。這份清單，今天就能檢查。', img: 'parts', min: 2, b: [
-        ['p', '收到一家陌生亞洲公司的訊息時，買家幾乎都會做同一件事：上網查你。短短幾分鐘，就決定值不值得回覆。'],
-        ['h', '你的網站'], ['u', ['是不是他們讀得順的語言？', '幾秒內能不能看懂你做什麼、為誰而做？', '有沒有聯絡人姓名、電話與地址？', '看起來有在維護，還是最新消息停在 2021 年？']],
-        ['h', '你的證明'], ['u', ['可以下載的證書，而不只是標誌', '工廠與產品的真實照片', '他們可能認識的客戶或專案']],
-        ['h', '你的人'], ['u', ['寫信的人，在 LinkedIn 上找得到嗎？', '檔案有沒有用清楚的英文說明他的工作？']],
-        ['h', '實際問題'], ['u', ['最低訂購量、樣品與交期', '誰負責回答問題，多快回覆']],
-        ['p', '請一位公司以外的人查查你，告訴你他看到什麼。如果他猶豫，你的買家也會。先修正這些，再寄出下一百封訊息。'] ] },
-    ],
     mz: {
       seo: ['案例：Mandarin Zest 如何累積八萬名學習者 | Polylocal', '我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。'],
       h1: 'Mandarin Zest \u200b如何在一年內\u200b累積八萬名學習者', lead: 'Mandarin Zest 是線上中文學習品牌。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。',
@@ -281,30 +228,6 @@ PAGES['zh-CN'] = {
       seo: ['观点：从亚洲卖到欧洲 | Polylocal', '写给想进入欧洲市场的亚洲企业，简短实用的指南，以及实际案例。'],
       h1: '进军欧洲之前，\u200b我们希望更多公司\u200b知道的事。', lead: '简短的指南，来自实务经验。不谈空泛理论，也没有五十页的报告。', guides: '指南', caseT: '案例',
     },
-    guides: [
-      { t: '进军欧洲，该从哪个国家开始？', d: '“欧洲”不是一个市场。用四个问题选出第一个国家。', img: 'amsterdam', min: 3, b: [
-        ['p', '很多公司想进入“欧洲”。但西班牙的买家和瑞典的买家，看不同的网站、参加不同的展会，说的语言也不一样。想一次触达所有人，结果往往一个也没触达。'],
-        ['p', '先选一个国家，弄懂它的运作方式，再把经验带到下一个。以下四个问题可以帮你选择。'],
-        ['h', '1. 哪里已经有人感兴趣？'], ['p', '看看询盘、网站访客，以及上次参展收到的名片。同一个国家有两个认真的联系人，比一份市场报告更有参考价值。'],
-        ['h', '2. 哪里的文件已经备齐？'], ['p', '欧盟各国有许多通用的文件，但部分行业仍有各国自己的审批或标签规定。先从不必再等一张证书就能发货的地方开始。'],
-        ['h', '3. 你能用哪种语言回复？'], ['p', '用德语做营销，前提是有人能回德语邮件。可以是我们、经销商或同事，但要在第一轮活动之前决定。'],
-        ['h', '4. 谁已经在那里？'], ['p', '有竞争对手是好事，说明市场懂这类产品。但如果已有五个强势的当地品牌，隔壁较小的国家或许更容易起步。'],
-        ['h', '然后给它三个月'], ['p', '选一个国家、一款产品、一个方案。三个月后，你会知道买家会不会回复、问些什么、为什么犹豫。这些已足以决定继续、调整，或换下一个市场。'] ] },
-      { t: '在欧洲可以发开发信吗？', d: '要看国家。德国和法国，正好说明规定可以差多少。', img: 'berlin', min: 3, b: [
-        ['p', '欧洲没有统一的答案。除了通用的隐私法规（GDPR），各国对发给企业的营销邮件都有自己的规定。两个相邻的国家，差别就很大。'],
-        ['h', '德国：先征得同意'], ['p', '按照德国的竞争法，事先未获明确同意就发送广告邮件，属于不可接受的骚扰。即使对方是企业，只要还不是你的客户，也没有例外。现有客户则有范围很窄的例外。'], ['l', '阅读条文（德语）', LAW.de],
-        ['p', '可以怎么做：先靠搜索、广告和展会。在 LinkedIn 上，先邀请对方交流，不要直接推销，因为私信也可能适用同样的规定。对方同意后再发邮件。'],
-        ['h', '法国：可以，但有条件'], ['p', '在法国，只要内容与对方的工作有关，可以不先征求同意就写信给专业人士。但必须表明身份，并让对方能轻松拒绝后续邮件。'], ['l', '阅读法国隐私主管机构的说明（法语）', LAW.fr],
-        ['h', '到哪里都适用的好习惯'], ['u', ['只写给有理由在意的人，而不是所有人', '说明你是谁，以及从哪里取得地址', '提供简单的拒绝方式，并且尊重对方的决定', '记录每个联系人的来源', '发出第一封邮件之前，先查清楚该国规定']],
-        ['p', '以上资料来源核查于 2026 年 12 月。本文为一般信息，并非法律意见。规定可能改变，大规模发送前请先咨询律师。'] ] },
-      { t: '买家回复你之前，会先查什么？', d: '你的消息没问题，然后他们去查了你。这份清单，今天就能检查。', img: 'parts', min: 2, b: [
-        ['p', '收到一家陌生亚洲公司的消息时，买家几乎都会做同一件事：上网查你。短短几分钟，就决定值不值得回复。'],
-        ['h', '你的网站'], ['u', ['是不是他们读得顺的语言？', '几秒内能不能看懂你做什么、为谁而做？', '有没有联系人姓名、电话和地址？', '看起来有在维护，还是最新动态停在 2021 年？']],
-        ['h', '你的证明'], ['u', ['可以下载的证书，而不只是标志', '工厂和产品的真实照片', '他们可能认识的客户或项目']],
-        ['h', '你的人'], ['u', ['写信的人，在 LinkedIn 上找得到吗？', '主页有没有用清楚的英语说明他的工作？']],
-        ['h', '实际问题'], ['u', ['起订量、样品和交期', '谁负责回答问题，多快回复']],
-        ['p', '请一位公司以外的人查查你，告诉你他看到什么。如果他犹豫，你的买家也会。先修正这些，再发出下一百条消息。'] ] },
-    ],
     mz: {
       seo: ['案例：Mandarin Zest 如何积累八万名学习者 | Polylocal', '我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。'],
       h1: 'Mandarin Zest \u200b如何在一年内\u200b积累八万名学习者', lead: 'Mandarin Zest 是在线中文学习品牌。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。',
