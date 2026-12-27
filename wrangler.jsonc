@@ -17,7 +17,9 @@
   "vars": {
     // Hosts that search engines may index. Every other host (new.polylocal.eu, *.workers.dev)
     // is sent with "noindex" and a robots.txt that blocks everything.
-    "INDEXED_HOSTS": "polylocal.eu"
+    "INDEXED_HOSTS": "polylocal.eu",
+    // The site is live: new.polylocal.eu sends visitors to polylocal.eu
+    "LIVE": "1"
   },
   // Messages of the old contact form, no longer written to (Cloudflare dashboard > Storage & databases > D1 > polylocal-site)
   "d1_databases": [
@@ -27,6 +29,8 @@
   ],
   // Test address while polylocal.eu still runs on Odoo. Add polylocal.eu and www.polylocal.eu here to switch over.
   "routes": [
+    { "pattern": "polylocal.eu", "custom_domain": true },
+    { "pattern": "www.polylocal.eu", "custom_domain": true },
     { "pattern": "new.polylocal.eu", "custom_domain": true }
   ]
 }
