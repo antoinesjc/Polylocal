@@ -30,6 +30,7 @@ async function contact(request, env) {
 function legacy(path) {
   // Pages of the site before December 2026
   if (['/digital-marketing', '/b2b-lead-generation', '/pricing'].includes(path)) return '/services';
+  if (path === '/services/cold-email') return '/services/email-marketing';
   if (path === '/services/linkedin-outreach') return '/services/linkedin-optimization';
   // Blog listings, tags and older posts that were not carried over all land on Insights
   if (path === '/blog' || path.startsWith('/blog/')) return '/insight';

@@ -6,6 +6,8 @@ import { serviceArt } from './agency-art.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
 
 // Photos used on the homepage. Swap them here.
+// Service names inside a sentence: "More about email marketing", but LinkedIn and SEO keep their capitals.
+export const lower = (n) => (/^(LinkedIn|SEO)/.test(n) ? n : n[0].toLowerCase() + n.slice(1));
 const PHOTOS = {
   asia: '/assets/agency/round-taipei.jpg',
   europe: '/assets/agency/round-brussels.jpg',
@@ -60,7 +62,7 @@ export function agencyHome(lang, href) {
   const services = `<section class="services" id="services"><div class="wrap">
   <h2>${esc(S.title)}</h2>
   <div class="s-line">${S.items.map(([name], i) => `<h3><button type="button" class="s-tile c${i + 1}" id="s-tile-${i + 1}" aria-expanded="true" aria-controls="s-panel-${i + 1}"><span class="art">${art[i]}</span><span class="s-name">${esc(name)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path class="v" d="M8 2v12"/></svg></span></button></h3>`).join('')}</div>
-  <div class="s-panels">${S.items.map(([, text, gets, note], i) => `<div class="s-panel c${i + 1}" id="s-panel-${i + 1}" role="region" aria-labelledby="s-tile-${i + 1}"><div class="s-in"><div class="s-pad"><div><p class="s-text">${esc(text)}</p>${note ? `<p class="s-note">${esc(note)}</p>` : ''}<a class="s-more" href="${href(`/services/${SLUGS[i]}`, lang)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(S.items[i][0]) && lang !== 'en' ? ` ${S.items[i][0]}` : S.items[i][0]))}</a></div><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div></div></div>`).join('')}</div>
+  <div class="s-panels">${S.items.map(([, text, gets, note], i) => `<div class="s-panel c${i + 1}" id="s-panel-${i + 1}" role="region" aria-labelledby="s-tile-${i + 1}"><div class="s-in"><div class="s-pad"><div><p class="s-text">${esc(text)}</p>${note ? `<p class="s-note">${esc(note)}</p>` : ''}<a class="s-more" href="${href(`/services/${SLUGS[i]}`, lang)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(S.items[i][0]) && lang !== 'en' ? ` ${S.items[i][0]}` : lower(S.items[i][0])))}</a></div><ul aria-label="${esc(S.gets)}">${gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div></div></div>`).join('')}</div>
 </div></section>`;
 
   const P = t.plan;

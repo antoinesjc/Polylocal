@@ -5,7 +5,7 @@ window.PORTAL = (function () {
     today: '2027-02-10',
     channels: {
       plan: t('Strategy', '策略', '策略'), list: t('Buyer list', '買家名單', '买家名单'), linkedin: t('LinkedIn', 'LinkedIn', 'LinkedIn'),
-      email: t('Cold email', '開發信', '开发信'), seo: t('SEO', 'SEO', '谷歌 SEO'), ads: t('Paid ads', '廣告投放', '广告投放'),
+      email: t('Email marketing', '電子報行銷', '邮件营销'), seo: t('SEO', 'SEO', '谷歌 SEO'), ads: t('Paid ads', '廣告投放', '广告投放'),
     },
     people: [
       { id: 'lena', name: 'Lena', langs: 'German', does: 'Copy, LinkedIn' },

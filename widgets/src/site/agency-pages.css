@@ -181,8 +181,12 @@ p{text-wrap:pretty}
 .e-now>div{position:relative;padding:14px 20px 20px 104px}.e-now .e-face{position:absolute;left:20px;top:-26px;width:68px;height:68px;font-size:28px;border:4px solid #fff}
 .e-now>div>b{display:block;font:800 20px/1.3 var(--display)}.ex .e-now p{margin-top:6px}.ex .e-now p:not(:first-of-type){margin-left:-84px;margin-top:12px}
 .e-tags{display:flex;flex-wrap:wrap;gap:8px}.e-tags span{background:#DCE9F0;border-radius:5px;padding:4px 10px;font-size:14px}
-.e-mail{padding:18px 20px 20px;display:grid;gap:10px}.ex .e-top{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #E6ECEF;font-size:16px}.e-top small{flex:none}
-.e-mail.re{margin:14px 0 0 9%;border-left:5px solid #9A5C54}
+.ex .e-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 20px;font-size:16px}.e-top small{flex:none}
+.e-news>img{display:block;width:100%;height:150px;object-fit:cover}.e-news>div{padding:18px 20px 16px}
+.e-news>div>b{display:block;font:800 21px/1.25 var(--display)}.ex .e-news>div>p{margin:8px 0 16px}.e-news>div>small{margin-top:14px;text-decoration:underline;text-underline-offset:3px}
+.e-flow{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.e-flow li{position:relative;background:#fff;color:#17222A;border-radius:8px;padding:11px 14px 13px}.e-flow b{display:block;font:800 16px/1.3 var(--display)}
+.e-flow li+li::before{content:"";position:absolute;left:-19px;top:50%;width:16px;border-top:3px dotted #9A5C54}
 .e-search{padding:20px 22px 22px}
 .ex .e-q{display:flex;gap:10px;align-items:center;border:1.5px solid #B9C7CE;border-radius:24px;padding:10px 16px;margin-bottom:16px;font-size:16px;line-height:1.35}
 .e-q svg{flex:none;width:17px;height:17px;fill:none;stroke:#3E6C82;stroke-width:2.4;stroke-linecap:round}
@@ -208,6 +212,7 @@ p{text-wrap:pretty}
 figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 @media (max-width:1060px){.x-links{grid-template-columns:1fr 1fr}}
 @media (max-width:720px){
+  .e-flow{gap:12px}.e-flow li{padding:9px 10px 11px}.e-flow b{font-size:15px}.e-flow li+li::before{left:-12px;width:12px}.e-news>img{height:120px}
   .x-ex{padding:18px 16px 18px;margin:0 -4px}
   .x-row:nth-of-type(even) .x-ex{order:0}
   .e-row{grid-template-columns:1fr 1.1fr;gap:4px 12px;padding:11px 14px}.e-row>span:nth-child(3){grid-column:1/-1}.e-head{display:none}.ex .e-file{padding:12px 14px}

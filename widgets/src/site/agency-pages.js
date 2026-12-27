@@ -3,7 +3,7 @@
 import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS, GUIDES } from './agency-pages-text.js';
 import { examples } from './agency-examples.js';
-import { mapSvg, auditForm } from './agency-home.js';
+import { mapSvg, auditForm, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (n) => `/assets/agency/${n}.jpg`;
@@ -26,7 +26,7 @@ export function agencyPages(lang, href) {
     const t = T.services; const [wT, rows, start] = t.which;
     add('/services', t.seo, 'port', `<section class="x-hero ink"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div></div>
   <div class="wrap"><ol class="x-path" data-seen><span class="x-line" aria-hidden="true"><i></i></span>${t.path.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol></div></section>
-<section class="x-sec"><div class="wrap"><h2 class="sr">${esc(t.list)}</h2>${items.map(([n, text, gets], i) => `<article class="x-row"><div class="x-ex c${i + 1}">${ex[i]}</div><div><h3>${esc(n)}</h3><p>${esc(text)}</p><ul class="ticks">${li(gets)}</ul><a class="x-more" href="${to(`/services/${SLUGS[i]}`)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(n) && lang !== 'en' ? ` ${n}` : n))}</a></div></article>`).join('')}</div></section>
+<section class="x-sec"><div class="wrap"><h2 class="sr">${esc(t.list)}</h2>${items.map(([n, text, gets], i) => `<article class="x-row"><div class="x-ex c${i + 1}">${ex[i]}</div><div><h3>${esc(n)}</h3><p>${esc(text)}</p><ul class="ticks">${li(gets)}</ul><a class="x-more" href="${to(`/services/${SLUGS[i]}`)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(n) && lang !== 'en' ? ` ${n}` : lower(n)))}</a></div></article>`).join('')}</div></section>
 <section class="x-which"><div class="wrap"><h2>${esc(wT)}</h2><ul>${rows.map(([q, i]) => `<li><a href="${to(`/services/${SLUGS[i]}`)}"><span>${esc(q)}</span><b class="c${i + 1}"><small>${esc(start)}</small>${esc(items[i][0])}</b></a></li>`).join('')}</ul></div></section>${band}`);
   }
 
