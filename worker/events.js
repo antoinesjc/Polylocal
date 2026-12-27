@@ -1,0 +1,88 @@
+// Events and workshops: the list on /events, seats people reserve there, and requests for a training at a company's office.
+import { LANGS, now, uid, reply, Refuse, text, id, one, date, count, link, mail } from './lib.js';
+
+export const TAG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
+export const TOPICS = { found: 'SEO and AI search', linkedin: 'LinkedIn for export sales teams', email: 'Newsletters and email marketing', buyers: 'Understanding European buyers', own: 'Something else' };
+export const SPEAK = { zh: 'Mandarin', en: 'English', both: 'Mandarin and English' };
+const PER_HOUR = 5, ALERTS_PER_DAY = 40;
+const line = (v, max, need) => text(v, max, need).replace(/\s+/g, ' ');
+const yesterday = () => new Date(Date.now() - 86400e3).toISOString().slice(0, 10); // an event stays visible for the whole day, in every time zone
+
+// Reads a form sent by our own pages. Gives back the answers, or a finished reply when something is wrong.
+async function open(request, url, max) {
+  if (request.headers.get('origin') !== url.origin) return [null, reply({ ok: false }, 403)];
+  const raw = await request.text(); let d; try { d = raw.length < max && JSON.parse(raw); } catch { d = null; }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return [null, reply({ ok: false }, 400)];
+  return d.trap ? [null, reply({ ok: true })] : [d, null];
+}
+async function slow(db, request) { // counts every try, also the refused ones
+  const ip = `form:${request.headers.get('cf-connecting-ip') || 'local'}`, t = now();
+  const n = (await db.prepare('SELECT count(*) n FROM signups WHERE ip=? AND at>?').bind(ip, t - 3600).first()).n;
+  if (n >= PER_HOUR) return true;
+  await db.batch([db.prepare('INSERT INTO signups (ip,at) VALUES (?,?)').bind(ip, t), db.prepare('DELETE FROM signups WHERE at<?').bind(t - 86400)]);
+  return false;
+}
+function tell(env, ctx, url, send, subject, lines) {
+  ctx.waitUntil((async () => {
+    const db = env.PORTAL, n = (await db.prepare('SELECT (SELECT count(*) FROM seats WHERE created>?1)+(SELECT count(*) FROM trainings WHERE created>?1) n').bind(now() - 86400).first()).n;
+    if (n > ALERTS_PER_DAY) return;
+    for (const a of (await db.prepare("SELECT email FROM users WHERE role='admin' AND active=1").all()).results) await send(env, a.email, subject, lines, ['Open the portal', `${url.origin}/portal`]);
+  })().catch((e) => console.error('events: alert not sent', e?.message)));
+}
+const safely = async (fn) => { try { return await fn(); } catch (e) { if (e instanceof Refuse) return reply({ ok: false, error: e.code }, e.status); throw e; } };
+
+// ---------- website ----------
+export async function listEvents(env, url) {
+  const l = Object.hasOwn(TAG, url.searchParams.get('lang')) ? TAG[url.searchParams.get('lang')] : 'en';
+  const rows = (await env.PORTAL.prepare('SELECT e.*,(SELECT count(*) FROM seats s WHERE s.event_id=e.id) taken FROM events e WHERE e.shown=1 AND e.date>=? ORDER BY e.date,e.starts LIMIT 40').bind(yesterday()).all()).results;
+  const say = (e, k) => e[`${k}_${l}`] || (l === 'en' ? e[`${k}_tw`] || e[`${k}_cn`] : e[`${k}_${l === 'tw' ? 'cn' : 'tw'}`] || e[`${k}_en`]) || e[`${k}_en`];
+  return reply({ events: rows.map((e) => ({ id: e.id, kind: e.kind, date: e.date, starts: e.starts, ends: e.ends, place: e.place, speak: e.speak, price: e.price, link: e.link, full: e.seats > 0 && e.taken >= e.seats, title: say(e, 'title'), text: say(e, 'text') })) });
+}
+
+export const reserve = (request, env, ctx, url, send) => safely(async () => {
+  const [d, no] = await open(request, url, 4000); if (no) return no;
+  const db = env.PORTAL, r = { event: id(d.event), name: line(d.name, 120, true), company: line(d.company, 160), email: mail(d.email), lang: Object.hasOwn(TAG, d.lang) ? TAG[d.lang] : 'en' };
+  if (await slow(db, request)) throw new Refuse('slow_down', 429);
+  const e = await db.prepare("SELECT id,seats,title_en,title_tw,title_cn,date FROM events WHERE id=? AND shown=1 AND link='' AND date>=?").bind(r.event, yesterday()).first();
+  if (!e) throw new Refuse('not_found', 404);
+  if (await db.prepare('SELECT 1 FROM seats WHERE event_id=? AND email=?').bind(e.id, r.email).first()) return reply({ ok: true }); // already on the list: same answer
+  // Counting and adding is one step, so two people cannot take the last seat.
+  const got = await db.prepare('INSERT INTO seats (id,event_id,created,lang,name,company,email) SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE ?8=0 OR (SELECT count(*) FROM seats WHERE event_id=?2)<?8 ON CONFLICT DO NOTHING RETURNING id').bind(uid(), e.id, now(), r.lang, r.name, r.company, r.email, e.seats).first();
+  if (!got) throw new Refuse('full', 409);
+  tell(env, ctx, url, send, `New sign-up: ${e.title_en || e.title_tw || e.title_cn}`, [`${r.name}${r.company ? `, ${r.company},` : ''} signed up for the event on ${e.date}.`, 'The list of names is in the portal, under Events.']);
+  return reply({ ok: true });
+});
+
+export const training = (request, env, ctx, url, send) => safely(async () => {
+  const [d, no] = await open(request, url, 8000); if (no) return no;
+  const db = env.PORTAL, r = [uid(), now(), Object.hasOwn(TAG, d.lang) ? TAG[d.lang] : 'en', request.cf?.country || '', line(d.name, 120, true), line(d.company, 160, true), mail(d.email), one(d.topic, Object.keys(TOPICS)), line(d.people, 60), line(d.place, 160), d.speak ? one(d.speak, Object.keys(SPEAK)) : '', text(d.extra, 2000)];
+  if (await slow(db, request)) throw new Refuse('slow_down', 429);
+  await db.prepare('INSERT INTO trainings (id,created,lang,country,name,company,email,topic,people,place,speak,extra) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(...r).run();
+  tell(env, ctx, url, send, `New training request: ${r[5]}`, [`${r[4]} from ${r[5]} asked about a training.`, `Topic: ${TOPICS[r[7]]}`, 'All answers are in the portal, under Requests.']);
+  return reply({ ok: true });
+});
+
+// ---------- admin ----------
+export async function eventsState(db) {
+  const [events, seats, trainings] = (await db.batch([
+    db.prepare('SELECT * FROM events ORDER BY date DESC LIMIT 200'), db.prepare('SELECT id,event_id,created,lang,name,company,email FROM seats ORDER BY created LIMIT 5000'), db.prepare('SELECT * FROM trainings ORDER BY created DESC LIMIT 300'),
+  ])).map((r) => r.results);
+  return { events: events.map((e) => ({ ...e, people: seats.filter((s) => s.event_id === e.id) })), trainings: trainings.map((t) => ({ ...t, topic: TOPICS[t.topic] || t.topic, speak: SPEAK[t.speak] || '' })) };
+}
+const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
+const clock = (v) => { if (!v) return ''; if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw new Refuse('invalid'); return v; };
+export const EVENTS = {
+  async 'event.save'(db, u, b) {
+    const v = { kind: one(b.kind, ['workshop', 'event']), date: date(b.date), starts: clock(b.starts), ends: clock(b.ends), place: line(b.place, 200, true), speak: one(b.speak, Object.keys(SPEAK)), price: line(b.price, 80), link: link(b.link), seats: b.seats === '' || b.seats == null ? 0 : count(b.seats), shown: b.shown === true ? 1 : 0 };
+    LANGS.forEach((l) => { v[`title_${l}`] = line(b[`title_${l}`], 160); v[`text_${l}`] = text(b[`text_${l}`], 2000); });
+    if (!LANGS.some((l) => v[`title_${l}`])) throw new Refuse('missing');
+    const k = Object.keys(v);
+    if (b.id) must(await db.prepare(`UPDATE events SET ${k.map((x) => `${x}=?`).join(',')} WHERE id=? RETURNING id`).bind(...Object.values(v), id(b.id)).first());
+    else await db.prepare(`INSERT INTO events (id,created,${k.join(',')}) VALUES (?,?,${k.map(() => '?').join(',')})`).bind(uid(), now(), ...Object.values(v)).run();
+    return `${v.date}, ${v.title_en || v.title_tw || v.title_cn}`;
+  },
+  async 'event.delete'(db, u, b) { return must(await db.prepare('DELETE FROM events WHERE id=? RETURNING date').bind(id(b.id)).first()).date; },
+  async 'seat.delete'(db, u, b) { must(await db.prepare('DELETE FROM seats WHERE id=? RETURNING id').bind(id(b.id)).first()); return 'sign-up'; },
+  async 'training.state'(db, u, b) { return must(await db.prepare('UPDATE trainings SET state=? WHERE id=? RETURNING company').bind(one(b.state, ['new', 'doing', 'done']), id(b.id)).first()).company; },
+  async 'training.delete'(db, u, b) { must(await db.prepare('DELETE FROM trainings WHERE id=? RETURNING id').bind(id(b.id)).first()); return 'training request'; },
+};

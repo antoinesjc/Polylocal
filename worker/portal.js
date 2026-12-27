@@ -9,6 +9,7 @@
 import { EMAIL, LANGS, now, uid, hex, sha, token, HEAD, reply, Refuse, text, id, one, date, count, link, mail, esc } from './lib.js';
 import { NEWS, newsState } from './news.js';
 import { AUDIT, auditState } from './audit.js';
+import { EVENTS, eventsState } from './events.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
 const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
@@ -144,7 +145,7 @@ async function state(env, user) {
   ])).map((r) => r.results);
   const of = (list, c) => list.filter((x) => x.client_id === c.id);
   return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)) };
+    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db)) };
 }
 
 // ---------- what each role can change ----------
@@ -251,7 +252,7 @@ const ADMIN = {
     return p.email;
   },
 };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {

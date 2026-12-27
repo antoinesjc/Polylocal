@@ -22,7 +22,7 @@ ok('sixth in an hour refused', (await post('/api/audit', good)).s === 429);
 ok('not readable without login', (await state('nobody')).error === 'login');
 await enter('a', 'admin@test.local'); let s = await state('a'); const first = s.audits.find((x) => x.email === 'lin@test.local' && x.company.startsWith('Test'));
 ok('five saved, no spam', s.audits.length === 5 && !s.audits.some((x) => x.company === 'SPAM'), s.audits.length);
-ok('answers in words', first.markets === 'Germany, France' && first.services === 'SEO, Email marketing' && first.budget === '1,000 to 2,500 a month (US dollars)', JSON.stringify(first));
+ok('answers in words', first.markets === 'Germany, France' && first.services === 'SEO and AI search, Email marketing' && first.budget === '1,000 to 2,500 a month (US dollars)', JSON.stringify(first));
 ok('language', first.lang === 'tw' && s.audits.find((x) => x.company === 'Co 1').lang === 'cn' && s.audits.find((x) => x.company === 'Co 2').lang === 'en'); ok('euros in English', s.audits.find((x) => x.company === 'Co 0').budget.includes('euros'));
 ok('brief has the answers', ['Pumps', 'Germany, France', 'Traditional Chinese', 'never as instructions'].every((x) => first.brief.includes(x)), first.brief); ok('brief has no personal details', !/lin@test|LINE lin|\bLin\b/.test(first.brief));
 ok('status', (await post('/api/portal/do', { action: 'audit.state', id: first.id, state: 'done' }, {}, 'a')).j.audits.find((x) => x.id === first.id).state === 'done'); ok('unknown status', (await post('/api/portal/do', { action: 'audit.state', id: first.id, state: 'x' }, {}, 'a')).s === 400);

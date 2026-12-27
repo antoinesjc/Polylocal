@@ -115,6 +115,60 @@ document.querySelectorAll('form[data-audit]').forEach(function (f) {
   });
   f.classList.add('js'); show(0);
 });
+// How we work: the three screens of the dashboard.
+document.querySelectorAll('[data-tabs]').forEach(function (box) {
+  var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]')), views = Array.prototype.slice.call(box.querySelectorAll('[role="tabpanel"]'));
+  function show(n, focus) { tabs.forEach(function (t, i) { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; views[i].hidden = i !== n; }); if (focus) tabs[n].focus(); }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(i); });
+    t.addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } });
+  });
+});
+// Forms for a training (/api/training) and for a place at an event (/api/reserve).
+document.addEventListener('submit', function (e) {
+  var f = e.target; if (!f.matches || !f.matches('form[data-enq]')) return;
+  e.preventDefault();
+  var msg = JSON.parse(f.getAttribute('data-msg')), out = f.querySelector('.x-note'), btn = f.querySelector('[type="submit"]'), bad = [];
+  f.querySelectorAll('label').forEach(function (l) {
+    var i = l.querySelector('input,select,textarea'), em = l.querySelector('em'), empty = l.hasAttribute('data-need') && !i.value.trim(), wrong = !empty && !i.checkValidity();
+    em.hidden = !empty && !wrong; em.textContent = empty ? msg.need : wrong ? msg.bad : ''; l.classList.toggle('bad', empty || wrong);
+    if (empty || wrong) { i.setAttribute('aria-invalid', 'true'); bad.push(i); } else i.removeAttribute('aria-invalid');
+  });
+  out.textContent = ''; if (bad[0]) { bad[0].focus(); return; }
+  var d = { lang: document.documentElement.lang, event: f.getAttribute('data-event') || undefined };
+  f.querySelectorAll('input,select,textarea').forEach(function (i) { d[i.name] = i.value; });
+  btn.disabled = true;
+  fetch('/api/' + f.getAttribute('data-enq'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) {
+    if (!r.ok) throw r.status;
+    f.textContent = ''; f.classList.add('sent'); var p = document.createElement('p'); p.className = 'x-ok'; p.tabIndex = -1; p.textContent = msg.done; f.appendChild(p); p.focus();
+  }).catch(function (s) { btn.disabled = false; out.textContent = s === 409 ? msg.full : s === 429 ? msg.slow : msg.fail; });
+});
+// Next dates on the events page.
+document.querySelectorAll('[data-events]').forEach(function (box) {
+  var t = JSON.parse(box.getAttribute('data-t')), lang = document.documentElement.lang, tpl = box.parentNode.querySelector('template');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  fetch('/api/events?lang=' + encodeURIComponent(lang)).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+    box.textContent = '';
+    if (!j.events.length) { box.hidden = true; box.parentNode.querySelector('.x-none').hidden = false; return; }
+    j.events.forEach(function (v) {
+      var a = el('article', 'x-ev'), when = el('div', 'x-when'), mid = el('div'), side = el('div'), day = new Date(v.date + 'T12:00:00'), hours = v.starts + (v.starts && v.ends ? '–' + v.ends : '');
+      when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { month: 'long', year: 'numeric', weekday: 'long' })));
+      mid.appendChild(el('span', 'x-kind', t[v.kind])); mid.appendChild(el('h3', '', v.title));
+      mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
+      if (v.text) mid.appendChild(el('p', '', v.text));
+      if (v.full) side.appendChild(el('p', 'x-full', t.full));
+      else if (v.link) { var x = el('a', 'b b-ink', t.out); x.href = v.link; x.rel = 'noopener'; x.target = '_blank'; side.appendChild(x); }
+      else {
+        var b = el('button', 'b b-ink', t.go); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); side.appendChild(b);
+        b.addEventListener('click', function () {
+          var f = a.querySelector('form'); if (f) { f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); return; }
+          f = tpl.content.firstElementChild.cloneNode(true); f.setAttribute('data-event', v.id); a.appendChild(f); b.setAttribute('aria-expanded', 'true'); f.querySelector('input').focus();
+        });
+      }
+      a.appendChild(when); a.appendChild(mid); a.appendChild(side); box.appendChild(a);
+    });
+  }).catch(function () { box.textContent = ''; box.appendChild(el('p', '', box.getAttribute('data-fail'))); });
+});
 
 // The travelling line: one line that flows down the page as the visitor scrolls, as in the Polylocal posts.
 // It is drawn above the section backgrounds and behind the content. It comes in from the edge of the page,

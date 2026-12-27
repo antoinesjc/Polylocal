@@ -4,6 +4,8 @@ import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS, GUIDES } from './agency-pages-text.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
+import { NEW } from './agency-new-text.js';
+import { newPages, trainingExtra } from './agency-new.js';
 import { mapSvg, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,22 +35,23 @@ export function agencyPages(lang, href) {
 
   // ---- one page per service
   T.svc.forEach((t, i) => {
-    const photo = ['hamburg', 'munich', 'lyon', 'milling', 'valencia'][i];
-    add(`/services/${SLUGS[i]}`, t.seo, photo, `<section class="x-hero x-svc c${i + 1}"><div class="wrap"><div><p class="x-crumb"><a href="${to('/services')}">${esc(U.all)}</a> <span aria-current="page">${esc(items[i][0])}</span></p><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p><a class="b b-hero" href="${to('/contactus')}">${esc(U.cta)}</a></div>${ex[i]}</div></section>
+    const photo = ['hamburg', 'munich', 'lyon', 'milling', 'valencia', 'flipchart'][i];
+    add(`/services/${SLUGS[i]}`, t.seo, photo, `<section class="x-hero x-svc c${i + 1}"><div class="wrap"><div><p class="x-crumb"><a href="${to('/services')}">${esc(U.all)}</a> <span aria-current="page">${esc(items[i][0])}</span></p><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p><a class="b b-hero" href="${i === 5 ? '#ask' : to('/contactus')}">${esc(i === 5 ? NEW[lang].form.training.title : U.cta)}</a></div>${ex[i]}</div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(U.steps)}</h2><ol class="x-steps">${t.steps.map(([a, b]) => `<li><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join('')}</ol></div></section>
-<section class="x-split"><img src="${img(photo)}" alt="" loading="lazy"><div><h2>${esc(U.gets)}</h2><ul class="ticks">${li(items[i][2])}</ul><h2>${esc(U.needs)}</h2><ul class="ticks">${li(t.needs)}</ul></div></section>
+${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${img(photo)}" alt="" loading="lazy"><div><h2>${esc(U.gets)}</h2><ul class="ticks">${li(items[i][2])}</ul><h2>${esc(U.needs)}</h2><ul class="ticks">${li(t.needs)}</ul></div></section>
 <section class="x-sec"><div class="wrap x-two"><div class="x-fit"><h2>${esc(U.fit)}</h2><ul class="ticks">${li(t.fit)}</ul><p><b>${esc(U.not)}</b>${lang === 'en' ? ' ' : '：'}${esc(t.not)}</p></div><div><h2>${esc(U.faq)}</h2>${faq(t.faq)}</div></div></section>
-<section class="x-next"><div class="wrap"><h2>${esc(U.next)}</h2><ul class="x-links">${[0, 1, 2, 3, 4].filter((k) => k !== i).map(link).join('')}</ul></div></section>${band}`);
+<section class="x-next"><div class="wrap"><h2>${esc(U.next)}</h2><ul class="x-links">${[0, 1, 2, 3, 4, 5].filter((k) => k !== i).map(link).join('')}</ul></div></section>${band}`);
   });
 
   // ---- about
   {
     const t = T.about;
     add('/about-us', t.seo, 'stockholm', `<section class="x-hero ink x-about"><div class="wrap"><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><div class="x-pair" aria-hidden="true"><img src="${img('taipei')}" alt=""><img src="${img('stockholm')}" alt=""><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path class="route" d="M200 100Q600 -40 1000 100"/></svg></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.howT)}</h2><div class="x-how">${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div></div></section>
-<section class="x-portal"><div class="wrap"><div><h2>${esc(t.portalT)}</h2><p>${esc(t.portal)}</p><a class="b b-ink" href="/portal-demo">${esc(t.portalL)}</a></div><img src="/assets/agency/portal-${lang}.png" alt="" loading="lazy" width="1200" height="760"></div></section>
-<section class="x-sec"><div class="wrap x-two x-own"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="x-more" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div><div class="x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></div></section>${band}`);
+<section class="x-sec"><div class="wrap"><h2>${esc(NEW[lang].aboutT)}</h2><div class="x-how">${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div><a class="x-more" href="${to('/how-we-work')}">${esc(NEW[lang].aboutL)}</a></div></section>
+<section class="x-sec x-tint"><div class="wrap x-two x-own"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="x-more" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div><div class="x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></div></section>${band}`);
   }
+
+  newPages(lang, to, band, faq, add);
 
   // ---- contact
   {

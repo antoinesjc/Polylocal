@@ -12,7 +12,7 @@ export const OPTIONS = {
   markets: { de: 'Germany', fr: 'France', nl: 'Netherlands', be: 'Belgium', it: 'Italy', es: 'Spain', nordic: 'Nordic countries', central: 'Central Europe', uk: 'United Kingdom', unsure: 'Not sure, wants advice' },
   buyers: { makers: 'Manufacturers', distributors: 'Distributors and importers', shops: 'Shops and retail chains', consumers: 'Consumers', others: 'Other businesses' },
   goal: { first: 'Find first buyers or distributors', more: 'Get more enquiries', known: 'Become better known', fair: 'Prepare for a trade fair', test: 'Test whether the market fits' },
-  services: { list: 'Buyer lists', linkedin: 'LinkedIn optimization', email: 'Email marketing', seo: 'SEO', ads: 'Paid ads', unsure: 'Not sure, wants advice' },
+  services: { list: 'Buyer lists', linkedin: 'LinkedIn optimization', email: 'Email marketing', seo: 'SEO and AI search', ads: 'Paid ads', training: 'Workshops and training', unsure: 'Not sure, wants advice' },
   budget: { a: 'Under 1,000 a month', b: '1,000 to 2,500 a month', c: '2,500 to 5,000 a month', d: 'Over 5,000 a month', unsure: 'Not decided' },
   start: { now: 'As soon as possible', soon: 'In one to three months', later: 'Later', looking: 'Just looking' },
   call: { zh: 'Mandarin', en: 'English' },
@@ -51,7 +51,7 @@ export async function audit(request, env, ctx, url, send) {
   ctx.waitUntil((async () => { // tell the admin; the request is already saved, so a failed email loses nothing
     if ((await db.prepare('SELECT count(*) n FROM audits WHERE created>?').bind(t - 86400).first()).n > ALERTS_PER_DAY) return;
     const to = (await db.prepare("SELECT email FROM users WHERE role='admin' AND active=1").all()).results;
-    for (const a of to) await send(env, a.email, `New market audit request: ${r.company}`, [`${r.name} from ${r.company} asked for a free market audit.`, `Market: ${words('markets', r.markets)}`, `Services: ${words('services', r.services)}`, 'All answers are in the portal, under Audits.'], ['Open the portal', `${url.origin}/portal`]);
+    for (const a of to) await send(env, a.email, `New market audit request: ${r.company}`, [`${r.name} from ${r.company} asked for a free market audit.`, `Market: ${words('markets', r.markets)}`, `Services: ${words('services', r.services)}`, 'All answers are in the portal, under Requests.'], ['Open the portal', `${url.origin}/portal`]);
   })().catch((e) => console.error('audit: alert not sent', e?.message)));
   return reply({ ok: true });
 }

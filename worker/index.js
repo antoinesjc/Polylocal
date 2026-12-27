@@ -4,6 +4,7 @@
 import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
+import { listEvents, reserve, training } from './events.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -43,9 +44,11 @@ async function route(request, env, url, indexed, ctx) {
     const body = indexed ? 'User-agent: *\nAllow: /\n\nSitemap: https://polylocal.eu/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
-  if (p === '/api/audit' || p === '/api/subscribe') {
+  if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
+  const form = { '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
+  if (form || p === '/api/subscribe') {
     if (request.method !== 'POST') return json({ ok: false, error: 'Use POST' }, 405);
-    try { return p === '/api/audit' ? await audit(request, env, ctx, url, send) : await subscribe(request, env, url); }
+    try { return form ? await form(request, env, ctx, url, send) : await subscribe(request, env, url); }
     catch (e) { return json({ ok: false, error: 'Could not save. Please email contact@polylocal.eu.' }, 500); }
   }
   if (p.startsWith('/api/portal/')) return portalApi(request, env, ctx, url);

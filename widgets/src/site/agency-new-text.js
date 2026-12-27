@@ -1,0 +1,96 @@
+// Text of the pages added on 27 Dec 2026: How we work, Events, and the training form. Same three languages as agency-pages-text.js.
+// No names of people, and the topics are the ones worker/events.js knows (TOPICS, SPEAK).
+const PORTAL = { en: 'en', 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN' };
+export { PORTAL };
+export const NEW = {
+  en: {
+    how: {
+      seo: ['How we work: one plan, one dashboard | Polylocal', 'Every client gets a login to our dashboard, with the plan, the deadlines, the approvals and the results of the campaign.'],
+      h1: 'You never have to ask us where things stand.', lead: 'Every client gets a login to our own dashboard. The plan, the progress and the results are all in one place, in English, 繁體 or 简体.',
+      stepsT: 'From first call to monthly report', steps: [['Audit', 'You answer a few questions. We study one market and show you what we found.'], ['Plan', 'We agree on a goal, the channels and the dates. The plan goes into your dashboard.'], ['Work', 'We write, build and launch. You approve every text before it goes out.'], ['Report', 'Every month you get a report in plain words: what worked, what did not, what comes next.']],
+      dashT: 'One place for your whole campaign', views: [['overview', 'Overview', 'What is done, what comes next, and what is waiting for your yes.'], ['plan', 'Plan', 'Every step with its deadline, so you see early if something moves.'], ['results', 'Results', 'Visits, enquiries and meetings, week by week.']], demo: 'Try the demo', shot: 'Sample data, invented company.',
+      whoT: 'Who does what', who: [['You', 'Tell us about your product, approve the texts and answer the buyers who write to you.'], ['Polylocal', 'One contact who plans, coordinates, checks everything and keeps your dashboard up to date.'], ['Local writers', 'Freelancers who write in their own language and know their country. We brief them and check their work.']],
+      faqT: 'About the dashboard', faq: [['Do we have to install anything?', 'No. It opens in the browser, on a computer or a phone.'], ['How do we log in?', 'With your email address. We send you a six-digit code each time, so there is no password to remember or lose.'], ['Who can see our data?', 'Only the people you name and our team. Other clients never see it.'], ['Can several colleagues use it?', 'Yes. Each of them gets their own login.']],
+    },
+    home: { title: 'You never have to ask where things stand', body: 'Every client gets a login to our own dashboard. You see what is done, what comes next, what needs your approval and what the campaign brings in.', link: 'See how we work', alt: 'The client dashboard with campaign progress and latest updates' },
+    aboutT: 'What you can expect from us', aboutL: 'See how we work',
+    events: {
+      seo: ['Events and workshops | Polylocal', 'Workshops and evenings for companies that want to sell in Europe. See the next dates and reserve a place.'],
+      h1: 'Meet us, ask your questions, leave with a plan.', lead: 'We run workshops on selling in Europe, and evenings where people from both sides meet.',
+      nextT: 'Next dates', none: 'No dates are open right now. Subscribe to our newsletter and you will hear first.', noneL: 'Subscribe',
+      fail: 'The list could not be loaded. Please try again, or write to contact@polylocal.eu.',
+      t: { workshop: 'Workshop', event: 'Event', zh: 'In Mandarin', en: 'In English', both: 'In Mandarin and English', free: 'Free', go: 'Reserve a place', out: 'Details and registration', full: 'Fully booked' },
+      officeT: 'Your whole team wants to join?', office: 'We can also come to your office and run a training for your company only.', officeL: 'About corporate training',
+      pastT: 'Past events', past: [['event-talks', 'Asia and Europe: how to work together', 'February 2026', 'Three talks, about 40 people and a long conversation afterwards.'], ['event-market', 'The EU single market, explained', 'March 2026', 'What one market really means when you sell in 27 countries. More than 25 business people joined.'], ['event-evening', 'Networking evening with Founduz', '2026', 'Sixteen founders, freelancers and small business owners, invited one by one.']],
+    },
+    form: {
+      name: 'Name', company: 'Company', email: 'Work email', opt: 'optional', trap: 'Leave empty',
+      training: { title: 'Ask about a training', intro: 'Tell us what your team should be able to do afterwards. We reply with a proposal and a price.', topic: 'Topic', topics: { found: 'SEO and AI search', linkedin: 'LinkedIn for export sales teams', email: 'Newsletters and email marketing', buyers: 'Understanding European buyers', own: 'Something else' }, people: 'How many people?', place: 'City of your office', speak: 'Language', speaks: { zh: 'Mandarin', en: 'English', both: 'Both' }, extra: 'What should your team learn?', send: 'Send my request', done: 'Thank you. We will email you with a proposal.' },
+      reserve: { send: 'Confirm my place', done: 'Your place is reserved. We will email you the details before the event.' },
+      need: 'Please fill in this field.', bad: 'Please add a valid email address.', full: 'Sorry, the last place has just been taken.', slow: 'You have sent several forms already. Please try again in an hour.', fail: 'Something went wrong. Please try again, or write to contact@polylocal.eu.',
+      privacy: 'We only use your details to answer you.', policy: 'Privacy policy',
+    },
+    topicsT: 'Topics', topics: [['Being found: SEO and AI search', 'How European buyers search, and what makes Google and AI assistants mention a company.'], ['LinkedIn for export sales teams', 'Everyone leaves with a finished profile and three posts.'], ['Newsletters that get read', 'What to write, how often, and which European rules apply to consent.'], ['Understanding European buyers', 'How they decide, negotiate and say no, and how it differs from country to country.']], topicsN: 'Another topic in mind? Tell us and we will say honestly if we are the right people for it.',
+    dates: 'See the next open workshops',
+  },
+  'zh-TW': {
+    how: {
+      seo: ['合作方式：一份計畫，一個平台 | Polylocal', '每位客戶都能登入我們的專案平台，查看計畫、期限、待確認事項與行銷成果。'],
+      h1: '進度如何，\u200b你隨時都看得到。', lead: '每位客戶都有自己的帳號，可以登入我們自建的專案平台。計畫、進度與成果都集中在裡面，提供英文、繁體與简体。',
+      stepsT: '從第一次會議到每月報告', steps: [['健檢', '你回答幾個問題，我們研究一個市場，並說明發現了什麼。'], ['計畫', '一起確認目標、管道與時程，計畫會放進你的平台。'], ['執行', '我們撰寫、製作並上線。每一份內容發布前，都由你確認。'], ['報告', '每個月一份好懂的報告：什麼有效、什麼沒效、接下來做什麼。']],
+      dashT: '整個行銷活動，\u200b集中在一個地方', views: [['overview', '總覽', '已完成什麼、接下來做什麼，以及哪些事項等你確認。'], ['plan', '計畫', '每一步都有期限，時程有變動時，你會提早看到。'], ['results', '成果', '每週的造訪、詢問與會議數。']], demo: '試用展示版', shot: '範例資料，公司為虛構。',
+      whoT: '誰負責什麼', who: [['你', '告訴我們產品的細節、確認內容，並回覆來信的買家。'], ['Polylocal', '一個窗口，負責規劃、協調、檢查，並隨時更新你的平台。'], ['當地寫手', '以母語寫作、熟悉自己國家的自由工作者，由我們說明需求並檢查成果。']],
+      faqT: '關於平台', faq: [['需要安裝軟體嗎？', '不用。用電腦或手機的瀏覽器就能開啟。'], ['怎麼登入？', '用你的電子郵件。每次登入時，我們會寄給你六位數驗證碼，不必記密碼。'], ['誰看得到我們的資料？', '只有你指定的人和我們的團隊。其他客戶看不到。'], ['可以多位同事一起使用嗎？', '可以，每個人都有自己的帳號。']],
+    },
+    home: { title: '進度如何，\u200b你隨時都看得到', body: '每位客戶都有帳號，可以登入我們自建的專案平台。已完成什麼、接下來做什麼、哪些等你確認、帶來多少成果，一目了然。', link: '看看我們的合作方式', alt: '客戶平台，顯示行銷活動進度與最新消息' },
+    aboutT: '你可以期待什麼', aboutL: '看看我們的合作方式',
+    events: {
+      seo: ['活動與工作坊 | Polylocal', '為想進入歐洲市場的企業舉辦的工作坊與交流活動。查看近期場次並報名。'],
+      h1: '來見個面，把問題問清楚，\u200b帶著計畫離開。', lead: '我們舉辦歐洲市場工作坊，也舉辦讓亞洲與歐洲人士認識彼此的交流之夜。',
+      nextT: '近期場次', none: '目前沒有開放報名的場次。訂閱電子報，新場次會第一時間通知你。', noneL: '訂閱電子報',
+      fail: '無法載入活動列表。請再試一次，或寫信至 contact@polylocal.eu。',
+      t: { workshop: '工作坊', event: '活動', zh: '中文進行', en: '英文進行', both: '中英文進行', free: '免費', go: '我要報名', out: '活動詳情與報名', full: '已額滿' },
+      officeT: '想讓整個團隊一起參加？', office: '我們也可以到你的公司，專為你的團隊舉辦培訓。', officeL: '了解企業培訓',
+      pastT: '過往活動', past: [['event-talks', '亞洲與歐洲，如何攜手合作', '2026 年 2 月', '三場演講、約 40 位來賓，會後聊了很久。'], ['event-market', '解讀歐盟單一市場', '2026 年 3 月', '賣到 27 個國家時，「單一市場」究竟代表什麼。超過 25 位商界人士參加。'], ['event-evening', '與 Founduz 合辦的交流之夜', '2026 年', '十六位創業者、自由工作者與小企業主，逐一邀請。']],
+    },
+    form: {
+      name: '姓名', company: '公司名稱', email: '公司 Email', opt: '選填', trap: '請留空',
+      training: { title: '詢問企業培訓', intro: '告訴我們，培訓後你希望團隊能做到什麼。我們會回覆提案與報價。', topic: '主題', topics: { found: 'SEO 與 AI 搜尋', linkedin: '外銷業務的 LinkedIn 經營', email: '電子報與郵件行銷', buyers: '了解歐洲買家', own: '其他主題' }, people: '大約幾個人？', place: '公司所在城市', speak: '授課語言', speaks: { zh: '中文', en: '英文', both: '中英文皆可' }, extra: '希望團隊學到什麼？', send: '送出詢問', done: '謝謝你，我們會寄提案給你。' },
+      reserve: { send: '確認報名', done: '已為你保留名額，活動前我們會寄詳細資訊給你。' },
+      need: '請填寫此欄位。', bad: '請填寫有效的 Email。', full: '很抱歉，最後一個名額剛剛被預約了。', slow: '你已經送出多次表單，請一小時後再試。', fail: '發生錯誤，請再試一次，或寫信至 contact@polylocal.eu。',
+      privacy: '你的資料只會用來回覆你。', policy: '隱私權政策',
+    },
+    topicsT: '主題', topics: [['讓買家找到你：SEO 與 AI 搜尋', '歐洲買家怎麼搜尋，以及 Google 與 AI 助理為什麼會提到某家公司。'], ['外銷業務的 LinkedIn 經營', '每個人都帶著完成的個人檔案和三篇貼文離開。'], ['有人想讀的電子報', '寫什麼、多久寄一次，以及歐洲對收信同意的規定。'], ['了解歐洲買家', '他們如何決定、談判與拒絕，各國又有什麼不同。']], topicsN: '想談別的主題？告訴我們，如果我們不是合適的人選，也會直說。',
+    dates: '查看近期公開工作坊',
+  },
+  'zh-CN': {
+    how: {
+      seo: ['合作方式：一份计划，一个平台 | Polylocal', '每位客户都能登录我们的项目平台，查看计划、期限、待确认事项和营销成果。'],
+      h1: '进度如何，\u200b你随时都看得到。', lead: '每位客户都有自己的账号，可以登录我们自建的项目平台。计划、进度和成果都集中在里面，提供英语、繁體和简体。',
+      stepsT: '从第一次会议到每月报告', steps: [['诊断', '你回答几个问题，我们研究一个市场，并说明发现了什么。'], ['计划', '一起确认目标、渠道和时间，计划会放进你的平台。'], ['执行', '我们撰写、制作并上线。每一份内容发布前，都由你确认。'], ['报告', '每个月一份好懂的报告：什么有效、什么没效、接下来做什么。']],
+      dashT: '整个营销活动，\u200b集中在一个地方', views: [['overview', '总览', '已完成什么、接下来做什么，以及哪些事项等你确认。'], ['plan', '计划', '每一步都有期限，时间有变动时，你会提早看到。'], ['results', '成果', '每周的访问、询盘和会议数。']], demo: '试用演示版', shot: '示例数据，公司为虚构。',
+      whoT: '谁负责什么', who: [['你', '告诉我们产品的细节、确认内容，并回复来信的买家。'], ['Polylocal', '一个对接人，负责规划、协调、检查，并随时更新你的平台。'], ['当地写手', '以母语写作、熟悉自己国家的自由职业者，由我们说明需求并检查成果。']],
+      faqT: '关于平台', faq: [['需要安装软件吗？', '不用。用电脑或手机的浏览器就能打开。'], ['怎么登录？', '用你的邮箱。每次登录时，我们会发给你六位数验证码，不必记密码。'], ['谁看得到我们的数据？', '只有你指定的人和我们的团队。其他客户看不到。'], ['可以多位同事一起使用吗？', '可以，每个人都有自己的账号。']],
+    },
+    home: { title: '进度如何，\u200b你随时都看得到', body: '每位客户都有账号，可以登录我们自建的项目平台。已完成什么、接下来做什么、哪些等你确认、带来多少成果，一目了然。', link: '看看我们的合作方式', alt: '客户平台，显示营销活动进度和最新消息' },
+    aboutT: '你可以期待什么', aboutL: '看看我们的合作方式',
+    events: {
+      seo: ['活动与工作坊 | Polylocal', '为想进入欧洲市场的企业举办的工作坊和交流活动。查看近期场次并报名。'],
+      h1: '来见个面，把问题问清楚，\u200b带着计划离开。', lead: '我们举办欧洲市场工作坊，也举办让亚洲与欧洲人士认识彼此的交流之夜。',
+      nextT: '近期场次', none: '目前没有开放报名的场次。订阅电子报，新场次会第一时间通知你。', noneL: '订阅电子报',
+      fail: '无法加载活动列表。请重试，或发邮件至 contact@polylocal.eu。',
+      t: { workshop: '工作坊', event: '活动', zh: '中文进行', en: '英语进行', both: '中英文进行', free: '免费', go: '我要报名', out: '活动详情与报名', full: '已满员' },
+      officeT: '想让整个团队一起参加？', office: '我们也可以到你的公司，专为你的团队举办培训。', officeL: '了解企业内训',
+      pastT: '往期活动', past: [['event-talks', '亚洲与欧洲，如何携手合作', '2026 年 2 月', '三场演讲、约 40 位来宾，会后聊了很久。'], ['event-market', '解读欧盟单一市场', '2026 年 3 月', '卖到 27 个国家时，“单一市场”究竟意味着什么。超过 25 位商界人士参加。'], ['event-evening', '与 Founduz 合办的交流之夜', '2026 年', '十六位创业者、自由职业者和小企业主，逐一邀请。']],
+    },
+    form: {
+      name: '姓名', company: '公司名称', email: '公司邮箱', opt: '选填', trap: '请留空',
+      training: { title: '咨询企业内训', intro: '告诉我们，培训后你希望团队能做到什么。我们会回复方案和报价。', topic: '主题', topics: { found: 'SEO 与 AI 搜索', linkedin: '外贸业务员的 LinkedIn 运营', email: '电子报与邮件营销', buyers: '了解欧洲买家', own: '其他主题' }, people: '大约几个人？', place: '公司所在城市', speak: '授课语言', speaks: { zh: '中文', en: '英语', both: '中英文均可' }, extra: '希望团队学到什么？', send: '提交咨询', done: '谢谢你，我们会把方案发给你。' },
+      reserve: { send: '确认报名', done: '已为你保留名额，活动前我们会把详细信息发给你。' },
+      need: '请填写此项。', bad: '请填写有效的邮箱。', full: '很抱歉，最后一个名额刚刚被预约了。', slow: '你已经提交多次表单，请一小时后再试。', fail: '发生错误，请重试，或发邮件至 contact@polylocal.eu。',
+      privacy: '你的信息只会用来回复你。', policy: '隐私政策',
+    },
+    topicsT: '主题', topics: [['让买家找到你：SEO 与 AI 搜索', '欧洲买家怎么搜索，以及谷歌和 AI 助手为什么会提到某家公司。'], ['外贸业务员的 LinkedIn 运营', '每个人都带着完成的个人主页和三篇帖子离开。'], ['有人想读的电子报', '写什么、多久发一次，以及欧洲对收信同意的规定。'], ['了解欧洲买家', '他们如何决定、谈判和拒绝，各国又有什么不同。']], topicsN: '想谈别的主题？告诉我们，如果我们不是合适的人选，也会直说。',
+    dates: '查看近期公开工作坊',
+  },
+};

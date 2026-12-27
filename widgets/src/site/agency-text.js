@@ -6,8 +6,8 @@ const CASE = '/blog/case-studies-11/case-study-building-a-digital-education-bran
 
 export const AGENCY = {
   en: {
-    seo: ['Polylocal | Digital marketing agency for Asian companies in Europe', 'Buyer lists, LinkedIn, email marketing, SEO and paid ads for Asian companies selling to Europe, in your buyers’ own language.'],
-    nav: { label: 'Main', menu: 'Menu', home: 'Polylocal home', skip: 'Skip to content', langs: 'Language', links: [['Services', '#services'], ['First three months', '#plan'], ['Results', '#results'], ['Team', '#team']], cta: 'Free market audit' },
+    seo: ['Polylocal | Digital marketing agency for Asian companies in Europe', 'Buyer lists, LinkedIn, email marketing, SEO, AI search and paid ads for Asian companies selling to Europe, in your buyers’ own language.'],
+    nav: { label: 'Main', menu: 'Menu', home: 'Polylocal home', skip: 'Skip to content', langs: 'Language', links: [['Services', '#services'], ['First three months', '#plan'], ['Results', '#results']], cta: 'Free market audit' },
     hero: {
       title: 'Your next buyer is\u00a0in\u00a0Europe. Let’s\u00a0get\u00a0you\u00a0found.',
       lead: 'Your product is ready for Europe, but buyers there don’t know you yet. Polylocal is the digital marketing agency that introduces Asian companies to European buyers in their own language, and turns interest into sales meetings.',
@@ -16,14 +16,15 @@ export const AGENCY = {
       cities: { taipei: 'Taipei', brussels: 'Brussels', singapore: 'Singapore' },
     },
     services: {
-      title: 'Five ways to reach European buyers, run by one team',
+      title: 'Six ways to win buyers in Europe, run by one team',
       gets: 'What you get', you: 'You',
       items: [
         ['Buyer lists', 'We find the companies that could buy from you, and the person in each one who makes the decision.', ['Companies filtered by country, industry and size', 'Names, job titles and checked contact details', 'A spreadsheet that is yours to keep']],
         ['LinkedIn optimization', 'Buyers look you up before they answer. We make sure they find a company worth calling.', ['Company page and sales profiles rewritten', 'Banner, photos and product list redesigned', 'Posts aimed at the people who decide']],
         ['Email marketing', 'Most visitors are not ready to buy today. A newsletter and a few automatic emails keep you in their mind until they are.', ['Sign-up form and email tool set up', 'Welcome emails that go out by themselves', 'A regular newsletter in each language']],
-        ['SEO', 'We get you found for the words European buyers use, which are rarely the ones in your catalogue.', ['Keyword and competitor research per market', 'Technical fixes on your website', 'Pages and articles written for each market, in its language']],
+        ['SEO and AI search', 'Buyers ask Google, and more and more often they ask an AI assistant. We make sure your company can be found in both.', ['Keywords and questions researched per market', 'A website that Google and AI assistants can read', 'Pages that answer real questions, in the local language']],
         ['Paid ads', 'Ads on search and social media in the markets you choose, leading to pages your buyers can read.', ['Channel, audience and budget plan', 'Ads and landing pages in the local language', 'Enquiries tracked, campaigns adjusted']],
+        ['Workshops and training', 'Open workshops on fixed dates, or a trainer who comes to your office and works with your team on your own cases.', ['Open workshops you can join alone', 'Corporate training at your office', 'Materials in Chinese or English']],
       ],
     },
     plan: {
@@ -44,13 +45,7 @@ export const AGENCY = {
       body: ['Mandarin Zest teaches Chinese online. We grew their social media, set up their email marketing, and designed their website, their app and the structure of their paid membership.', 'They now reach more than 80,000 learners, and their Instagram following grew sixfold. We use the same methods to make your company known in Europe.'],
       link: ['Read the Mandarin Zest case study', CASE], alt: 'Two parts of the Mandarin Zest Club app',
     },
-    team: {
-      say: ['You say it in Mandarin.', 'They read it in {x}.'],
-      asia: ['Your call with us', 'Meetings, plans and reports in Mandarin, written in Traditional or Simplified Chinese.'],
-      europe: ['What your buyer reads', 'Emails, pages and ads written by a native speaker for each market, from Spain to Sweden.'],
-      langs: ['German', 'French', 'Spanish', 'Italian', 'Dutch', 'Swedish'],
-      press: 'Featured in',
-    },
+    press: 'Featured in',
     audit: {
       title: 'See what European buyers find when they look for you',
       body: 'Answer a few questions. We write a short report on your market and walk you through it in a 30-minute call, in Mandarin or English. It is free.',
@@ -61,7 +56,7 @@ export const AGENCY = {
 
   'zh-TW': {
     seo: ['Polylocal | 協助亞洲企業開拓歐洲市場的數位行銷公司', '買家名單、LinkedIn 優化、電子報行銷、SEO 與廣告投放，用歐洲買家的母語，為你帶來詢問與商務會議。'],
-    nav: { label: '主選單', menu: '選單', home: 'Polylocal 首頁', skip: '跳到主要內容', langs: '語言', links: [['服務項目', '#services'], ['前三個月', '#plan'], ['成果', '#results'], ['團隊', '#team']], cta: '免費市場健檢' },
+    nav: { label: '主選單', menu: '選單', home: 'Polylocal 首頁', skip: '跳到主要內容', langs: '語言', links: [['服務項目', '#services'], ['前三個月', '#plan'], ['成果', '#results']], cta: '免費市場健檢' },
     hero: {
       title: '下一個買家在歐洲，我們讓他們找到你。',
       lead: '產品準備好了，歐洲買家卻還不認識你。Polylocal 是專為亞洲企業服務的歐洲數位行銷公司，用買家的母語把你介紹給他們，把興趣變成商務會議。',
@@ -70,14 +65,15 @@ export const AGENCY = {
       cities: { taipei: '台北', brussels: '布魯塞爾', singapore: '新加坡' },
     },
     services: {
-      title: '五種接觸歐洲買家的方式，一個團隊全部搞定',
+      title: '六種打進歐洲市場的方式，一個團隊全部搞定',
       gets: '你會得到', you: '你',
       items: [
         ['買家名單', '找出可能向你採購的公司，以及每家公司裡真正做決定的人。', ['依國家、產業與規模篩選的公司', '姓名、職稱與查證過的聯絡方式', '整理好的試算表，完全歸你所有']],
         ['LinkedIn 優化', '買家回覆之前，一定會先查你是誰。我們讓他們看到一家值得聯絡的公司。', ['重寫公司專頁與業務個人檔案', '重新設計橫幅、照片與產品介紹', '寫給決策者看的貼文']],
         ['電子報行銷', '多數訪客今天還不會下單。電子報與幾封自動郵件，讓他們在需要時想起你。', ['建置訂閱表單與郵件工具', '自動寄出的歡迎信', '各語言的定期電子報']],
-        ['SEO', '歐洲買家搜尋的字，往往不是你型錄上的字。我們讓你出現在他們真正搜尋的結果裡。', ['各市場的關鍵字與競爭對手研究', '網站技術問題修正', '為每個市場、以當地語言撰寫的頁面與文章']],
+        ['SEO 與 AI 搜尋', '買家會問 Google，也越來越常直接問 AI 助理。我們讓你的公司在兩邊都找得到。', ['研究各市場的關鍵字與常見問題', '讓 Google 與 AI 助理都讀得懂的網站', '用當地語言回答真實問題的頁面']],
         ['廣告投放', '在你選定的市場投放搜尋與社群廣告，並導向買家看得懂的頁面。', ['管道、受眾與預算規劃', '當地語言的廣告與到達頁面', '追蹤詢問成效，持續調整']],
+        ['工作坊與企業培訓', '固定日期的公開工作坊，或由講師到你的公司，用你們自己的案例帶團隊實作。', ['個人也能報名的公開工作坊', '到府企業培訓', '中文或英文教材']],
       ],
     },
     plan: {
@@ -98,13 +94,7 @@ export const AGENCY = {
       body: ['Mandarin Zest 是線上中文學習品牌。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與付費會員制度。', '如今學習者超過八萬人，Instagram 追蹤人數成長六倍。我們用同樣的方法，讓歐洲市場認識你的公司。'],
       link: ['閱讀 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的兩個畫面',
     },
-    team: {
-      say: ['你用中文說，', '買家用{x}讀。'],
-      asia: ['你和我們的會議', '會議、企劃與報告全程使用中文。'],
-      europe: ['買家收到的訊息', '從西班牙到瑞典，郵件、網頁與廣告都由當地母語寫手撰寫。'],
-      langs: ['德文', '法文', '西班牙文', '義大利文', '荷蘭文', '瑞典文'],
-      press: '媒體報導',
-    },
+    press: '媒體報導',
     audit: {
       title: '看看歐洲買家搜尋時，找到的是誰',
       body: '回答幾個問題，我們就為你準備一份簡短的市場報告，並用 30 分鐘的線上會議以中文說明。完全免費。',
@@ -115,7 +105,7 @@ export const AGENCY = {
 
   'zh-CN': {
     seo: ['Polylocal | 帮助亚洲企业开拓欧洲市场的数字营销公司', '买家名单、LinkedIn 优化、邮件营销、谷歌 SEO 与广告投放，用欧洲买家的母语，为你带来询盘和商务会议。'],
-    nav: { label: '主菜单', menu: '菜单', home: 'Polylocal 首页', skip: '跳到主要内容', langs: '语言', links: [['服务内容', '#services'], ['前三个月', '#plan'], ['成果', '#results'], ['团队', '#team']], cta: '免费市场诊断' },
+    nav: { label: '主菜单', menu: '菜单', home: 'Polylocal 首页', skip: '跳到主要内容', langs: '语言', links: [['服务内容', '#services'], ['前三个月', '#plan'], ['成果', '#results']], cta: '免费市场诊断' },
     hero: {
       title: '下一个买家在欧洲，我们让他们找到你。',
       lead: '产品准备好了，欧洲买家却还不认识你。Polylocal 是专为亚洲企业服务的欧洲数字营销公司，用买家的母语把你介绍给他们，把兴趣变成商务会议。',
@@ -124,14 +114,15 @@ export const AGENCY = {
       cities: { taipei: '台北', brussels: '布鲁塞尔', singapore: '新加坡' },
     },
     services: {
-      title: '五种触达欧洲买家的方式，一个团队全部负责',
+      title: '六种打进欧洲市场的方式，一个团队全部负责',
       gets: '你会得到', you: '你',
       items: [
         ['买家名单', '找出可能向你采购的公司，以及每家公司里真正拍板的人。', ['按国家、行业和规模筛选的公司', '姓名、职位和核实过的联系方式', '整理好的表格，完全归你所有']],
         ['LinkedIn 优化', '买家回复之前，一定会先查你是谁。我们让他们看到一家值得联系的公司。', ['重写公司主页和业务员个人主页', '重新设计横幅、照片和产品介绍', '写给决策人看的帖子']],
         ['邮件营销', '多数访客今天还不会下单。电子报和几封自动邮件，让他们在需要时想起你。', ['搭建订阅表单和邮件工具', '自动发出的欢迎邮件', '各语言的定期电子报']],
-        ['谷歌 SEO', '欧洲买家搜索的词，往往不是你产品目录上的词。我们让你出现在他们真正搜索的结果里。', ['各市场的关键词与竞争对手研究', '独立站技术问题修复', '为每个市场、以当地语言撰写的页面和文章']],
+        ['SEO 与 AI 搜索', '买家会问谷歌，也越来越常直接问 AI 助手。我们让你的公司在两边都找得到。', ['研究各市场的关键词与常见问题', '让谷歌和 AI 助手都读得懂的独立站', '用当地语言回答真实问题的页面']],
         ['广告投放', '在你选定的市场投放搜索和社交媒体广告，并引导到买家看得懂的页面。', ['渠道、受众与预算规划', '当地语言的广告和落地页', '跟踪询盘效果，持续优化']],
+        ['工作坊与企业内训', '固定日期的公开工作坊，或由讲师到你的公司，用你们自己的案例带团队实操。', ['个人也能报名的公开工作坊', '上门企业内训', '中文或英语教材']],
       ],
     },
     plan: {
@@ -152,13 +143,7 @@ export const AGENCY = {
       body: ['Mandarin Zest 是在线中文学习品牌。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和付费会员体系。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
       link: ['阅读 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的两个界面',
     },
-    team: {
-      say: ['你用中文说，', '买家用{x}读。'],
-      asia: ['你和我们的会议', '会议、方案和报告全程使用中文。'],
-      europe: ['买家收到的信息', '从西班牙到瑞典，邮件、网页和广告都由当地母语写手撰写。'],
-      langs: ['德语', '法语', '西班牙语', '意大利语', '荷兰语', '瑞典语'],
-      press: '媒体报道',
-    },
+    press: '媒体报道',
     audit: {
       title: '看看欧洲买家搜索时，找到的是谁',
       body: '回答几个问题，我们就为你准备一份简短的市场报告，并用 30 分钟的线上会议以中文讲解。完全免费。',
@@ -168,9 +153,3 @@ export const AGENCY = {
   },
 };
 
-// One sentence, shown in Chinese and in each buyer language on the homepage (same order as team.langs).
-// The Chinese sentence is written the same way in Traditional and Simplified.
-export const SAMPLE = {
-  zh: '十天就可以交付。',
-  eu: [['de', 'Lieferung in zehn\u00a0Tagen.'], ['fr', 'Livraison en dix\u00a0jours.'], ['es', 'Entrega en diez\u00a0días.'], ['it', 'Consegna in dieci\u00a0giorni.'], ['nl', 'Levering in tien\u00a0dagen.'], ['sv', 'Leverans inom tio\u00a0dagar.']],
-};

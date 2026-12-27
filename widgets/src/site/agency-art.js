@@ -40,4 +40,9 @@ const ads = () => svg(`${box(28, 30, 220, 214)}<circle cx="46" cy="46" r="4" fil
     ${box(296, 58, 156, 186, INK)}${box(312, 76, 124, 56, SKY, 6)}${bar(312, 148, 100, '#fff', 10)}${bar(312, 168, 124, '#6C838E')}${bar(312, 184, 90, '#6C838E')}${box(312, 206, 72, 22, CLAY, 11)}</g>
     <path class="m-cursor" d="M196 172l34 13-14 6 9 14-8 5-9-14-9 11z" fill="${INK}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
 
-export const serviceArt = (label) => [list(), profile(), mail(), search(label), ads()];
+// A flipchart, the trainer (clay) and the group.
+const train = () => svg(`<path d="M176 196l-26 62M304 196l26 62" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>${box(132, 22, 216, 176)}<rect x="132" y="22" width="216" height="16" rx="6" fill="${INK}"/>
+    <g class="m-say1">${bar(156, 62, 118, INK, 11)}</g><g class="m-say2">${bar(156, 92, 160, DEEP, 10)}${bar(156, 112, 132, SKY, 10)}</g><g class="m-say3"><path d="M158 172l44-24 40 14 62-32" fill="none" stroke="${CLAY}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    ${buyer(392, 92, 24)}<path d="M350 196a42 42 0 0 1 84 0v14h-84z" fill="${CLAY}"/>
+    ${[64, 148, 232, 316].map((x, i) => `<circle cx="${x}" cy="226" r="19" fill="${[DEEP, INK, DEEP, INK][i]}"/><path d="M${x - 32} 280a32 32 0 0 1 64 0z" fill="${[DEEP, INK, DEEP, INK][i]}"/>`).join('')}`);
+export const serviceArt = (label) => [list(), profile(), mail(), search(label), ads(), train()];

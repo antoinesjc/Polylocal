@@ -88,8 +88,8 @@ export const PRIVACY = {
     updated: 'Last updated: December 2026',
     sections: [
       ['Who we are', 'Polylocal OÜ, a company registered in Tallinn, Estonia, runs this website. For any question about your data, write to contact@polylocal.eu.'],
-      ['What we collect', 'When you ask for a market audit we receive your answers: your name, company and email address, what you sell, the markets, services and goal you choose, and anything you add, such as your website, budget or phone number. We also record the page you sent it from and the country your connection comes from.'],
-      ['Why', 'We use your answers only to research your market, prepare your report and reply to you. We do not sell your details. Cloudflare and Resend run our website and our emails. We may use an AI assistant (Claude, by Anthropic) to help write the report. It receives the answers about your company, not your name, email address or phone number.'],
+      ['What we collect', 'When you ask for a market audit we receive your answers: your name, company and email address, what you sell, the markets, services and goal you choose, and anything you add, such as your website, budget or phone number. When you reserve a place at an event or ask about a training, we receive what you fill in there. We also record the page you sent it from and the country your connection comes from.'],
+      ['Why', 'We use your answers only to research your market, prepare your report, organise the event or training, and reply to you. We do not sell your details. Cloudflare and Resend run our website and our emails. We may use an AI assistant (Claude, by Anthropic) to help write the report. It receives the answers about your company, not your name, email address or phone number.'],
       ['Newsletter', 'If you subscribe, we keep your email address, the language and page you subscribed from, the country your connection comes from and the date. We use them to send you our newsletter, because you agreed to it. Every newsletter has a link to unsubscribe. After that we send you nothing more, and you can ask us to delete your address completely.'],
       ['Where it is kept', 'The website and the details you send are hosted by Cloudflare. We keep messages for as long as we are in touch.'],
       ['Your rights', 'You can ask to see, correct or delete your details at any time by writing to contact@polylocal.eu.'],
@@ -101,8 +101,8 @@ export const PRIVACY = {
     updated: '最後更新：2026 年 12 月',
     sections: [
       ['關於我們', '本網站由註冊於愛沙尼亞塔林的 Polylocal OÜ 經營。若對你的資料有任何疑問，請寫信至 contact@polylocal.eu。'],
-      ['我們收集的資料', '當你申請市場健檢時，我們會收到你的回答：姓名、公司名稱、Email、產品、你選擇的市場、服務與目標，以及你選填的內容，例如網站、預算或電話。我們也會記錄你送出表單的頁面，以及連線所在的國家。'],
-      ['使用目的', '你的回答僅用於研究你的市場、準備報告並回覆你。我們不會出售你的資料。Cloudflare 與 Resend 為我們營運網站與電子郵件。我們可能使用 AI 助理（Anthropic 的 Claude）協助撰寫報告，它只會收到與你公司有關的回答，不會收到你的姓名、Email 或電話。'],
+      ['我們收集的資料', '當你申請市場健檢時，我們會收到你的回答：姓名、公司名稱、Email、產品、你選擇的市場、服務與目標，以及你選填的內容，例如網站、預算或電話。當你報名活動或詢問培訓時，我們會收到你在表單中填寫的內容。我們也會記錄你送出表單的頁面，以及連線所在的國家。'],
+      ['使用目的', '你的回答僅用於研究你的市場、準備報告、安排活動或培訓，並回覆你。我們不會出售你的資料。Cloudflare 與 Resend 為我們營運網站與電子郵件。我們可能使用 AI 助理（Anthropic 的 Claude）協助撰寫報告，它只會收到與你公司有關的回答，不會收到你的姓名、Email 或電話。'],
       ['電子報', '如果你訂閱電子報，我們會保存你的電子郵件、訂閱時的語言與頁面、連線所在的國家以及日期。基於你的同意，我們用這些資料寄送電子報給你。每封電子報都有取消訂閱的連結。取消後我們不會再寄信給你，你也可以要求我們完全刪除你的電子郵件。'],
       ['資料保存', '本網站與你提供的資料由 Cloudflare 託管。訊息會在我們聯繫期間保留。'],
       ['你的權利', '你可以隨時寫信至 contact@polylocal.eu，要求查看、更正或刪除你的資料。'],
@@ -114,8 +114,8 @@ export const PRIVACY = {
     updated: '最后更新：2026 年 12 月',
     sections: [
       ['关于我们', '本网站由注册于爱沙尼亚塔林的 Polylocal OÜ 运营。如对你的信息有任何疑问，请发邮件至 contact@polylocal.eu。'],
-      ['我们收集的信息', '当你申请市场诊断时，我们会收到你的回答：姓名、公司名称、邮箱、产品、你选择的市场、服务和目标，以及你选填的内容，例如网站、预算或电话。我们也会记录你提交表单的页面，以及连接所在的国家或地区。'],
-      ['使用目的', '你的回答仅用于研究你的市场、准备报告并回复你。我们不会出售你的信息。Cloudflare 和 Resend 为我们运营网站和邮件。我们可能使用 AI 助理（Anthropic 的 Claude）协助撰写报告，它只会收到与你公司有关的回答，不会收到你的姓名、邮箱或电话。'],
+      ['我们收集的信息', '当你申请市场诊断时，我们会收到你的回答：姓名、公司名称、邮箱、产品、你选择的市场、服务和目标，以及你选填的内容，例如网站、预算或电话。当你报名活动或咨询培训时，我们会收到你在表单中填写的内容。我们也会记录你提交表单的页面，以及连接所在的国家或地区。'],
+      ['使用目的', '你的回答仅用于研究你的市场、准备报告、安排活动或培训，并回复你。我们不会出售你的信息。Cloudflare 和 Resend 为我们运营网站和邮件。我们可能使用 AI 助理（Anthropic 的 Claude）协助撰写报告，它只会收到与你公司有关的回答，不会收到你的姓名、邮箱或电话。'],
       ['电子报', '如果你订阅电子报，我们会保存你的邮箱、订阅时的语言和页面、连接所在的国家或地区以及日期。基于你的同意，我们用这些信息向你发送电子报。每封电子报都有取消订阅的链接。取消后我们不会再给你发邮件，你也可以要求我们完全删除你的邮箱。'],
       ['信息保存', '本网站和你提供的信息由 Cloudflare 托管。留言会在我们联系期间保留。'],
       ['你的权利', '你可以随时发邮件至 contact@polylocal.eu，要求查看、更正或删除你的信息。'],

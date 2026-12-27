@@ -1,0 +1,37 @@
+// Events, reserved places and training requests. Local only, on an empty database: node tests/events.mjs /tmp/dev.log
+import { readFileSync } from 'node:fs'; import { execSync } from 'node:child_process';
+const B = 'http://localhost:8799', LOG = process.argv[2]; let bad = 0, n = 0;
+const ok = (name, pass, info = '') => { n += 1; if (!pass) { bad += 1; console.log('FAIL', name, info); } };
+const jars = {}; const cook = (j) => Object.entries(jars[j] || {}).map(([k, v]) => `${k}=${v}`).join('; ');
+const post = async (path, body, j = '', h = {}) => { const r = await fetch(B + path, { method: 'POST', headers: { origin: B, 'content-type': 'application/json', cookie: cook(j), ...h }, body: typeof body === 'string' ? body : JSON.stringify(body) }); r.headers.getSetCookie().forEach((c) => { const [k, v] = c.split(';')[0].split('='); (jars[j] ||= {})[k] = v; }); return { s: r.status, j: await r.json().catch(() => null) }; };
+const mails = () => readFileSync(LOG, 'utf8').split('\n').filter((x) => x.includes('MAIL'));
+const enter = async (j, email) => { await post('/api/portal/login', { email }, j); await new Promise((r) => setTimeout(r, 700)); return post('/api/portal/verify', { code: mails().filter((m) => m.includes('login code')).at(-1).match(/(\d{6})/)[1] }, j); };
+const act = (j, action, d = {}) => post('/api/portal/do', { action, ...d }, j); const list = async (l = 'en') => (await (await fetch(`${B}/api/events?lang=${l}`)).json()).events;
+const sql = (q) => execSync(`npx wrangler d1 execute polylocal-portal --local --persist-to /tmp/pstate --command "${q}"`, { stdio: 'pipe' }).toString();
+const forget = () => sql('DELETE FROM signups');
+await enter('a', 'admin@test.local');
+const ev = { kind: 'workshop', date: '2099-03-01', starts: '14:00', ends: '17:00', place: 'Taipei', speak: 'zh', price: 'NT$1,500', link: '', seats: '2', shown: true, title_en: 'LinkedIn <b>day</b>', title_tw: '工作坊', title_cn: '', text_en: 'Hello', text_tw: '', text_cn: '' };
+ok('empty list', (await list()).length === 0); ok('save', (await act('a', 'event.save', ev)).s === 200);
+await act('a', 'event.save', { ...ev, title_en: 'Hidden', shown: false }); await act('a', 'event.save', { ...ev, title_en: 'Old', date: '2020-01-01' }); await act('a', 'event.save', { ...ev, title_en: 'Elsewhere', link: 'https://example.com/x', date: '2099-04-01' });
+let l = await list(); ok('only shown and coming', l.length === 2 && l[0].title === 'LinkedIn <b>day</b>', JSON.stringify(l)); ok('language', (await list('zh-TW'))[0].title === '工作坊' && (await list('zh-CN'))[0].title === '工作坊' && (await list('__proto__'))[0].title.startsWith('LinkedIn'));
+ok('no names or counts in public', !/taken|people|email|"seats"/.test(JSON.stringify(l)));
+for (const [k, d] of Object.entries({ 'bad date': { date: '2099-13-01' }, 'bad time': { starts: '25:00' }, 'js link': { link: 'javascript:alert(1)' }, 'http link': { link: 'http://x.co' }, 'no title': { title_en: '', title_tw: '' }, 'bad kind': { kind: 'x' }, 'no place': { place: '' }, 'minus seats': { seats: '-1' } })) ok(k, (await act('a', 'event.save', { ...ev, ...d })).s === 400);
+const E = l[0].id, seat = (email, more = {}) => post('/api/reserve', { event: E, name: 'Mei', company: 'Co', email, lang: 'zh-TW', ...more });
+ok('reserve', (await seat('One@test.local')).s === 200); await new Promise((r) => setTimeout(r, 500)); ok('admin told', mails().at(-1).includes('New sign-up: LinkedIn'), mails().at(-1));
+ok('twice is fine', (await seat('one@test.local')).s === 200); ok('other site', (await post('/api/reserve', { event: E, name: 'x', email: 'x@y.co' }, '', { origin: 'https://evil.example' })).s === 403);
+ok('bad email', (await seat('nope')).s === 400); ok('no name', (await seat('a@b.co', { name: '' })).s === 400); ok('bad id', (await seat('a@b.co', { event: "' OR 1" })).s === 400); ok('spam trap', (await seat('spam@b.co', { trap: '1' })).s === 200);
+const two = await Promise.all(['p1@b.co', 'p2@b.co', 'p3@b.co'].map((e) => seat(e))); ok('one of three gets the last place', two.filter((r) => r.s === 200).length === 1, two.map((r) => r.s)); ok('shows full', (await list())[0].full === true);
+forget(); ok('unknown event', (await seat('z@b.co', { event: '00000000-0000-4000-8000-000000000009' })).s === 404); ok('event with own link takes no seats', (await seat('z@b.co', { event: l[1].id })).s === 404);
+const hid = (await (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook('a') } })).json()).events; ok('hidden event takes no seats', (await seat('z@b.co', { event: hid.find((e) => e.title_en === 'Hidden').id })).s === 404); ok('past event takes no seats', (await seat('z@b.co', { event: hid.find((e) => e.title_en === 'Old').id })).s === 404);
+ok('two seats, no spam', hid.find((e) => e.id === E).people.length === 2 && !JSON.stringify(hid).includes('spam@'));
+forget(); const T = { lang: 'en', name: 'Lin', company: 'Training Co', email: 'lin@test.local', topic: 'linkedin', people: '8', place: 'Taichung', speak: 'zh', extra: 'Posts' };
+ok('training', (await post('/api/training', T)).s === 200); await new Promise((r) => setTimeout(r, 500)); ok('admin told', mails().at(-1).includes('New training request: Training Co'));
+for (const [k, d] of Object.entries({ 'no company': { company: '' }, 'bad topic': { topic: 'constructor' }, 'bad language': { speak: 'xx' }, 'too long': { extra: 'x'.repeat(2001) }, 'list as name': { name: ['a'] } })) ok(k, (await post('/api/training', { ...T, ...d })).s === 400);
+for (let i = 0; i < 4; i += 1) await post('/api/training', T); ok('sixth in an hour refused', (await post('/api/training', T)).s === 429);
+sql("INSERT INTO clients (id,name,market,lang,goal,created) VALUES ('00000000-0000-4000-8000-0000000000c1','C','','en','',0); INSERT INTO users (id,email,name,role,client_id,created) VALUES ('00000000-0000-4000-8000-0000000000c2','c@test.local','C','client','00000000-0000-4000-8000-0000000000c1',0),('00000000-0000-4000-8000-0000000000f2','f@test.local','F','freelancer',NULL,0)");
+for (const [j, e] of [['c', 'c@test.local'], ['f', 'f@test.local'], ['nobody', '']]) { if (e) ok(`${j} logs in`, (await enter(j, e)).s === 200); const s = await (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook(j) } })).json(); ok(`${j} sees nothing of it`, !s.events && !s.trainings); for (const a of ['event.save', 'event.delete', 'seat.delete', 'training.state', 'training.delete']) ok(`${j} ${a}`, (await act(j, a, { ...ev, id: E, state: 'done' })).s === (e ? 403 : 401)); }
+let s = (await act('a', 'event.save', { ...ev, id: E, place: 'Taichung' })).j; ok('edit keeps the people', s.events.find((e) => e.id === E).place === 'Taichung' && s.events.find((e) => e.id === E).people.length === 2);
+s = (await act('a', 'seat.delete', { id: s.events.find((e) => e.id === E).people[0].id })).j; ok('remove a person', s.events.find((e) => e.id === E).people.length === 1);
+s = (await act('a', 'event.delete', { id: E })).j; ok('delete event', !s.events.some((e) => e.id === E)); ok('and its people', /"n":\s*0|│ 0/.test(sql('SELECT count(*) n FROM seats')));
+s = (await act('a', 'training.state', { id: s.trainings[0].id, state: 'done' })).j; ok('training done', s.trainings.some((t) => t.state === 'done')); s = (await act('a', 'training.delete', { id: s.trainings[0].id })).j; ok('training deleted', s.trainings.length >= 1);
+console.log(`${n - bad} of ${n} event checks passed`); process.exit(bad ? 1 : 0);

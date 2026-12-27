@@ -1,7 +1,8 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour of the service squares: agency-client.js.
 import { auditForm } from './agency-audit.js';
-import { AGENCY, SAMPLE } from './agency-text.js';
+import { homeDash } from './agency-new.js';
+import { AGENCY } from './agency-text.js';
 import MAP from './dot-map.js';
 import { serviceArt } from './agency-art.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
@@ -9,10 +10,6 @@ import { PAGES, SLUGS } from './agency-pages-text.js';
 // Photos used on the homepage. Swap them here.
 // Service names inside a sentence: "More about email marketing", but LinkedIn and SEO keep their capitals.
 export const lower = (n) => (/^(LinkedIn|SEO)/.test(n) ? n : n[0].toLowerCase() + n.slice(1));
-const PHOTOS = {
-  asia: '/assets/agency/round-taipei.jpg',
-  europe: '/assets/agency/round-brussels.jpg',
-};
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const logo = (file, alt, h) => `<img src="/assets/logos/${file}" alt="${esc(alt)}" style="height:${h}px" loading="lazy">`;
@@ -68,18 +65,8 @@ export function agencyHome(lang, href) {
   <div class="r-copy"><h2>${esc(R.title)}</h2>${R.body.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="more" href="${esc(R.link[1].startsWith('/zh_') ? R.link[1] : href(R.link[1], lang))}">${esc(R.link[0])}</a></div>
 </div></section>`;
 
-  const T = t.team;
-  // The last word of the title and the European sentence change together (agency-client.js).
-  const swap = (list) => list.map((x, i) => `<span${x[1] ? ` lang="${x[0]}"` : ''}${i ? ' aria-hidden="true"' : ' class="on"'}>${esc(x[1] || x[0])}</span>`).join('');
-  const [say1, say2] = T.say; const [pre, post] = say2.split('{x}');
-  const team = `<section class="team" id="team"><div class="wrap">
-  <h2>${esc(say1)}<br>${esc(pre)}<span class="swap" data-swap>${swap(T.langs.map((x) => [x])).replace(/<\/span>/g, `<i>${esc(post)}</i></span>`)}</span></h2>
-  <div class="talk">
-    <div class="t-row t-asia"><img class="t-photo" data-orbit src="${PHOTOS.asia}" alt="" width="900" height="900" loading="lazy"><div><p class="t-say" lang="zh">${esc(SAMPLE.zh)}</p><h3>${esc(T.asia[0])}</h3><p>${esc(T.asia[1])}</p></div></div>
-    <div class="t-row t-europe"><div><p class="t-say"><span class="swap" data-swap>${swap(SAMPLE.eu)}</span></p><h3>${esc(T.europe[0])}</h3><p>${esc(T.europe[1])}</p></div><img class="t-photo" data-orbit src="${PHOTOS.europe}" alt="" width="1000" height="1000" loading="lazy"></div>
-  </div>
-  <div class="logos-row"><div><p>${esc(T.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></div>
-</div></section>`;
+  const logo = (f, name, h) => `<img src="/assets/logos/${f}" alt="${esc(name)}" style="height:${h}px" loading="lazy">`;
+  const press = `<section class="press"><div class="wrap"><p>${esc(t.press)}</p><div class="lg">${logo('the-diplomat.png', 'The Diplomat', 21)}${logo('meet-startups.png', 'Meet Startups 創業小聚', 40)}</div></div></section>`;
 
   const A = t.audit;
   const audit = `<section class="audit" id="audit"><div class="wrap a-grid">
@@ -87,7 +74,7 @@ export function agencyHome(lang, href) {
   ${auditForm(lang, href('/privacy-policy', lang))}
 </div></section>`;
 
-  return `${hero}${services}${plan}${results}${team}${audit}`;
+  return `${hero}${services}${plan}${results}${homeDash(lang, href)}${press}${audit}`;
 }
 
 const LANG_LINKS = [['en', 'EN', 'English'], ['zh-TW', '繁', '繁體中文'], ['zh-CN', '简', '简体中文']];
@@ -96,7 +83,10 @@ const PORTAL_LANG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
 export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-CN']) {
   const n = AGENCY[lang].nav; const P = PAGES[lang];
   const on = (p) => (path === p || path.startsWith(`${p}/`) ? ' aria-current="page"' : '');
-  const links = P.nav.map(([l, p]) => `<a href="${href(p, lang)}"${on(p)}>${esc(l)}</a>`).join('');
+  const plain = ([l, p]) => `<a href="${href(p, lang)}"${on(p)}>${esc(l)}</a>`;
+  const subs = `<a href="${href('/services', lang)}"${path === '/services' ? ' aria-current="page"' : ''}>${esc(P.ui.all)}</a>${AGENCY[lang].services.items.map(([name], i) => `<a href="${href(`/services/${SLUGS[i]}`, lang)}"${path === `/services/${SLUGS[i]}` ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('')}`;
+  // Services opens a list; on small screens the list is part of the menu.
+  const links = P.nav.map((x) => (x[1] === '/services' ? `<details class="ag-sub" data-drop><summary${path.startsWith('/services') ? ' class="on"' : ''}>${esc(x[0])}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary><div>${subs}</div></details>` : plain(x))).join('');
   const here = LANG_LINKS.find(([l]) => l === lang);
   const langs = LANG_LINKS.filter(([l]) => langsHere.includes(l)).map(([l, , full]) => `<a href="${href(path, l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${full}</a>`).join('');
   const cta = `<a class="pl-cta" href="${href('/contactus', lang)}">${esc(n.cta)}</a>`;
@@ -122,7 +112,7 @@ export function agencyFooter(lang, href) {
   <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a></p><p class="ag-social">${social(lang)}</p></div>
   <nav aria-label="${esc(P.nav[1][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
   <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a></li></ul></nav>
-  <form class="ag-news" data-form="subscribe" novalidate><h2>${esc(t.news.title)}</h2><p>${esc(t.news.text)}</p>
+  <form class="ag-news" id="news" data-form="subscribe" novalidate><h2>${esc(t.news.title)}</h2><p>${esc(t.news.text)}</p>
     <div class="ag-news-row"><input type="email" name="email" placeholder="${esc(t.news.email)}" aria-label="${esc(t.news.email)}" autocomplete="email" maxlength="200" required><button type="submit">${esc(t.news.send)}</button></div>
     <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="pl-note" role="status"></p><p class="ag-news-fine">${esc(t.news.note)}</p></form>
   <p class="legal">© 2026 Polylocal OÜ, Tallinn, Estonia <a href="${href('/privacy-policy', lang)}">${esc(t.privacy)}</a></p>

@@ -202,7 +202,7 @@ p{text-wrap:pretty}
 .e-btn{display:inline-block;font:800 15px/1.2 var(--display);background:#9A5C54;color:#fff;padding:12px 16px;border-radius:5px}
 .x-ex{background:var(--bg);color:var(--fg);border-radius:14px;padding:30px 30px 26px}
 .x-row:nth-of-type(even) .x-ex{order:2}
-.x-links{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.x-links{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .x-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding:16px 18px;border-radius:10px;background:var(--bg);color:var(--fg);font:800 18px/1.3 var(--display);text-decoration:none}
 .x-links svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.x-links a:hover svg{transform:translateX(4px)}
 /* parts of the Mandarin Zest Club app, on the brand's slate */
@@ -220,3 +220,43 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
   .x-links{gap:12px}.x-links a{min-height:72px;font-size:16px;padding:14px}
   .mz-cut{padding:36px 0}.mz-cut img{width:86%}
 }
+
+/* AI answer in the search example, and the agenda of a training */
+.e-ai{border:1.5px solid #81AEC4;border-radius:8px;padding:12px 14px 13px;margin-bottom:12px}.ex .e-ai small{color:#3E6C82;font-weight:700;margin-bottom:3px}.ex .e-ai p{font-size:15px}
+.e-day{padding:4px 0 8px}.ex .e-day .e-top{padding:14px 20px 0;font-size:19px;font-family:var(--display)}.ex .e-day .e-sub{padding:2px 20px 14px;color:#52636C}
+.e-day ol{list-style:none;margin:0;padding:0}.e-day li{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:12px 20px;border-top:1px solid #E6ECEF}.e-day time{font:800 15.5px/1.5 var(--display);color:#9A5C54}
+/* how we work */
+.x-portal-home .b{margin-top:0}
+.x-how.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.x-dash{background:#A9CADB;color:var(--ink)}.x-dash .wrap{padding-top:88px;padding-bottom:88px}
+.x-tabs{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;margin-top:40px;align-items:start}
+.x-tablist{display:grid;gap:10px}
+.x-tablist button{display:grid;gap:4px;text-align:left;border:0;border-radius:10px;background:transparent;color:var(--ink);padding:18px 20px;cursor:pointer;font:16px/1.5 var(--sans);transition:background .2s}
+.x-tablist b{font:800 20px/1.3 var(--display)}
+.x-tablist button:hover{background:rgba(255,255,255,.35)}.x-tablist [aria-selected="true"],.x-tablist [aria-selected="true"]:hover{background:#fff}
+.x-tablist button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.x-views{border-radius:12px;overflow:hidden;border:1px solid var(--sky);background:#F0F4F7;aspect-ratio:1200/760}.x-views img{display:block;width:100%;height:auto}
+.x-demo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:28px;justify-content:flex-end;font-size:15px}
+.x-after{margin-top:32px;font-size:18px;max-width:40em}
+/* forms: training, reserving a place */
+.x-ask{background:#EDF3F6}.x-ask>.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;padding-top:96px;padding-bottom:104px}.x-ask p{font-size:18px;line-height:1.65;margin-top:16px}
+.x-form{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:#fff;border-radius:14px;padding:30px;position:relative;color:var(--ink)}
+.x-form .full{grid-column:1/-1}.x-form label{display:grid;gap:7px;align-content:start}
+.x-form label>span{font:700 16px/1.4 var(--display)}.x-form small{font:14px/1.4 var(--sans);color:var(--muted)}
+.x-form input:not(.trap),.x-form select,.x-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:48px;font:16px/1.5 var(--sans);color:var(--ink);padding:10px 13px;border:1px solid #81949D;border-radius:6px;background:#fff}
+.x-form .trap{position:absolute;left:-9999px}
+.x-form em,.x-form .x-note{font:600 15px/1.45 var(--sans);color:#8A2F25;margin:0}.x-form .bad input,.x-form .bad select{border-color:#A03A2C}
+.x-form .x-note{margin-top:12px}.x-form .x-note:empty{display:none}.x-form .fine{font-size:14px;line-height:1.5;color:var(--muted);margin-top:14px}.x-form .fine a{color:inherit}
+.x-form.sent{display:block}.x-form .x-ok{margin:0;font:700 19px/1.45 var(--display);outline:0}
+/* events */
+.x-events{display:grid;gap:18px;margin-top:36px}
+.x-ev{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:14px 32px;align-items:start;background:#EDF3F6;border-radius:14px;padding:26px 28px}
+.x-when b{display:block;font:800 50px/1 var(--display);letter-spacing:-.04em;color:var(--clay-dk)}.x-when span{display:block;margin-top:6px;font:700 16px/1.35 var(--display);color:var(--ink)}
+.x-ev h3{font-size:24px;line-height:1.3;color:var(--ink)}.x-ev p{margin-top:8px;font-size:17px;line-height:1.6;max-width:40em;white-space:pre-line}.x-ev .x-facts{color:var(--muted);font-size:16px;margin-top:4px}
+.x-ev .x-form{grid-column:1/-1;margin-top:8px}.x-ev .x-kind{display:inline-block;background:#fff;border-radius:5px;padding:4px 10px;font:700 14px/1.4 var(--display);color:var(--ink);margin-bottom:10px}
+.x-full{font:700 16px/1.4 var(--display);padding-top:14px}
+.x-none{background:#EDF3F6;border-radius:14px;padding:34px 32px;margin-top:36px;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}.x-none[hidden]{display:none}.x-none p{font-size:19px;line-height:1.55;max-width:34em}
+.x-office{background:#D9D3D8;color:var(--ink)}.x-office .wrap{padding-top:64px;padding-bottom:64px;display:flex;flex-wrap:wrap;gap:24px 60px;align-items:center;justify-content:space-between}.x-office p{margin-top:12px;font-size:18px;line-height:1.6;max-width:36em}
+@media (max-width:1060px){.x-tabs,.x-ask>.wrap{grid-template-columns:minmax(0,1fr);gap:28px}.x-tablist{grid-template-columns:repeat(3,1fr)}.x-tablist span{display:none}.x-tablist button{text-align:center;padding:13px 8px}.x-tablist b{font-size:17px}.x-demo{justify-content:flex-start}}
+@media (max-width:720px){.x-how.three{grid-template-columns:minmax(0,1fr)}.x-ev{grid-template-columns:minmax(0,1fr);padding:22px 20px}.x-when{display:flex;align-items:baseline;gap:12px}.x-form{grid-template-columns:minmax(0,1fr);padding:22px 18px}.x-ev .b{width:100%}.x-dash .wrap{padding-top:60px;padding-bottom:60px}.x-ask>.wrap{padding-top:60px;padding-bottom:64px}.e-news>img{height:120px}}
+.x-form[hidden]{display:none}
