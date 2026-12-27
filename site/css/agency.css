@@ -275,7 +275,7 @@ html[lang^="zh"] .pl-agency .hero-lead{line-height:1.85}
 /* the travelling line (agency-trail.js): above the section backgrounds, behind the content */
 .pl-agency{position:relative;isolation:isolate}
 .pl-agency .trail{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
-.pl-agency .trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pl-agency .trail circle{stroke:#fff}
+.pl-agency .trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pl-agency>section{position:static!important}
 .pl-agency section:not(.hero)>*,.pl-agency article>*{position:relative;z-index:1}
 

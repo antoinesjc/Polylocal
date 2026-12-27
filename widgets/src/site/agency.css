@@ -245,6 +245,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* the travelling line (agency-trail.js): above the section backgrounds, behind the content */
 :host{position:relative;isolation:isolate}
 .trail{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
-.trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}.trail circle{stroke:#fff}
+.trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 :host>section{position:static!important}
 section:not(.hero)>*,article>*{position:relative;z-index:1}
