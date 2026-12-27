@@ -10,6 +10,9 @@ import { EMAIL, LANGS, now, uid, hex, sha, token, HEAD, reply, Refuse, text, id,
 import { NEWS, newsState } from './news.js';
 import { AUDIT, auditState } from './audit.js';
 import { EVENTS, eventsState } from './events.js';
+import { LEADS, leadsState } from './leads.js';
+import { BOOKS, booksState, importWise } from './books.js';
+import { fetchEvent } from './page.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
 const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
@@ -145,7 +148,7 @@ async function state(env, user) {
   ])).map((r) => r.results);
   const of = (list, c) => list.filter((x) => x.client_id === c.id);
   return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db)) };
+    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db)), ...(await leadsState(db)), ...(await booksState(db, env)) };
 }
 
 // ---------- what each role can change ----------
@@ -252,7 +255,9 @@ const ADMIN = {
     return p.email;
   },
 };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS }, client: CLIENT, freelancer: FREELANCER };
+// Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
+const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {
@@ -265,6 +270,15 @@ export async function portalApi(request, env, ctx, url) {
     if (request.method !== 'POST') throw new Refuse('method', 405);
     // Changes only from our own pages: other sites cannot send this combination with the cookie.
     if (request.headers.get('origin') !== url.origin || !(request.headers.get('content-type') || '').startsWith('application/json')) throw new Refuse('forbidden', 403);
+    if (what === 'statement') { // a bank statement is bigger than other requests, so first see who is asking
+      const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
+      if (user.role !== 'admin') throw new Refuse('forbidden', 403);
+      const raw = await request.text(); if (raw.length > 3.2e6) throw new Refuse('too_long', 413);
+      let body; try { body = JSON.parse(raw); } catch { throw new Refuse('invalid'); }
+      const got = await importWise(env, body || {});
+      await logRow(env.PORTAL, user, 'wise.statement', `${got.cur}, ${got.from} to ${got.to}: ${got.added} new`, ip).run();
+      return reply({ ...(await state(env, user)), got });
+    }
     const raw = await request.text(); if (raw.length > 65536) throw new Refuse('too_long', 413);
     let body; try { body = JSON.parse(raw); } catch { throw new Refuse('invalid'); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Refuse('invalid');
@@ -282,7 +296,7 @@ export async function portalApi(request, env, ctx, url) {
     const x = { env, origin: url.origin, warn: '' };
     const detail = await table[body.action](env.PORTAL, user, body, x);
     if (detail !== null) await logRow(env.PORTAL, user, body.action, detail, ip).run();
-    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn });
+    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page });
   } catch (e) {
     if (e instanceof Refuse) return reply({ error: e.code }, e.status);
     console.error('portal', what, e?.message);

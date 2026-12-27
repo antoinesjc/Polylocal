@@ -5,6 +5,7 @@ import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, reserve, training } from './events.js';
+import { syncBooks } from './books.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -46,6 +47,8 @@ export default {
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return out;
   },
+  // Every morning: read the new payments from Stripe and the balances from Wise into the books (wrangler.jsonc, triggers).
+  async scheduled(event, env, ctx) { ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message))); },
 };
 
 // Safari and iPhones play a video only if the server can send it in parts (Range requests). The files are under 1 MB.
