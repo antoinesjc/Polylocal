@@ -38,14 +38,14 @@ S = (await get(A.jar)).j; const beta = S.clients.find((c) => c.name === 'Beta'),
 // ---- what each role receives
 const a = await enter('alpha@test.local'), l = await enter('lena@test.local');
 const sa = JSON.stringify((await get(a.jar)).j), sl = JSON.stringify((await get(l.jar)).j);
-ok('client sees own data', sa.includes('Alpha report')); ok('client sees nothing of the other company', !sa.includes('Beta')); ok('client sees no tasks, users or log', !/Lena|marco|@test|"log"|"users"/.test(sa));
-ok('freelancer sees own task', sl.includes('Lena task')); ok('freelancer sees nothing else', !/Marco|Beta|goal|report|@test|"users"|"log"/.test(sl));
+ok('client sees own data', sa.includes('Alpha report')); ok('client sees nothing of the other company', !sa.includes('Beta')); ok('client sees no tasks, users or log', !/Lena|marco|@test|"log"|"users"|"subs"|"letters"/.test(sa));
+ok('freelancer sees own task', sl.includes('Lena task')); ok('freelancer sees nothing else', !/Marco|Beta|goal|report|@test|"users"|"subs"|"letters"|"log"/.test(sl));
 // ---- crossing over
 ok('client cannot approve for another company', (await post('do', { action: 'approve', id: beta.approvals[0].id }, a.jar)).s === 404);
 ok('client cannot change for another company', (await post('do', { action: 'change', id: beta.approvals[0].id, text: 'x', client_id: beta.id }, a.jar)).s === 404);
 ok('freelancer cannot touch another task', (await post('do', { action: 'progress', id: task('Marco').id, state: 'review', text: 'x' }, l.jar)).s === 404);
 ok('freelancer cannot mark done', (await post('do', { action: 'progress', id: task('Lena').id, state: 'done' }, l.jar)).s === 400);
-const all = ['client.save', 'client.delete', 'step.save', 'step.delete', 'ask.save', 'ask.again', 'ask.delete', 'update.add', 'update.delete', 'week.save', 'week.delete', 'report.save', 'report.delete', 'task.save', 'task.delete', 'note.send', 'note.keep', 'user.save', 'user.delete', 'user.invite', 'constructor', '__proto__', 'toString', 'hasOwnProperty'];
+const all = ['client.save', 'client.delete', 'step.save', 'step.delete', 'ask.save', 'ask.again', 'ask.delete', 'update.add', 'update.delete', 'week.save', 'week.delete', 'report.save', 'report.delete', 'task.save', 'task.delete', 'note.send', 'note.keep', 'user.save', 'user.delete', 'user.invite', 'sub.tag', 'sub.delete', 'letter.save', 'letter.delete', 'letter.test', 'letter.send', 'letter.more', 'constructor', '__proto__', 'toString', 'hasOwnProperty'];
 for (const act of all) for (const [who, j] of [['client', a.jar], ['freelancer', l.jar]]) ok(`${who} refused ${act}`, (await post('do', { action: act, id: beta.id, client: beta.id, name: 'x', role: 'admin', email: 'x@x.xx' }, j)).s === 403);
 ok('client refused progress', (await post('do', { action: 'progress', id: task('Lena').id, state: 'review' }, a.jar)).s === 403); ok('freelancer refused approve', (await post('do', { action: 'approve', id: alpha.approvals[0].id }, l.jar)).s === 403);
 ok('nobody becomes admin through the form', (await adm({ action: 'user.save', email: 'evil@test.local', name: 'e', role: 'admin', lang: 'en', active: true })).s === 400);

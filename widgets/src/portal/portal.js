@@ -22,7 +22,7 @@
       e: { wrong_code: '验证码不正确或已失效，请再确认一次，或重新获取验证码。', slow_down: '尝试次数过多，请等待 15 分钟后再试。', bad_email: '请输入有效的邮箱。', net: '无法连接，请再试一次。', other: '发生错误，请再试一次。' },
       tabs: ['总览', '计划', '成果', '报告'], goal: '我们的目标', track: '进度正常', behind: '进度稍有延迟', next: '下一个期限：', wait: '等待你的确认', none: '今天没有需要你处理的事项。', ok: '确认', change: '提出修改', changeQ: '你希望我们修改什么？', send: '提交', cancel: '取消', approved: '已确认，谢谢。', asked: '我们已收到你的修改需求。', see: '打开文件', camp: '营销活动', steps: '已完成 {a}／{b} 个步骤', news: '最新进度', noNews: '第一条进度更新会显示在这里。', planT: '战略计划与期限', noPlan: '我们正在准备你的计划，完成后会显示在这里。', done: '已完成', late: '延迟', res: '每周成果', noRes: '营销活动开始后，数据会显示在这里。', visits: '目标市场的网站访问量', replies: '买家回复', meetings: '已安排的会议', total: '累计', week: '当周', table: '以表格显示数据', rep: '报告', noRep: '第一份报告会显示在这里。', out: '退出登录', sep: '，' },
   };
-  var ERR = { missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.' };
+  var ERR = { missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
 
   // The admin and freelancers work in English; a client (or the admin looking as a client) in the client's language.
   function L() { return !S || S.me.role === 'client' || V.as ? V.lang : 'en'; }
@@ -55,7 +55,7 @@
     var b = { action: action }; for (var k in data) b[k] = data[k];
     return call('do', b).then(function (j) {
       S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); draw();
-      toast(j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
+      toast(action.indexOf('letter.') === 0 && j.warn ? 'Sending stopped. Nobody gets it twice: click “Continue sending” to go on.' : j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
     }).catch(function (e) {
       if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); draw(); return; }
       toast((L() === 'en' && ERR[e.code]) || T[L()].e[e.code] || T[L()].e.other);
@@ -159,11 +159,31 @@
       people: function () {
         return '<div class="intro row"><h1>Freelancers</h1>' + btn('data-dlg="user" data-role="freelancer"', 'Add a freelancer', 'btn') + '</div><section class="box">' + people(free(), 'No freelancers yet.') + '</section>';
       },
+      news: function () {
+        var on = S.subs.filter(function (x) { return x.state === 'on'; }), off = S.subs.length - on.length;
+        return '<div class="intro row"><h1>Newsletter</h1><div class="acts">' + (on.length ? btn('data-csv', 'Download the list', 'btn line') : '') + btn('data-dlg="letter"', 'Write a newsletter', 'btn') + '</div></div>' +
+          '<section><h2>Subscribers <span class="n0">' + on.length + '</span></h2><p class="nil">The tag comes from the language of the page where someone subscribed.' + (off ? ' ' + off + (off > 1 ? ' people have' : ' person has') + ' unsubscribed.' : '') + '</p><div class="tags">' + TAGS.map(function (t) {
+            var xs = on.filter(function (x) { return x.lang === t[0]; }), all = V.more === t[0];
+            return '<section class="col-t"><h3>' + t[1] + ' <span>' + xs.length + '</span></h3><ul>' + (xs.slice(0, all ? 5000 : 25).map(function (x) { return '<li><b>' + esc(x.email) + '</b><small>' + when(x.created) + (x.country ? ', ' + esc(x.country) : '') + '</small><small>' + (x.page === '/' ? 'Homepage' : esc(x.page)) + '</small><div class="sub-a"><label><span class="sr">Tag of ' + esc(x.email) + '</span><select data-tag="' + x.id + '">' + opts(TAGS, x.lang) + '</select></label>' + btn('data-del="sub.delete" data-id="' + x.id + '"', 'Delete') + '</div></li>'; }).join('') || '<li class="nil">Nobody yet</li>') + '</ul>' + (xs.length > 25 && !all ? btn('data-more="' + t[0] + '"', 'Show all ' + xs.length) : '') + '</section>';
+          }).join('') + '</div></section>' +
+          '<section><h2>Newsletters</h2>' + (S.letters.length ? '<div class="scroll"><table><thead><tr><th>Subject</th><th>Tag</th><th>Status</th><th></th></tr></thead><tbody>' + S.letters.map(function (l) { return '<tr><td>' + btn('data-dlg="letter" data-id="' + l.id + '"', l.subject) + '</td><td>' + tagName(l.lang) + '</td><td>' + (l.state === 'sent' ? 'Sent to ' + l.sent + ', ' + when(l.sent_at) : l.state === 'sending' ? tag('warn', 'Not finished') + ' ' + l.sent + ' sent, ' + l.waiting + ' waiting' : 'Draft') + '</td><td>' + (l.state === 'sending' ? btn('data-moreof="' + l.id + '"', 'Continue sending') : l.state === 'draft' ? btn('data-test="' + l.id + '"', 'Send me a test') + ' ' + btn('data-dlg="post" data-id="' + l.id + '"', 'Send') : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="nil">You have not written a newsletter yet.</p>') + '</section>';
+      },
       log: function () {
         return '<div class="intro"><h1>Activity</h1><p class="lead">The last 200 logins and changes. Kept for one year.</p></div><div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP address</th></tr></thead><tbody>' + S.log.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.who) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail.slice(0, 70)) + '</td><td>' + esc(l.ip) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       },
     };
-    return shell(S.me.name, { today: 'Today' + (q.length ? ' <em>' + q.length + '</em>' : ''), clients: 'Clients', tasks: 'Tasks', people: 'Freelancers', log: 'Activity' }, body);
+    return shell(S.me.name, { today: 'Today' + (q.length ? ' <em>' + q.length + '</em>' : ''), clients: 'Clients', tasks: 'Tasks', people: 'Freelancers', news: 'Newsletter', log: 'Activity' }, body);
+  }
+  var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
+  function readers(k) { return S.subs.filter(function (x) { return x.lang === k && x.state === 'on'; }).length; }
+  function csv() { // a leading = + - @ would run as a formula in Excel, so those get an apostrophe
+    var q = function (v) { v = String(v); return '"' + (/^[=+\-@]/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"'; };
+    var rows = [['Email', 'Tag', 'Status', 'Subscribed', 'Page', 'Country']].concat(S.subs.map(function (x) { return [x.email, tagName(x.lang), x.state === 'on' ? 'Subscribed' : 'Unsubscribed', new Date(x.created * 1000).toISOString().slice(0, 10), x.page, x.country]; }));
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], { type: 'text/csv' })); a.href = u; a.download = 'polylocal-subscribers.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+  }
+  function finish(id) { // long lists go out in parts: keep going until done or until something fails
+    var l = by(S && S.letters || [], id); if (!l || l.state !== 'sending') return;
+    act('letter.more', { id: id }, 'Sending…').then(function () { var n = by(S && S.letters || [], id); if (n && n.state === 'sending' && n.waiting < l.waiting) finish(id); else if (n && n.state === 'sent') toast('Sent to ' + n.sent + ' people.'); });
   }
   function people(list, none) { return '<ul class="lines">' + (list.map(function (u) { return '<li><div class="grow">' + esc(u.name) + ' ' + (u.active ? '' : tag('off', 'Access off')) + '<small>' + esc(u.email) + (u.langs ? ', ' + esc(u.langs) : '') + (u.does ? ', ' + esc(u.does) : '') + '</small><small>Last login: ' + when(u.last_login) + '</small></div>' + (u.active ? btn('data-invite="' + u.id + '"', 'Send invitation') : '') + btn('data-dlg="user" data-id="' + u.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">' + none + '</li>') + '</ul>'; }
 
@@ -172,7 +192,7 @@
     $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(title) + '</h2>' + (extra || '') + '<form class="form" data-do="' + form + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + fields + '<div class="foot"><button class="btn">' + esc(save) + '</button>' + (id && DEL[form] ? btn('data-del="' + DEL[form] + '" data-id="' + esc(id) + '"', 'Delete', 'link danger') : '') + '</div></form>';
     if (!$('#dlg').open) $('#dlg').showModal();
   }
-  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete' };
+  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete' };
   var REQ = 'required ', LO = function (v) { return '<select name="lang">' + opts(LANG.map(function (l) { return [l[0], l[2]]; }), v) + '</select>'; };
   var WIN = {
     client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '' };
@@ -189,6 +209,11 @@
     task: function (id) { var x = id ? by(S.tasks, id) : { client_id: V.fc || V.client || S.clients[0].id, ch: 'linkedin', who: V.fp, due: today(), state: 'todo', name: '', brief: '', notes: [] };
       dialog(id ? 'Edit task' : 'New task', 'task.save', id, field('Task', inp('name', x.name, REQ + 'maxlength="200"'), true) + field('Client', '<select name="client">' + clientsO(x.client_id) + '</select>') + field('Campaign', '<select name="ch">' + chans(x.ch) + '</select>') + field('Assigned to', '<select name="who">' + opts(free().map(function (p) { return [p.id, p.name + (p.langs ? ' (' + p.langs + ')' : '')]; }), x.who, 'Nobody yet') + '</select>') + field('Deadline', inp('due', x.due, REQ + 'type="date"')) + field('Status', '<select name="state">' + opts(STATES, x.state) + '</select>') + field('Brief', area('brief', x.brief, 3, 'maxlength="5000"'), true) + field('Note for the freelancer (optional)', area('note', '', 2, 'maxlength="3000"'), true), 'Save', notes(x)); },
   };
+  WIN.letter = function (id) { var l = id ? by(S.letters, id) : { lang: 'en', subject: '', body: '', state: 'draft' };
+    if (l.state !== 'draft') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(l.subject) + '</h2><p class="meta">' + tagName(l.lang) + '</p><p class="read">' + esc(l.body) + '</p>'; $('#dlg').showModal(); return; }
+    dialog(id ? 'Edit newsletter' : 'Write a newsletter', 'letter.save', id, field('Send to people tagged', '<select name="lang">' + opts(TAGS, l.lang) + '</select>') + field('Subject', inp('subject', l.subject, REQ + 'maxlength="200"')) + field('Text', area('body', l.body, 14, REQ + 'maxlength="30000"'), true) + '<p class="meta full">Leave an empty line between paragraphs. Start a line with “# ” for a heading or “- ” for a list. Links: [words](https://address). The unsubscribe link is added for you.</p>', 'Save draft'); };
+  WIN.post = function (id) { var l = by(S.letters, id), n = readers(l.lang); if (!n) { toast(ERR.no_readers); return; }
+    dialog('Send this newsletter?', 'letter.send', id, '<input type="hidden" name="count" value="' + n + '">', 'Send to ' + n + (n > 1 ? ' people' : ' person'), '<p><b>' + esc(l.subject) + '</b></p><p>It goes to everyone tagged ' + tagName(l.lang) + '. This cannot be undone. Send yourself a test first if you have not yet.</p>'); };
   function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
     if (S.me.role === 'admin') return WIN.task(id);
@@ -218,6 +243,10 @@
     else if (s.open) openTask(s.open);
     else if (s.dlg) WIN[s.dlg](s.id || '', s.role);
     else if (s.del) { if (s.sure) act(s.del, s.del === 'week.delete' ? { client: V.client, week: s.id } : { id: s.id }, 'Deleted.'); else { s.sure = '1'; b.textContent = 'Sure? Click again'; b.classList.add('danger'); } }
+    else if ('csv' in s) csv();
+    else if (s.more) { V.more = s.more; draw(); }
+    else if (s.moreof) finish(s.moreof);
+    else if (s.test) { b.disabled = true; act('letter.test', { id: s.test }, 'Test sent to your own email address.').then(function () { b.disabled = false; }); }
     else if (s.invite) { b.disabled = true; act('user.invite', { id: s.invite }, 'Invitation sent.').then(function () { b.disabled = false; }); }
     else if (s.approve) act('approve', { id: s.approve }, T[V.lang].approved);
     else if (s.change) { var t = T[V.lang]; $('#dlg').innerHTML = '<h2 id="dlg-t">' + t.changeQ + '</h2><form class="form" data-do="change" data-id="' + esc(s.change) + '"><label class="full"><span class="sr">' + t.changeQ + '</span>' + area('text', '', 4, 'required maxlength="3000"') + '</label><div class="acts full"><button class="btn">' + t.send + '</button>' + btn('data-close', t.cancel, 'btn line') + '</div></form>'; $('#dlg').showModal(); }
@@ -227,6 +256,7 @@
   document.addEventListener('change', function (e) {
     var x = e.target;
     if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
+    else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
   });
   document.addEventListener('submit', function (e) {
@@ -238,6 +268,7 @@
     var d = {}, a = f.dataset.do; Array.prototype.forEach.call(f.elements, function (i) { if (i.name) d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
     if (f.dataset.id && a !== 'week.save') d.id = f.dataset.id;
     if (!('client' in d) && /^(step|update|report|week|ask)\./.test(a)) d.client = V.client;
+    if (a === 'letter.send') { d.count = Number(d.count); act(a, d, 'On its way.').then(function () { free1(); finish(d.id); }); return; }
     act(a, d, a === 'change' ? T[V.lang].asked : a === 'progress' ? 'Sent to Polylocal.' : a === 'client.delete' ? 'Deleted.' : 'Saved.').then(free1);
   });
   var tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip);

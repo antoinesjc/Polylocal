@@ -89,7 +89,8 @@ export const PRIVACY = {
     sections: [
       ['Who we are', 'Polylocal OÜ, a company registered in Tallinn, Estonia, runs this website. For any question about your data, write to contact@polylocal.eu.'],
       ['What we collect', 'When you use the contact form we receive your name, email address and message, and the company, phone number and subject if you add them. We also record the page you sent it from and the country your connection comes from.'],
-      ['Why', 'We use these details only to reply to you. We do not sell them or share them with anyone else.'],
+      ['Why', 'We use the details from the contact form only to reply to you. We do not sell your details. Only the companies that run our website and our emails process them for us: Cloudflare and Resend.'],
+      ['Newsletter', 'If you subscribe, we keep your email address, the language and page you subscribed from, the country your connection comes from and the date. We use them to send you our newsletter, because you agreed to it. Every newsletter has a link to unsubscribe. After that we send you nothing more, and you can ask us to delete your address completely.'],
       ['Where it is kept', 'The website and the details you send are hosted by Cloudflare. We keep messages for as long as we are in touch.'],
       ['Your rights', 'You can ask to see, correct or delete your details at any time by writing to contact@polylocal.eu.'],
       ['Cookies', 'This website does not set advertising or tracking cookies.'],
@@ -101,7 +102,8 @@ export const PRIVACY = {
     sections: [
       ['關於我們', '本網站由註冊於愛沙尼亞塔林的 Polylocal OÜ 經營。若對你的資料有任何疑問，請寫信至 contact@polylocal.eu。'],
       ['我們收集的資料', '當你使用聯絡表單時，我們會收到你的姓名、Email 與訊息內容，以及你選填的公司名稱、電話與主旨。我們也會記錄你送出表單的頁面，以及連線所在的國家。'],
-      ['使用目的', '這些資料僅用於回覆你。我們不會出售，也不會提供給任何第三方。'],
+      ['使用目的', '聯絡表單的資料僅用於回覆你。我們不會出售你的資料。只有為我們營運網站與電子郵件的公司會代為處理資料：Cloudflare 與 Resend。'],
+      ['電子報', '如果你訂閱電子報，我們會保存你的電子郵件、訂閱時的語言與頁面、連線所在的國家以及日期。基於你的同意，我們用這些資料寄送電子報給你。每封電子報都有取消訂閱的連結。取消後我們不會再寄信給你，你也可以要求我們完全刪除你的電子郵件。'],
       ['資料保存', '本網站與你提供的資料由 Cloudflare 託管。訊息會在我們聯繫期間保留。'],
       ['你的權利', '你可以隨時寫信至 contact@polylocal.eu，要求查看、更正或刪除你的資料。'],
       ['Cookie', '本網站不使用廣告或追蹤用的 Cookie。'],
@@ -113,7 +115,8 @@ export const PRIVACY = {
     sections: [
       ['关于我们', '本网站由注册于爱沙尼亚塔林的 Polylocal OÜ 运营。如对你的信息有任何疑问，请发邮件至 contact@polylocal.eu。'],
       ['我们收集的信息', '当你使用联系表单时，我们会收到你的姓名、邮箱和留言内容，以及你选填的公司名称、电话和主题。我们也会记录你提交表单的页面，以及连接所在的国家或地区。'],
-      ['使用目的', '这些信息仅用于回复你。我们不会出售，也不会提供给任何第三方。'],
+      ['使用目的', '联系表单的信息仅用于回复你。我们不会出售你的信息。只有为我们运营网站和邮件的公司会代为处理信息：Cloudflare 和 Resend。'],
+      ['电子报', '如果你订阅电子报，我们会保存你的邮箱、订阅时的语言和页面、连接所在的国家或地区以及日期。基于你的同意，我们用这些信息向你发送电子报。每封电子报都有取消订阅的链接。取消后我们不会再给你发邮件，你也可以要求我们完全删除你的邮箱。'],
       ['信息保存', '本网站和你提供的信息由 Cloudflare 托管。留言会在我们联系期间保留。'],
       ['你的权利', '你可以随时发邮件至 contact@polylocal.eu，要求查看、更正或删除你的信息。'],
       ['Cookie', '本网站不使用广告或跟踪类 Cookie。'],

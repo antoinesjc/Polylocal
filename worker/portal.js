@@ -6,17 +6,13 @@
 // - Codes and session keys are stored as hashes. Answers to a login never tell whether an address exists.
 // - Every change is written to the activity log.
 
+import { EMAIL, LANGS, now, uid, hex, sha, token, HEAD, reply, Refuse, text, id, one, date, count, link, mail, esc } from './lib.js';
+import { NEWS, newsState } from './news.js';
+
 const CODE_LIFE = 600, CODE_TRIES = 5;
 const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
 const CHANNELS = ['plan', 'list', 'linkedin', 'email', 'seo', 'ads'];
-const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
-const LANGS = ['en', 'tw', 'cn'];
 
-const now = () => Math.floor(Date.now() / 1000);
-const uid = () => crypto.randomUUID();
-const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-const token = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 function sixDigits() { // no bias towards low numbers
   const a = new Uint32Array(1);
   do crypto.getRandomValues(a); while (a[0] >= 4294000000);
@@ -28,27 +24,11 @@ function same(a, b) { // takes the same time wherever the difference is
   return d === 0;
 }
 
-const HEAD = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
-const reply = (body, status = 200, cookies = []) => {
-  const h = new Headers(HEAD); cookies.forEach((c) => h.append('set-cookie', c));
-  return new Response(JSON.stringify(body), { status, headers: h });
-};
-class Refuse extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
-
 const cookie = (name, value, age) => `__Host-${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
 function readCookie(request, name) {
   const m = (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)__Host-${name}=([0-9a-f-]{16,64})(?:;|$)`));
   return m ? m[1] : '';
 }
-
-// ---------- input checks ----------
-const text = (v, max, need) => { const s = typeof v === 'string' ? v.replace(/\r/g, '').trim() : ''; if (need && !s) throw new Refuse('missing'); if (s.length > max) throw new Refuse('too_long'); return s; };
-const id = (v) => { if (typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v)) throw new Refuse('invalid'); return v; };
-const one = (v, list) => { if (!list.includes(v)) throw new Refuse('invalid'); return v; };
-const date = (v) => { if (typeof v !== 'string' || !/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) throw new Refuse('bad_date'); return v; };
-const count = (v) => { const n = Number(v); if (!Number.isInteger(n) || n < 0 || n > 1e8) throw new Refuse('bad_number'); return n; };
-const link = (v) => { const s = text(v, 500); if (!s) return ''; let u; try { u = new URL(s); } catch { throw new Refuse('bad_link'); } if (u.protocol !== 'https:') throw new Refuse('bad_link'); return u.href; };
-const mail = (v) => { const s = text(v, 200, true).toLowerCase(); if (!EMAIL.test(s)) throw new Refuse('bad_email'); return s; };
 
 // ---------- emails ----------
 export const MAIL = {
@@ -62,7 +42,6 @@ export const MAIL = {
     invite: ['你的 Polylocal 项目平台已开通', '{n}，你好：', '你现在可以用这个邮箱登录 Polylocal 项目平台。不需要密码，每次登录时，我们会发给你一组六位数验证码。', '打开平台'],
     report: ['新报告：{x}', '{n}，你好：', '新的报告已放到 Polylocal 项目平台：{x}。', '阅读报告'] },
 };
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Lines are plain text, except { code: '123456' }, which is shown large. button is [label, address].
 export function layout(lines, button) {
   const sign = 'Polylocal OÜ, Tallinn, Estonia', isCode = (l) => typeof l === 'object';
@@ -72,7 +51,8 @@ export function layout(lines, button) {
   return { html, text };
 }
 async function send(env, to, subject, lines, button) {
-  if (!env.RESEND_API_KEY) { if (env.PORTAL_DEV === '1') { console.log('MAIL', to, subject); return true; } console.error('portal: RESEND_API_KEY is not set'); return false; }
+  if (env.PORTAL_DEV === '1') { console.log('MAIL', to, subject); return true; } // local tests only
+  if (!env.RESEND_API_KEY) { console.error('portal: RESEND_API_KEY is not set'); return false; }
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Polylocal <portal@polylocal.eu>', reply_to: 'contact@polylocal.eu', to: [to], subject, ...layout(lines, button) }) });
   if (!r.ok) console.error('portal: email not sent', r.status, (await r.text()).slice(0, 200));
   return r.ok;
@@ -163,7 +143,7 @@ async function state(env, user) {
   ])).map((r) => r.results);
   const of = (list, c) => list.filter((x) => x.client_id === c.id);
   return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log };
+    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)) };
 }
 
 // ---------- what each role can change ----------
@@ -270,7 +250,7 @@ const ADMIN = {
     return p.email;
   },
 };
-const CAN = { admin: ADMIN, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {

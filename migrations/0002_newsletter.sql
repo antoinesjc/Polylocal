@@ -1,0 +1,6 @@
+-- Newsletter. lang is the tag (en, tw = Traditional Chinese, cn = Simplified Chinese), set by the language of the page where someone subscribed.
+CREATE TABLE IF NOT EXISTS subscribers (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, lang TEXT NOT NULL CHECK (lang IN ('en','tw','cn')), state TEXT NOT NULL DEFAULT 'on' CHECK (state IN ('on','off')), page TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '', consent TEXT NOT NULL DEFAULT '', leave_key TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, left_at INTEGER);
+CREATE TABLE IF NOT EXISTS letters (id TEXT PRIMARY KEY, lang TEXT NOT NULL CHECK (lang IN ('en','tw','cn')), subject TEXT NOT NULL, body TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'draft' CHECK (state IN ('draft','sending','sent')), created INTEGER NOT NULL, sent_at INTEGER);
+CREATE TABLE IF NOT EXISTS letter_sends (letter_id TEXT NOT NULL REFERENCES letters(id) ON DELETE CASCADE, sub_id TEXT NOT NULL REFERENCES subscribers(id) ON DELETE CASCADE, batch INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'queued', PRIMARY KEY (letter_id, sub_id));
+CREATE TABLE IF NOT EXISTS signups (ip TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS subscribers_l ON subscribers(lang, state); CREATE INDEX IF NOT EXISTS sends_b ON letter_sends(letter_id, state, batch); CREATE INDEX IF NOT EXISTS signups_i ON signups(ip, at);

@@ -58,7 +58,7 @@ export const AGENCY = {
       f: { name: 'Name', company: 'Company', email: 'Work email', message: 'What do you sell, and where in Europe?', send: 'Request my free audit', subject: 'Free market audit' },
       privacy: 'We only use your details to reply to you.',
     },
-    footer: { line: 'Digital marketing for Asian companies in Europe.', privacy: 'Privacy policy' },
+    footer: { line: 'Digital marketing for Asian companies in Europe.', privacy: 'Privacy policy', news: { title: 'Selling in Europe, in your inbox', text: 'Our newsletter, with practical advice on reaching European buyers.', email: 'Your email address', send: 'Subscribe', note: 'By subscribing, you agree to receive emails from Polylocal. You can unsubscribe at any time.' } },
   },
 
   'zh-TW': {
@@ -114,7 +114,7 @@ export const AGENCY = {
       f: { name: '姓名', company: '公司名稱', email: '公司 Email', message: '你的產品是什麼？想進入歐洲哪個市場？', send: '預約免費市場健檢', subject: '免費市場健檢' },
       privacy: '你的資料只會用來回覆你。',
     },
-    footer: { line: '協助亞洲企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策' },
+    footer: { line: '協助亞洲企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策', news: { title: '訂閱歐洲市場電子報', text: '與歐洲買家往來的實用建議，直接寄到你的信箱。', email: '你的電子郵件', send: '訂閱', note: '訂閱即表示你同意接收 Polylocal 的電子郵件，你可以隨時取消訂閱。' } },
   },
 
   'zh-CN': {
@@ -170,7 +170,7 @@ export const AGENCY = {
       f: { name: '姓名', company: '公司名称', email: '公司邮箱', message: '你的产品是什么？想进入欧洲哪个市场？', send: '预约免费市场诊断', subject: '免费市场诊断' },
       privacy: '你的信息只会用来回复你。',
     },
-    footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策' },
+    footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策', news: { title: '订阅欧洲市场电子报', text: '与欧洲买家打交道的实用建议，直接发到你的邮箱。', email: '你的邮箱', send: '订阅', note: '订阅即表示你同意接收 Polylocal 的邮件，你可以随时取消订阅。' } },
   },
 };
 
