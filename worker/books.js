@@ -4,8 +4,8 @@ import { now, uid, Refuse, text, one, date, link } from './lib.js';
 import { check, limits } from './checks.js';
 
 // Polylocal OÜ's accounts in the Stripe organization. One key of the organization (secret STRIPE_KEY) opens all of them.
-// Four Pillars is not here on purpose: that account belongs to a person, not to the company.
-export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE']];
+// These are all six accounts of the organization (Dec 2026). Four Pillars is not in it: that account belongs to a person, not to the company.
+export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE'], ['Polylocal', 'acct_1TeDrc2V8ev7ICOb'], ['Polylocal (Luma)', 'acct_1UgLWCCicQVs8lfq'], ['Innym Szlakiem', 'acct_1U01BWF7HJBoY405']];
 const STRIPE_VERSION = '2025-03-31.basil'; // a key of an organization needs a fixed version
 export const CATS = ['sale', 'refund', 'otherin', 'fees', 'software', 'ads', 'freelancers', 'events', 'travel', 'office', 'salary', 'tax', 'other', 'dispute', 'transfer', 'owner'];
 const NO_CENTS = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
@@ -36,7 +36,7 @@ async function get(url, key, who, more = {}) {
 async function tooStrong(env, key) {
   if (!/^sk_org_/.test(key)) return 'This is not the key of the Stripe organization (it starts with sk_org_).';
   const r = await fetch(`${env.STRIPE_URL || 'https://api.stripe.com'}/v1/products?limit=1`, { headers: { authorization: `Bearer ${key}`, 'stripe-version': STRIPE_VERSION, 'stripe-context': STRIPE[0][1] }, signal: AbortSignal.timeout(20000) }).catch(() => null);
-  return r?.ok ? 'This key can do more than read payments, so it is not used. Delete it in Stripe and create one with only the two “Read” permissions.' : '';
+  return r?.ok ? 'This key can do more than read payments, so it is not used. Delete it in Stripe and create one with only “Balance Transaction Sources” on Read.' : '';
 }
 async function syncStripe(env, db, name, account, key, wrong) {
   const K = `stripe:${name}`, old = (await read(db, K)) || {}, api = env.STRIPE_URL || 'https://api.stripe.com', as = { 'stripe-version': STRIPE_VERSION, 'stripe-context': account };

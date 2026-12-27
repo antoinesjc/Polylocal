@@ -3,14 +3,15 @@
 export const EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
 export const LIMIT = { eu: 1000000, ee: 4000000 };
 export const NOT_COST = ['transfer', 'owner', 'sale', 'refund', 'otherin'];
+const TICKETS = ['Bubble Tea Island', 'Polylocal (Luma)']; // accounts that sell event tickets
 const DAY = 86400e3, days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 export const euro = (c) => `${c < 0 ? '-' : ''}€${(Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const cash = (r) => (r.cur === 'EUR' ? euro(r.amount) : `${(r.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${r.cur}`);
 const many = (n, one, more) => `${n} ${n === 1 ? one : more || `${one}s`}`;
 
 export function limits(rows, year) {
-  // Digital sales to private people, by the customer's country. Event tickets (Bubble Tea Island) follow other rules, so they are left out.
-  const mine = rows.filter((r) => r.date.startsWith(year) && r.source === 'stripe' && ['sale', 'refund'].includes(r.cat) && r.account !== 'Bubble Tea Island' && r.eur != null);
+  // Digital sales to private people, by the customer's country. Event tickets follow other rules, so they are left out.
+  const mine = rows.filter((r) => r.date.startsWith(year) && r.source === 'stripe' && ['sale', 'refund'].includes(r.cat) && !TICKETS.includes(r.account) && r.eur != null);
   const sum = (f) => mine.filter(f).reduce((a, r) => a + r.eur, 0);
   const eu = sum((r) => r.country !== 'EE' && EU.includes(r.country)), ee = sum((r) => r.country === 'EE'), uk = sum((r) => r.country === 'GB'), unknown = sum((r) => !r.country);
   return { eu, uk, unknown, ee: ee + (eu <= LIMIT.eu ? eu : 0) }; // below the EU limit these sales count as Estonian
@@ -79,7 +80,7 @@ export function check({ rows, set, sync, today, settled = [] }) {
   else if (v.eu > LIMIT.eu * 0.75) add('look', `oss75:${year}`, `Close to the €10,000 limit for EU sales (${euro(v.eu)})`, 'Above it you charge the VAT of each customer’s country.', 'Prepare the One Stop Shop (OSS) registration with the accountant.', [], true);
   if (set.vat !== 'full' && v.ee > LIMIT.ee * 0.8) add(v.ee > LIMIT.ee ? 'fix' : 'look', `ee:${year}`, `Taxable sales in Estonia are at ${euro(v.ee)} of €40,000`, 'Above €40,000 in a calendar year, VAT registration is compulsory.', 'Talk to the accountant about registering.', [], true);
   if (v.uk > 0) add('look', `uk:${year}`, `${euro(v.uk)} sold to customers in the United Kingdom`, 'For digital products sold to private people there, the UK has no minimum: a foreign company may have to register for UK VAT from the first sale. Live lessons follow other rules.', 'Ask the accountant whether your products count as digital services, and whether to register.', [], true);
-  const tickets = stripe.filter((r) => r.account === 'Bubble Tea Island' && r.cat === 'sale' && r.date.startsWith(year));
+  const tickets = stripe.filter((r) => TICKETS.includes(r.account) && r.cat === 'sale' && r.date.startsWith(year));
   if (tickets.length) add('look', `tickets:${year}`, `Event tickets sold: ${euro(tickets.reduce((a, r) => a + (r.eur || 0), 0))}`, 'Tickets are normally taxed in the country where the event takes place, for example Taiwan.', 'Ask the accountant once how to handle events in Taiwan, then mark this as fine.', ids(tickets), true);
 
   // ---- deadlines

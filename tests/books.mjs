@@ -52,7 +52,7 @@ ok('times', findTimes('7pm - 10pm').join() === '19:00,22:00' && findTimes('7 to 
 
 // ---- Stripe and Wise
 r = await act('a', 'books.sync'); let K = r.j.books, row = (i) => K.rows.find((x) => x.id === `stripe:txn_${i}`);
-ok('all pages read', K?.rows.length === all.length, r.s); ok('only GET requests', asked.every((a) => a[0] === 'GET')); ok('every Stripe request names account and version', asked.filter((a) => a[1].startsWith('/v1')).every((a) => a[3].startsWith('acct_') && a[4])); ok('only the three company accounts', new Set(asked.map((a) => a[3]).filter(Boolean)).size === 3);
+ok('all pages read', K?.rows.length === all.length, r.s); ok('only GET requests', asked.every((a) => a[0] === 'GET')); ok('every Stripe request names account and version', asked.filter((a) => a[1].startsWith('/v1')).every((a) => a[3].startsWith('acct_') && a[4])); ok('only the six company accounts', new Set(asked.map((a) => a[3]).filter(Boolean)).size === 6);
 ok('keys never reach the browser', !/sk_org|wise-test|acct_/.test(JSON.stringify(r.j))); ok('private Wise profile not read', !asked.some((a) => a[1].includes('/profiles/1/')));
 ok('dollars at the rate before the payment', row(9).eur === Math.round(2500 / 1.6) && row(9).fee_eur === Math.round(50 / 1.6), row(9)); ok('yen has no cents', row(5).amount === 150000 && row(5).eur === 1000, row(5)); ok('refund gets the country of the sale', row(7).country === 'FR'); ok('card country as fallback', row(4).country === 'BE');
 ok('categories', row(1).cat === 'sale' && row(6).cat === 'fees' && row(8).cat === 'transfer'); const flag = (k) => K.flags.find((f) => f.key === k);
