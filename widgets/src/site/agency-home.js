@@ -123,7 +123,7 @@ export function agencyFooter(lang, href) {
   const a = (p, l) => `<li><a href="${href(p, lang)}">${esc(l)}</a></li>`;
   return `<footer class="ag-foot"><div class="ag-foot-in">
   <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a><br><a href="https://www.linkedin.com/company/polylocal" rel="noopener">LinkedIn</a></p></div>
-  <nav aria-label="${esc(P.nav[0][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
+  <nav aria-label="${esc(P.nav[1][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
   <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal">${esc(P.login)}</a></li></ul></nav>
   <p class="legal">© 2026 Polylocal OÜ, Tallinn, Estonia <a href="${href('/privacy-policy', lang)}">${esc(t.privacy)}</a></p>
 </div></footer>`;

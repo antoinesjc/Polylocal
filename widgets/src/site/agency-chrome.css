@@ -26,3 +26,6 @@ body{background:#fff}
 .ag-foot .legal a{margin-left:18px}
 @media (max-width:1060px){.pl-page.ag-head .pl-tools{margin-left:auto}.pl-page.ag-head .pl-menu{margin-left:0}.ag-head .ag-login{display:none}.ag-foot-in{grid-template-columns:1fr 1fr}.ag-foot-a{grid-column:1/-1}}
 @media (max-width:640px){.ag-head .wrap,.ag-foot-in{padding-left:20px;padding-right:20px}.ag-head .pl-logo img{width:112px;height:28px}.pl-head .ag-langs a{min-width:32px}}
+
+/* button in the phone menu */
+.ag-head .pl-menu-panel a.pl-cta,.pl-page .pl-menu-panel a.pl-cta,header .pl-menu-panel a.pl-cta{color:#fff!important}

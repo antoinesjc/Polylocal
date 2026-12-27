@@ -10,7 +10,7 @@ const LAW = {
 
 export const PAGES = {
   en: {
-    nav: [['Services', '/services'], ['Insights', '/insight'], ['About', '/about-us']], login: 'Log in',
+    nav: [['Home', '/'], ['Services', '/services'], ['Insights', '/insight'], ['About', '/about-us']], login: 'Log in',
     ui: { cta: 'Get a free market audit', all: 'All services', more: 'More about {x}', gets: 'What you get', needs: 'What we need from you', steps: 'How it works', fit: 'A good start if', not: 'Start elsewhere if', faq: 'Questions we hear often', next: 'The other four', read: 'Read', minutes: 'min read', back: 'All insights', updated: 'December 2026',
       band: ['Not sure where to begin?', 'Tell us what you sell and pick one country. We look at the market and tell you which channel to start with. It is free.'] },
     services: {
@@ -107,7 +107,7 @@ export const PAGES = {
   },
 
   'zh-TW': {
-    nav: [['服務項目', '/services'], ['觀點', '/insight'], ['關於我們', '/about-us']], login: '登入',
+    nav: [['首頁', '/'], ['服務項目', '/services'], ['觀點', '/insight'], ['關於我們', '/about-us']], login: '登入',
     ui: { cta: '預約免費市場健檢', all: '所有服務', more: '了解{x}', gets: '你會得到', needs: '需要你提供', steps: '進行方式', fit: '適合先做，如果', not: '建議先做別的，如果', faq: '常見問題', next: '其他四項服務', read: '閱讀', minutes: '分鐘', back: '所有文章', updated: '2026 年 12 月',
       band: ['不確定從哪裡開始？', '告訴我們你的產品，選一個國家。我們研究市場後，告訴你該先從哪個管道著手。完全免費。'] },
     services: {
@@ -203,7 +203,7 @@ export const PAGES = {
 };
 
 PAGES['zh-CN'] = {
-    nav: [['服务内容', '/services'], ['观点', '/insight'], ['关于我们', '/about-us']], login: '登录',
+    nav: [['首页', '/'], ['服务内容', '/services'], ['观点', '/insight'], ['关于我们', '/about-us']], login: '登录',
     ui: { cta: '预约免费市场诊断', all: '所有服务', more: '了解{x}', gets: '你会得到', needs: '需要你提供', steps: '合作流程', fit: '适合先做，如果', not: '建议先做别的，如果', faq: '常见问题', next: '其他四项服务', read: '阅读', minutes: '分钟', back: '所有文章', updated: '2026 年 12 月',
       band: ['不确定从哪里开始？', '告诉我们你的产品，选一个国家。我们研究市场后，告诉你该先从哪个渠道入手。完全免费。'] },
     services: {
