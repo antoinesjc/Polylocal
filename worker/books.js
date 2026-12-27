@@ -165,7 +165,7 @@ export const BOOKS = {
   async 'books.set'(db, u, b) { const v = { vat: one(b.vat, ['unknown', 'none', 'limited', 'full']), fy: one(b.fy, ['12-31', '03-31', '06-30', '09-30']), since: b.since ? date(b.since) : '' }; await write(db, 'settings', v).run(); return `VAT: ${v.vat}`; },
   async 'money.save'(db, u, b, x) {
     const cat = b.cat ? one(b.cat, CATS) : '', land = line(b.country, 2).toUpperCase(); if (land && !/^[A-Z]{2}$/.test(land)) throw new Refuse('bad_country');
-    const own = { cat, country: land, doc: link(b.doc), nodoc: b.nodoc ? 1 : 0, note: text(b.note, 2000) }, k = Object.keys(own);
+    const own = { cat, country: land, doc: link(b.doc), nodoc: b.doc ? 0 : Number(one(String(Number(b.nodoc) || 0), ['0', '1', '2'])), note: text(b.note, 2000) }, k = Object.keys(own);
     if (b.id && !String(b.id).startsWith('hand:')) { // what Stripe and Wise say about a movement cannot be changed here
       const old = must(await db.prepare('SELECT id,who,cur,eur,amount,source FROM money WHERE id=?').bind(text(b.id, 200, true)).first());
       await db.prepare(`UPDATE money SET ${k.map((c) => `${c}=?`).join(',')} WHERE id=?`).bind(...Object.values(own), old.id).run();
