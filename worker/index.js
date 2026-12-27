@@ -48,6 +48,18 @@ export default {
   },
 };
 
+// Safari and iPhones play a video only if the server can send it in parts (Range requests). The files are under 1 MB.
+async function part(request, asset) {
+  const headers = new Headers(asset.headers); headers.set('accept-ranges', 'bytes');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!m || (!m[1] && !m[2]) || request.method !== 'GET') return new Response(asset.body, { status: 200, headers });
+  const all = await asset.arrayBuffer(), size = all.byteLength;
+  const from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])), to = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (from > to || from >= size) { headers.set('content-range', `bytes */${size}`); headers.delete('content-length'); return new Response(null, { status: 416, headers }); }
+  headers.set('content-range', `bytes ${from}-${to}/${size}`); headers.set('content-length', String(to - from + 1)); headers.delete('etag');
+  return new Response(all.slice(from, to + 1), { status: 206, headers });
+}
+
 async function route(request, env, url, indexed, ctx) {
   const p = url.pathname;
   if (url.hostname === 'www.polylocal.eu') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
@@ -69,6 +81,7 @@ async function route(request, env, url, indexed, ctx) {
   if (p === '/zh_TW' || p === '/zh_CN') return env.ASSETS.fetch(new Request(`${url.origin}${p}/`, request));
 
   const asset = await env.ASSETS.fetch(request);
+  if (p.endsWith('.mp4') && asset.status === 200) return part(request, asset);
   if (asset.status !== 404) return asset;
   const zh = (p.match(/^\/zh_(?:TW|CN)(?=\/)/) || [''])[0];
   const to = legacy(p.slice(zh.length).replace(/\/$/, '') || '/');
