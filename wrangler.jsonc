@@ -11,8 +11,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  // Every day at 04:17 UTC the accounting in the portal reads Stripe and Wise. Keys are secrets: STRIPE_KEY (key of the
-  // Stripe organization, with only “Read” on Balance Transaction Sources) and WISE_TOKEN (read-only).
+  // Every day at 04:17 UTC the accounting in the portal reads Stripe and Wise. Keys are secrets: STRIPE_KEY and
+  // STRIPE_KEY_… (see the list in worker/books.js, with only “Read” on Balance Transaction Sources) and WISE_TOKEN (read-only).
   "triggers": { "crons": ["17 4 * * *"] },
   "vars": {
     // Hosts that search engines may index. Every other host (new.polylocal.eu, *.workers.dev)

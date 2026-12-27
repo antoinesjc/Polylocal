@@ -3,9 +3,10 @@
 import { now, uid, Refuse, text, one, date, link } from './lib.js';
 import { check, limits } from './checks.js';
 
-// Polylocal OÜ's accounts in the Stripe organization. One key of the organization (secret STRIPE_KEY) opens all of them.
-// These are all six accounts of the organization (Dec 2026). Four Pillars is not in it: that account belongs to a person, not to the company.
-export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE'], ['Polylocal', 'acct_1TeDrc2V8ev7ICOb'], ['Polylocal (Luma)', 'acct_1UgLWCCicQVs8lfq'], ['Innym Szlakiem', 'acct_1U01BWF7HJBoY405']];
+// Polylocal OÜ's six accounts in the Stripe organization (Dec 2026): name, account, secret with its key.
+// Stripe lets the key of the organization (STRIPE_KEY) into Bubble Tea Island only. The others were opened through Odoo or Luma, so each needs a key of its own.
+// Four Pillars is not in the organization: that account belongs to a person, not to the company.
+export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS', 'STRIPE_KEY_MANDARIN_ZEST'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8', 'STRIPE_KEY'], ['Innym Szlakiem', 'acct_1U01BWF7HJBoY405', 'STRIPE_KEY_INNYM_SZLAKIEM'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE', 'STRIPE_KEY_SAKURA_ZEST'], ['Polylocal', 'acct_1TeDrc2V8ev7ICOb', 'STRIPE_KEY_POLYLOCAL'], ['Polylocal (Luma)', 'acct_1UgLWCCicQVs8lfq', 'STRIPE_KEY_LUMA']];
 const STRIPE_VERSION = '2025-03-31.basil'; // a key of an organization needs a fixed version
 export const CATS = ['sale', 'refund', 'otherin', 'fees', 'software', 'ads', 'freelancers', 'events', 'travel', 'office', 'salary', 'tax', 'other', 'dispute', 'transfer', 'owner'];
 const NO_CENTS = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
@@ -35,16 +36,20 @@ async function get(url, key, who, more = {}) {
   if (!r.ok) throw new Error(`${who} answered with error ${r.status}.`);
   return r.json();
 }
-// Every key of an organization starts with sk_org, whatever it may do. So try something it does not need: if that works, the key can do too much.
-async function tooStrong(env, key) {
-  if (!/^sk_org_/.test(key)) return 'This is not the key of the Stripe organization (it starts with sk_org_).';
-  const r = await fetch(`${env.STRIPE_URL || 'https://api.stripe.com'}/v1/products?limit=1`, { headers: { authorization: `Bearer ${key}`, 'stripe-version': STRIPE_VERSION, 'stripe-context': STRIPE[0][1] }, signal: AbortSignal.timeout(20000) }).catch(() => null);
+const headers = (key, account) => ({ 'stripe-version': STRIPE_VERSION, ...(/^sk_org_/.test(key) ? { 'stripe-context': account } : {}) });
+// Says what is wrong with a key, before it is used. The start of an account's key contains the account's number.
+async function wrongKey(env, key, account, secret) {
+  const org = secret === 'STRIPE_KEY';
+  if (org ? !/^sk_org_/.test(key) : !/^rk_/.test(key)) return org ? 'This is not the key of the Stripe organization (it starts with sk_org_).' : 'This key must start with rk_, which is a key with limited permissions of this account.';
+  const other = !org && STRIPE.find((a) => a[1] !== account && key.includes(a[1].slice(6))); if (other) return `This is the key of ${other[0]}.`;
+  // Try something the portal does not need: if that works, the key can do too much.
+  const r = await fetch(`${env.STRIPE_URL || 'https://api.stripe.com'}/v1/products?limit=1`, { headers: { authorization: `Bearer ${key}`, ...headers(key, account) }, signal: AbortSignal.timeout(20000) }).catch(() => null);
   return r?.ok ? 'This key can do more than read payments, so it is not used. Delete it in Stripe and create one with only “Balance Transaction Sources” on Read.' : '';
 }
-async function syncStripe(env, db, name, account, key, wrong) {
-  const K = `stripe:${name}`, old = (await read(db, K)) || {}, api = env.STRIPE_URL || 'https://api.stripe.com', as = { 'stripe-version': STRIPE_VERSION, 'stripe-context': account };
+async function syncStripe(env, db, name, account, secret) {
+  const K = `stripe:${name}`, old = (await read(db, K)) || {}, api = env.STRIPE_URL || 'https://api.stripe.com', key = env[secret].trim(), as = headers(key, account);
   try {
-    if (wrong) throw new Error(wrong);
+    const wrong = await wrongKey(env, key, account, secret); if (wrong) throw new Error(wrong);
     const newest = (await db.prepare("SELECT max(at) m FROM money WHERE source='stripe' AND account=?").bind(name).first()).m || 0;
     let cursor = old.cursor || '', until = old.cursor ? 0 : newest ? newest - 7 * 86400 : 0, more = '';
     for (let p = 0; p < PAGES; p += 1) {
@@ -119,7 +124,7 @@ export async function value(env, db) { // rates of the European Central Bank; th
 }
 export async function syncBooks(env) {
   const db = env.PORTAL; let n = 0;
-  if (env.STRIPE_KEY) { const key = env.STRIPE_KEY.trim(), wrong = await tooStrong(env, key); for (const [name, account] of STRIPE) await syncStripe(env, db, name, account, key, wrong); n += 1; }
+  for (const [name, account, secret] of STRIPE) if (env[secret]) { await syncStripe(env, db, name, account, secret); n += 1; }
   if (env.WISE_TOKEN) { await syncWise(env, db, env.WISE_TOKEN.trim()); n += 1; }
   await value(env, db); return n;
 }
@@ -132,7 +137,7 @@ export async function booksState(db, env) {
   ])).map((r) => r.results);
   const K = Object.fromEntries(kv.map((x) => [x.key, JSON.parse(x.value)])), set = { ...SET, ...K.settings }, today = day(now());
   const show = (s) => ({ at: s?.at || 0, good: s?.good || 0, error: s?.error || '', more: !!s?.cursor, balances: s?.balances || null });
-  const accounts = [...STRIPE.map(([name]) => ({ name, kind: 'stripe', on: !!env.STRIPE_KEY, ...show(K[`stripe:${name}`]) })), { name: 'Wise', kind: 'wise', on: !!env.WISE_TOKEN, ...show(K.wise) }];
+  const accounts = [...STRIPE.map(([name, account, secret]) => ({ name, kind: 'stripe', account, secret, on: !!env[secret], ...show(K[`stripe:${name}`]) })), { name: 'Wise', kind: 'wise', on: !!env.WISE_TOKEN, ...show(K.wise) }];
   const flags = check({ rows, set, sync: { accounts, wise: env.WISE_TOKEN ? K.wise : null }, today, settled });
   const per = Object.fromEntries(rates.map((r) => [r.cur, r.rate])), owned = accounts.flatMap((a) => (a.balances || []).map((b) => ({ account: a.name, ...b, eur: b.cur === 'EUR' ? b.value : per[b.cur] ? Math.round(b.value / per[b.cur]) : null })));
   return { books: { rows: rows.map(({ seq, at, ref, ...r }) => r), set, accounts, flags, settled, owned, limits: limits(rows, today.slice(0, 4)) } };

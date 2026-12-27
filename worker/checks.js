@@ -28,7 +28,8 @@ export function check({ rows, set, sync, today, settled = [] }) {
     if (s.error) add('fix', `sync:${s.name}`, `${s.name} could not be read`, s.error, 'Check the key in Cloudflare. The numbers below may be incomplete until this works again.');
     else if (s.more) add('look', `more:${s.name}`, `${s.name}: older payments are still being read`, 'There were too many to read in one go.', 'Click “Update now” again until this disappears.');
   }
-  const stripeOn = sync.accounts.some((s) => s.on && s.kind === 'stripe'), byCur = {};
+  const off = sync.accounts.filter((s) => s.kind === 'stripe' && !s.on).map((s) => s.name), byCur = {};
+  if (off.length && off.length < sync.accounts.filter((s) => s.kind === 'stripe').length) add('look', `off:${off.join()}`, `Not connected: ${off.join(', ')}`, 'Payments in these Stripe accounts are not in the books.', 'Connect them under Connections, or mark this as fine while they have no payments.', [], true);
   wise.filter((r) => r.bal != null).forEach((r) => { (byCur[r.cur] ||= []).push(r); });
   const cover = {}; // which days the Wise statements cover, per currency
   for (const [cur, l] of Object.entries(byCur)) {
