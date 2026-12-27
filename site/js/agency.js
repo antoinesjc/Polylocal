@@ -87,17 +87,10 @@
   var svg = el('svg', { class: 'trail', 'aria-hidden': 'true' });
   var grad = el('linearGradient', { id: 'trail-ink', gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0 }, el('defs', {}, svg));
   var ink = el('g', { stroke: 'url(#trail-ink)' }, svg);
-  // Shooting star: a soft glow and many thin see-through layers, each a little shorter, narrower and lighter than
-  // the one below, which blend from warm clay to a white-hot tip. Its tail grows with speed.
-  var glow = el('radialGradient', { id: 'trail-glow' }, svg.firstChild);
-  [[0, 0.85], [0.18, 0.5], [0.45, 0.17], [1, 0]].forEach(function (g) { el('stop', { offset: g[0], 'stop-color': '#EFA694', 'stop-opacity': g[1] }, glow); });
-  var halo = el('circle', { fill: 'url(#trail-glow)' }, svg), star = [];
-  function layer(rgb, alpha, len, wide) { star.push({ e: el('path', { style: 'stroke:none;fill:rgba(' + rgb.map(Math.round).join() + ',' + alpha + ')' }, svg), len: len, wide: wide }); }
-  layer([232, 150, 132], 0.10, 0.75, 2.1); layer([232, 150, 132], 0.13, 0.85, 1.6);
-  for (var n = 0; n < 14; n += 1) { // clay, peach, white
-    var u = n / 13, c0 = u < 0.55 ? [200, 112, 98] : [250, 196, 178], c1 = u < 0.55 ? [250, 196, 178] : [255, 255, 255], m = u < 0.55 ? u / 0.55 : (u - 0.55) / 0.45;
-    layer(c0.map(function (v, i) { return v + (c1[i] - v) * m; }), 0.42, 1 - 0.86 * Math.pow(u, 0.8), 1.12 - 0.74 * u);
-  }
+  // Shooting star, matte: see-through layers of one clay colour, each shorter than the one below, so the line
+  // turns gradually from its own colour into a solid clay head. No glow and no highlight (Antoine, 27 Dec 2026).
+  var star = [];
+  for (var n = 0; n < 9; n += 1) star.push({ e: el('path', { style: 'stroke:none;fill:rgba(181,115,103,.36)' }, svg), len: 1 - 0.8 * n / 8, wide: 1 });
   var bold = 17, tailNow = 0;
   main.insertBefore(svg, main.firstChild);
 
@@ -273,7 +266,7 @@
     pts = soften(Q); L = (pts.length - 1) * STEP;
 
     ink.textContent = ''; pieces = []; shown = -1;
-    bold = small ? 10 : 17; ink.setAttribute('stroke-width', bold); halo.setAttribute('r', bold * 4.2);
+    bold = small ? 10 : 17; ink.setAttribute('stroke-width', bold);
     for (var i = 0; i < pts.length - 1; i += PIECE) {
       var d = 'M' + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2);
       for (var j = i; j < Math.min(i + PIECE, pts.length - 1); j += 1) {
@@ -326,9 +319,8 @@
   }
   function spot(d) { var q = Math.max(0, Math.min(pts.length - 1.001, d / STEP)), k = Math.floor(q), a = pts[k], b = pts[k + 1]; return [a[0] + (b[0] - a[0]) * (q - k), a[1] + (b[1] - a[1]) * (q - k)]; }
   function comet() {
-    var tip = spot(cur), full = bold * (11 + 17 * Math.min(1, Math.abs(speed) / 1500));
+    var full = bold * (11 + 17 * Math.min(1, Math.abs(speed) / 1500));
     tailNow += (full - tailNow) * 0.12; if (!raf) tailNow = Math.max(tailNow, bold * 11);
-    halo.setAttribute('cx', tip[0].toFixed(1)); halo.setAttribute('cy', tip[1].toFixed(1));
     star.forEach(function (l) {
       var len = Math.min(cur, tailNow * l.len), n = Math.max(3, Math.ceil(len / 11)), R = bold * 0.94 * l.wide, lft = [], rgt = [], a = 0;
       for (var i = 0; i <= n; i += 1) {
