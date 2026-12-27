@@ -274,3 +274,12 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 @media (max-width:820px){.x-about .wrap,.x-exp{grid-template-columns:minmax(0,1fr)}.x-exp{gap:36px}.x-world{width:calc(100% + 24px);margin:0 -12px}}
 .x-proof h2{font-size:clamp(30px,3.2vw,46px);line-height:1.12;letter-spacing:-.03em;color:#fff}:host([data-lang="zh"]) .x-proof h2{font-size:clamp(26px,2.8vw,40px);letter-spacing:0}
 @media (max-width:560px){.x-pressbar .x-press p{flex-basis:100%}}
+
+/* pages of past events */
+.x-when4{display:flex;flex-wrap:wrap;gap:20px 56px;margin:34px 0 0}.x-when4 dt{font-size:15px;color:var(--muted)}.x-when4 dd{margin:4px 0 0;font:800 19px/1.35 var(--display);color:var(--ink)}
+.x-prose .x-talks{list-style:none;margin:24px 0 0;padding:0}.x-talks li{margin:0;padding:22px 0 24px;border-top:1px solid #C9D6DC}.x-prose .x-talks h3{margin:0;font-size:22px;line-height:1.35;color:var(--ink)}
+.x-prose .x-talks p{margin:6px 0 0}.x-prose .x-talks .x-by{font-size:16px;color:var(--muted)}
+.x-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:36px 0 12px}.x-duo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.x-past~.x-sec .x-guides.two{margin-top:36px}
+@media (max-width:560px){.x-duo{grid-template-columns:1fr}.x-when4{gap:16px 36px}}
+@media (min-width:1100px){.x-duo{margin-left:-110px;margin-right:-110px;gap:24px}}

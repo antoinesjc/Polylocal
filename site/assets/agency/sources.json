@@ -1,6 +1,6 @@
 {
  "flipchart": "https://images.unsplash.com/photo-1694253987617-ae47ddace39b",
- "event-talks, event-market, event-evening": "own photos of past events, cropped",
+ "event-talks, event-market, event-evening, ev-*": "own photos of past events, cropped",
  "valencia": "https://images.unsplash.com/photo-1630707099816-f089c0315e5d",
  "warehouse": "https://images.unsplash.com/photo-1586528116022-aeda1613c63d",
  "port": "https://images.unsplash.com/photo-1578575437130-527eed3abbec",

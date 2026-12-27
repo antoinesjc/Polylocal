@@ -1,6 +1,7 @@
 // Pages How we work and Events, the training form, and the dashboard section of the homepage.
 // The list of events comes from /api/events (added in the admin portal, tab Events). Behaviour: agency-client.js.
 import { NEW, PORTAL } from './agency-new-text.js';
+import { PAST, PAST_IMG, PAST_TEXT } from './agency-events-text.js';
 import { TOPICS, SPEAK } from '../../../worker/events.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,10 +39,19 @@ export function newPages(lang, to, band, faq, add) {
 <section class="x-sec x-tint"><div class="wrap x-two"><div><h2>${esc(t.faqT)}</h2></div>${faq(t.faq)}</div></section>${band}`);
   }
   {
-    const t = N.events;
+    const t = N.events, P = PAST_TEXT[lang];
+    const card = ([p, a, d, b], i) => `<a class="x-guide" href="${to(`/events/${PAST[i]}`)}"><img src="/assets/agency/${p}.jpg" alt="" loading="lazy"><span><b>${esc(a)}</b><span>${esc(b)}</span><small>${esc(d)}</small></span></a>`;
+    PAST.forEach((slug, i) => {
+      const e = P.pages[i], title = t.past[i][1], [cover, one, two] = PAST_IMG[i], pic = (n, k) => `<img src="/assets/agency/${n}.jpg" alt="${esc(e.alts[k])}"${k ? ' loading="lazy"' : ''}>`;
+      const ps = (a) => a.map((x) => `<p>${esc(x)}</p>`).join('');
+      add(`/events/${slug}`, [`${title} | Polylocal`, e.seo], cover, `<article class="x-article x-past"><header class="wrap"><p class="x-crumb"><a href="${to('/events')}">${esc(P.back)}</a></p><h1>${esc(title)}</h1><p class="x-lead">${esc(e.lead)}</p><dl class="x-when4">${[P.when, P.where, P.who, P.withL].map((l, k) => (e.facts[k] ? `<div><dt>${esc(l)}</dt><dd>${esc(e.facts[k])}</dd></div>` : '')).join('')}</dl></header>${pic(cover, 0).replace('<img', '<img class="x-cover"')}
+<div class="x-prose">${ps(e.intro)}${e.talks ? `<h2>${esc(P.talks)}</h2><ol class="x-talks">${e.talks.map(([a, b, c]) => `<li><h3>${esc(a)}</h3><p>${esc(b)}</p><p class="x-by">${esc(c)}</p></li>`).join('')}</ol>` : ''}<h2>${esc(e.afterT)}</h2>${ps(e.after)}<div class="x-duo">${pic(one, 1)}${pic(two, 2)}</div><h2>${esc(P.took)}</h2><ul class="ticks">${e.took.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></article>
+<section class="x-office"><div class="wrap"><div><h2>${esc(P.next)}</h2><p>${esc(P.nextP)}</p></div><a class="b b-ink" href="${to('/events')}">${esc(P.nextL)}</a></div></section>
+<section class="x-sec"><div class="wrap"><h2>${esc(P.more)}</h2><div class="x-guides two">${t.past.map((x, k) => (k === i ? '' : card(x, k))).join('')}</div></div></section>${band}`);
+    });
     add('/events', t.seo, 'event-talks', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="events" width="1120" height="640" aria-hidden="true"></canvas></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(t.nextT)}</h2><div class="x-events" data-events data-t="${esc(JSON.stringify(t.t))}" data-fail="${esc(t.fail)}"><p class="x-wait" aria-live="polite">…</p></div><div class="x-none" hidden><p>${esc(t.none)}</p><a class="b b-ink" href="#news">${esc(t.noneL)}</a></div><template>${form('reserve', lang, to('/privacy-policy'))}</template></div></section>
 <section class="x-office"><div class="wrap"><div><h2>${esc(t.officeT)}</h2><p>${esc(t.office)}</p></div><a class="b b-ink" href="${to('/services/training')}">${esc(t.officeL)}</a></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.pastT)}</h2><div class="x-guides">${t.past.map(([p, a, d, b]) => `<div class="x-guide"><img src="/assets/agency/${p}.jpg" alt="" loading="lazy"><span><b>${esc(a)}</b><span>${esc(b)}</span><small>${esc(d)}</small></span></div>`).join('')}</div></div></section>${band}`);
+<section class="x-sec"><div class="wrap"><h2>${esc(t.pastT)}</h2><div class="x-guides">${t.past.map(card).join('')}</div></div></section>${band}`);
   }
 }

@@ -585,3 +585,12 @@ html[lang^="zh"] .pl-agency .x-case h2{font-size:18px}
 @media (max-width:820px){.pl-agency .x-about .wrap,.pl-agency .x-exp{grid-template-columns:minmax(0,1fr)}.pl-agency .x-exp{gap:36px}.pl-agency .x-world{width:calc(100% + 24px);margin:0 -12px}}
 .pl-agency .x-proof h2{font-size:clamp(30px,3.2vw,46px);line-height:1.12;letter-spacing:-.03em;color:#fff}html[lang^="zh"] .pl-agency .x-proof h2{font-size:clamp(26px,2.8vw,40px);letter-spacing:0}
 @media (max-width:560px){.pl-agency .x-pressbar .x-press p{flex-basis:100%}}
+
+/* pages of past events */
+.pl-agency .x-when4{display:flex;flex-wrap:wrap;gap:20px 56px;margin:34px 0 0}.pl-agency .x-when4 dt{font-size:15px;color:var(--muted)}.pl-agency .x-when4 dd{margin:4px 0 0;font:800 19px/1.35 var(--display);color:var(--ink)}
+.pl-agency .x-prose .x-talks{list-style:none;margin:24px 0 0;padding:0}.pl-agency .x-talks li{margin:0;padding:22px 0 24px;border-top:1px solid #C9D6DC}.pl-agency .x-prose .x-talks h3{margin:0;font-size:22px;line-height:1.35;color:var(--ink)}
+.pl-agency .x-prose .x-talks p{margin:6px 0 0}.pl-agency .x-prose .x-talks .x-by{font-size:16px;color:var(--muted)}
+.pl-agency .x-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:36px 0 12px}.pl-agency .x-duo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.pl-agency .x-past~.x-sec .x-guides.two{margin-top:36px}
+@media (max-width:560px){.pl-agency .x-duo{grid-template-columns:1fr}.pl-agency .x-when4{gap:16px 36px}}
+@media (min-width:1100px){.pl-agency .x-duo{margin-left:-110px;margin-right:-110px;gap:24px}}
