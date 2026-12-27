@@ -14,9 +14,9 @@ const PAGES = 10, day = (t) => new Date(t * 1000).toISOString().slice(0, 10), li
 const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
 const read = async (db, key) => { const r = await db.prepare('SELECT value FROM books WHERE key=?').bind(key).first(); return r ? JSON.parse(r.value) : null; };
 const write = (db, key, v) => db.prepare('INSERT INTO books (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key, JSON.stringify(v));
-const COLS = ['id', 'source', 'account', 'at', 'seq', 'date', 'kind', 'ref', 'what', 'who', 'country', 'cur', 'amount', 'fee', 'eur', 'fee_eur', 'bal', 'cat'];
+const COLS = ['id', 'source', 'account', 'at', 'seq', 'date', 'kind', 'ref', 'what', 'who', 'country', 'cur', 'amount', 'fee', 'eur', 'fee_eur', 'bal', 'cat', 'nodoc'];
 // A movement that is read again keeps what the admin typed: category, document, note, country.
-const put = (db, r) => db.prepare(`INSERT INTO money (${COLS.join(',')}) VALUES (${COLS.map(() => '?').join(',')}) ON CONFLICT(id) DO UPDATE SET amount=excluded.amount,fee=excluded.fee,what=excluded.what,bal=excluded.bal,seq=excluded.seq,at=excluded.at,date=excluded.date`).bind(...COLS.map((c) => r[c] ?? (c === 'eur' || c === 'bal' ? null : ['seq', 'fee', 'fee_eur'].includes(c) ? 0 : '')));
+const put = (db, r) => db.prepare(`INSERT INTO money (${COLS.join(',')}) VALUES (${COLS.map(() => '?').join(',')}) ON CONFLICT(id) DO UPDATE SET amount=excluded.amount,fee=excluded.fee,what=excluded.what,bal=excluded.bal,seq=excluded.seq,at=excluded.at,date=excluded.date`).bind(...COLS.map((c) => r[c] ?? (c === 'eur' || c === 'bal' ? null : ['seq', 'fee', 'fee_eur', 'nodoc'].includes(c) ? 0 : '')));
 
 // ---------- Stripe ----------
 const KIND = { charge: 'sale', payment: 'sale', refund: 'refund', payment_refund: 'refund', payment_failure_refund: 'refund', refund_failure: 'refund', stripe_fee: 'fees', tax_fee: 'fees', payout: 'transfer', payout_failure: 'transfer', payout_cancel: 'transfer' };
@@ -87,6 +87,8 @@ export function csv(s) {
   return rows.filter((r) => r.some((x) => x.trim()));
 }
 const cents = (s) => { const t = String(s ?? '').replace(/[\s,](?=\d{3}(?:\D|$))/g, '').replace(',', '.'); if (!/^[-+]?\d+(\.\d+)?$/.test(t)) return null; return Math.round(Number(t) * 100); };
+// Shops whose name on the card changes with every payment, so the category cannot be learned from the name.
+const SHOPS = [[/^facebk/i, 'ads'], [/^google (workspace|gsuite|cloud)/i, 'software'], [/^(canva|manychat|resend|wl \*odoo|odoo|cloudflare|anthropic|claude|openai|notion)\b/i, 'software'], [/^fiverr/i, 'freelancers']];
 export function fromWise(s) { // a "balance statement" in CSV, one currency
   const [head, ...body] = csv(s), h = (head || []).map((x) => x.trim().toLowerCase()), col = (...n) => { for (const k of n) { const i = h.indexOf(k); if (i >= 0) return i; } return -1; };
   const C = { id: col('transferwise id', 'wise id', 'id'), date: col('date'), time: col('date time'), amount: col('amount'), cur: col('currency'), what: col('description'), ref: col('payment reference'), bal: col('running balance'), payer: col('payer name'), payee: col('payee name'), shop: col('merchant'), kind: col('transaction details type') };
@@ -95,8 +97,10 @@ export function fromWise(s) { // a "balance statement" in CSV, one currency
     const g = (k) => (C[k] >= 0 ? (r[C[k]] || '').trim() : ''), m = g('date').match(/^(\d\d)[-/.](\d\d)[-/.](\d{4})/), d = m ? `${m[3]}-${m[2]}-${m[1]}` : g('date').slice(0, 10), amount = cents(g('amount')), bal = cents(g('bal')), cur = g('cur').toUpperCase();
     if (!/^20\d\d-\d\d-\d\d$/.test(d) || Number.isNaN(Date.parse(d)) || amount == null || bal == null || !/^[A-Z]{3}$/.test(cur) || !g('id')) throw new Refuse('not_wise');
     const who = (g('shop') || (amount > 0 ? g('payer') : g('payee'))).slice(0, 160), what = [g('what'), g('ref')].filter(Boolean).join(' / ').slice(0, 300), all = `${who} ${what}`;
-    const cat = /^FEE/i.test(g('id')) || /fee/i.test(g('kind')) ? 'fees' : /conversion/i.test(g('kind')) || /^BALANCE/i.test(g('id')) || /^converted /i.test(what) || (amount > 0 && /\bstripe\b/i.test(all)) ? 'transfer' : '';
-    return { id: `wise:${g('id')}:${cur}`, source: 'wise', account: `Wise ${cur}`, date: d, at: Date.parse(d) / 1000, kind: g('kind').toLowerCase(), what, who, cur, amount, bal, eur: cur === 'EUR' ? amount : null, cat };
+    const cashback = /^BALANCE_CASHBACK/i.test(g('id')) || /^cashback$/i.test(what);
+    // Payouts of Polylocal's own Stripe accounts are transfers. Gumroad also pays through Stripe, but that money is income: its sales are not in our Stripe.
+    const cat = /^FEE/i.test(g('id')) || /fee/i.test(g('kind')) || /^BANK_DETAILS/i.test(g('id')) ? 'fees' : cashback ? 'otherin' : /gumroad/i.test(all) && amount > 0 ? 'sale' : /conversion/i.test(g('kind')) || /^BALANCE-/i.test(g('id')) || /^converted /i.test(what) || (amount > 0 && /\bstripe\b/i.test(all)) ? 'transfer' : (g('shop') && (SHOPS.find((x) => x[0].test(who)) || [])[1]) || '';
+    return { id: `wise:${g('id')}:${cur}`, source: 'wise', account: `Wise ${cur}`, date: d, at: Date.parse(d) / 1000, kind: g('kind').toLowerCase(), what, who, cur, amount, bal, eur: cur === 'EUR' ? amount : null, cat, nodoc: cashback ? 1 : 0 };
   });
   if (new Set(l.map((r) => r.cur)).size > 1) throw new Refuse('one_currency');
   // Wise lists the newest first. The running balance tells which way round this file is.
