@@ -28,7 +28,10 @@ export function fromStripe(t, account) {
 async function get(url, key, who, more = {}) {
   let r; try { r = await fetch(url, { headers: { authorization: `Bearer ${key}`, ...more }, signal: AbortSignal.timeout(20000) }); } catch { throw new Error(`${who} did not answer.`); }
   if (r.status === 401) throw new Error(`${who} refused the key. It may have been deleted or copied incompletely.`);
-  if (r.status === 403) throw new Error(`The ${who} key is missing a permission. It needs read access.`);
+  if (r.status === 403) { // pass on the reason, without any part of a key
+    const why = String((await r.json().catch(() => null))?.error?.message || '').replace(/\b[a-z]{2}_(?:org_)?(?:live|test)_\S+/g, 'the key').slice(0, 240);
+    throw new Error(`${who} did not allow this.${why ? ` Its reason: ${why}` : ' The key needs read access.'}`);
+  }
   if (!r.ok) throw new Error(`${who} answered with error ${r.status}.`);
   return r.json();
 }
