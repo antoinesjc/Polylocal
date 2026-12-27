@@ -65,6 +65,14 @@ const wrong = right === '000000' ? '111111' : '000000'; const many = await Promi
 ok('right code dead after 5 wrong tries', (await post('verify', { code: right }, { ...g })).s === 401);
 const b2 = await enter('beta@test.local'); ok('beta logs in with a new code', b2.v.s === 200); ok('code works once', (await post('verify', { code: b2.c }, b2.first)).s === 401);
 await post('login', { email: 'beta@test.local' }); ok('fourth code within 15 minutes refused', (await post('login', { email: 'beta@test.local' })).s === 429);
+// ---- nobody gets an account by themselves: every public form is used with a new address, then that address tries to log in
+const stranger = 'stranger@test.local', pub = async (path, b) => (await fetch(B + path, { method: 'POST', headers: { origin: B, 'content-type': 'application/json' }, body: JSON.stringify(b) })).status;
+const before = (await get(A.jar)).j.users.length;
+ok('subscribe answered', (await pub('/api/subscribe', { email: stranger, lang: 'en', page: '/' })) < 500); await pub('/api/training', { lang: 'en', name: 'S', company: 'S', email: stranger, topic: 'linkedin', people: '3', place: 'Taipei' }); await pub('/api/audit', { lang: 'en', name: 'S', company: 'S', email: stranger, product: 'x', markets: ['de'] });
+for (const w of ['register', 'signup', 'user', 'invite', 'user.save']) ok(`no way in through ${w}`, [401, 403, 404].includes((await post(w, { email: stranger, name: 'S', role: 'admin' }, {})).s));
+ok('user.save without login refused', (await post('do', { action: 'user.save', email: stranger, name: 'S', role: 'client', client: alpha.id, lang: 'en', active: true }, {})).s === 401);
+ok('no accounts were made', (await get(A.jar)).j.users.length === before);
+const sj = {}; await post('login', { email: stranger }, sj); ok('no code is sent to someone who was not added', (await code(stranger)) === null); ok('and guessing does not help', (await post('verify', { code: '123456' }, sj)).s === 401);
 // ---- access off, logout, delete
 await post('do', { action: 'progress', id: task('Lena').id, state: 'doing', text: 'half done' }, l.jar); ok('update waits for admin', (await get(A.jar)).j.tasks.some((t) => t.notes.some((x) => x.queued)) && !JSON.stringify((await get(a.jar)).j).includes('half done'));
 await adm({ action: 'user.save', id: U('lena'), email: 'lena@test.local', name: 'lena', role: 'freelancer', lang: 'en', active: false }); ok('access off works at once', (await get(l.jar)).s === 401);

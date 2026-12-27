@@ -16,6 +16,7 @@ const json = (body, status = 200) =>
 const POSTS = {
   3: '/events/asia-europe-talks', 4: '/events/eu-single-market', 38: '/events/evening-with-founduz',
   5: '/insight/linkedin-or-trade-fairs', 8: '/insight/business-culture-across-europe', 9: '/insight/business-culture-across-europe', 10: '/insight/business-culture-across-europe',
+  25: '/blog/polylocal-updates-4/taiwan-expo-2026-in-warsaw-polylocal-s-take-on-a-growing-partnership-25', 29: '/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29', 30: '/blog/case-studies-11/case-study-growing-a-global-community-for-former-taiwan-residents-formosa-network-30',
   26: '/insight/why-local-languages-matter', 31: '/insight/find-b2b-customers-in-europe',
 };
 
@@ -26,13 +27,20 @@ function legacy(path) {
   if (path === '/services/linkedin-outreach') return '/services/linkedin-optimization';
   // Blog listings, tags and older posts that were not carried over all land on Insights
   const post = path.match(/^\/blog\/[^/]+\/.*-(\d+)$/);
-  if (post && POSTS[post[1]]) return POSTS[post[1]];
+  if (post && POSTS[post[1]] && POSTS[post[1]] !== path) return POSTS[post[1]];
   if (path === '/blog' || path.startsWith('/blog/')) return '/insight';
   const renamed = { 'get-more-out-of-a-trade-fair': 5, 'how-business-differs-across-europe': 9, 'is-english-enough-in-europe': 26, 'find-the-person-who-decides': 31 }[path.replace('/insight/', '')];
   if (renamed) return POSTS[renamed];
   if (path === '/insights' || path.startsWith('/insight/')) return '/insight'; // also guides that were removed
   if (path === '/contact' || path === '/contact-us') return '/contactus';
   if (path === '/about') return '/about-us';
+  // Pages that Odoo had by itself
+  if (path === '/privacy') return '/privacy-policy';
+  if (path === '/newsletter') return '/#news'; // the sign-up form stands at the bottom of every page
+  if (path === '/appointment' || path.startsWith('/appointment/') || path.startsWith('/mailing/')) return '/contactus';
+  if (path === '/event' || path.startsWith('/event/') || path.startsWith('/events/')) return '/events';
+  if (path === '/my' || path.startsWith('/my/')) return '/portal';
+  if (path === '/terms' || /^\/(slides|profile)(\/|$)/.test(path)) return '/';
   if (path === '/shop' || path.startsWith('/shop/') || path === '/home') return '/';
   return null;
 }
@@ -66,6 +74,8 @@ async function part(request, asset) {
 async function route(request, env, url, indexed, ctx) {
   const p = url.pathname;
   if (url.hostname === 'www.polylocal.eu') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
+  // Once the site is live (LIVE = "1"), the test address sends visitors on. The API and unsubscribe links in sent emails keep working there.
+  if (env.LIVE === '1' && url.hostname === 'new.polylocal.eu' && ['GET', 'HEAD'].includes(request.method) && !p.startsWith('/api/') && p !== '/unsubscribe') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
   if (p === '/robots.txt') {
     const body = indexed ? 'User-agent: *\nAllow: /\n\nSitemap: https://polylocal.eu/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -86,8 +96,14 @@ async function route(request, env, url, indexed, ctx) {
   const asset = await env.ASSETS.fetch(request);
   if (p.endsWith('.mp4') && asset.status === 200) return part(request, asset);
   if (asset.status !== 404) return asset;
-  const zh = (p.match(/^\/zh_(?:TW|CN)(?=\/)/) || [''])[0];
-  const to = legacy(p.slice(zh.length).replace(/\/$/, '') || '/');
-  if (to) return Response.redirect(`${url.origin}${zh && to === '/' ? zh : zh + to}`, 301);
+  let words = p; try { words = decodeURIComponent(p); } catch {}
+  if (p === '/en' || p.startsWith('/en/')) return Response.redirect(`${url.origin}${p.slice(3) || '/'}${url.search}`, 301);
+  const said = (p.match(/^\/zh_(?:TW|CN)(?=\/)/) || [''])[0], old = p.slice(said.length).replace(/\/$/, '') || '/';
+  // Old posts written in Chinese had an address without /zh_TW: send their readers to the Chinese page
+  const zh = said || (/[\u4e00-\u9fff]/.test(words) || old === '/newsletter-taiwan' ? '/zh_TW' : ''), to = legacy(old === '/newsletter-taiwan' ? '/newsletter' : old);
+  if (to) {
+    const [path, spot] = to.split('#'), bare = path === '/portal' ? path : zh && path === '/' ? zh : zh + path; // the portal has one address for all languages
+    return Response.redirect(`${url.origin}${bare}${url.search}${spot ? `#${spot}` : ''}`, 301);
+  }
   return asset;
 }
