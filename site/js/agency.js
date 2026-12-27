@@ -411,7 +411,7 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
         break;
       }
       if (next.querySelector('[data-orbit]') && x > W / 2) continue;
-      if (s.querySelector('.plan-foot')) continue; // the legend sits there
+      if (s.matches('.plan')) continue; // the results section below is dark and full
       if (g.room >= (small ? 84 : 150)) { n += 1; if (n % 2 === 0) continue; cross(x > W / 2 ? side.l : side.r, g.y, g.room, curls(g.room, (n - 1) / 2 + way0)); }
     }
     return Q;

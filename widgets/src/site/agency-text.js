@@ -28,17 +28,13 @@ export const AGENCY = {
       ],
     },
     plan: {
-      title: 'What the first three months look like',
-      body: 'Ads bring the first enquiries. SEO begins at the same time, because it takes longest to pay off.',
-      months: ['Month 1', 'Month 2', 'Month 3'], week: 'Weeks {a} to {b}', prep: 'Preparing', run: 'Running',
-      rows: [
-        ['Buyer list', [[1, 2, 'Market audit', 0], [3, 4, 'First list', 0], [5, 12, 'List refined with what we learn', 1]]],
-        ['LinkedIn', [[2, 3, 'Profiles', 0], [4, 12, 'Posts and monthly adjustments', 1]]],
-        ['Email marketing', [[2, 5, 'Sign-up and welcome emails', 0], [6, 12, 'Regular newsletter', 1]]],
-        ['Paid ads', [[3, 4, 'Landing page', 0], [5, 12, 'Ads live and adjusted', 1]]],
-        ['SEO', [[2, 4, 'Keyword research', 0], [5, 12, 'New pages and articles', 1]]],
+      title: 'Your first three months with us',
+      months: [
+        ['Month 1', 'We prepare', ['Study your market and your competitors', 'Write your pages, profiles and ads', 'You approve the texts']],
+        ['Month 2', 'We launch', ['Ads and new pages go online', 'The first newsletter goes out', 'You see how buyers react']],
+        ['Month 3', 'We improve', ['Look at what brings enquiries', 'Do more of it and stop the rest', 'Agree on the next steps with you']],
       ],
-      note: 'A typical plan. Yours depends on your product, your market and what the audit shows.',
+      note: 'An example. Your plan depends on the services you choose. Ads work fastest, and SEO needs longer than three months.',
     },
     results: {
       title: 'How we grew Mandarin Zest to 80,000 learners in one year',
@@ -78,16 +74,12 @@ export const AGENCY = {
     },
     plan: {
       title: '合作的前三個月',
-      body: '廣告先帶來第一批詢問。SEO 見效最慢，所以同步起跑。',
-      months: ['第 1 個月', '第 2 個月', '第 3 個月'], week: '第 {a} 至 {b} 週', prep: '準備', run: '執行',
-      rows: [
-        ['買家名單', [[1, 2, '市場健檢', 0], [3, 4, '第一版名單', 0], [5, 12, '依實際回應持續優化名單', 1]]],
-        ['LinkedIn', [[2, 3, '整理檔案', 0], [4, 12, '貼文與每月調整', 1]]],
-        ['電子報行銷', [[2, 5, '訂閱表單與歡迎信', 0], [6, 12, '定期電子報', 1]]],
-        ['廣告投放', [[3, 4, '到達頁面', 0], [5, 12, '廣告上線並持續調整', 1]]],
-        ['SEO', [[2, 4, '關鍵字研究', 0], [5, 12, '新頁面與文章', 1]]],
+      months: [
+        ['第 1 個月', '準備', ['研究你的市場與競爭對手', '撰寫網頁、檔案與廣告', '內容由你確認']],
+        ['第 2 個月', '上線', ['廣告與新頁面上線', '寄出第一封電子報', '看到買家的第一波反應']],
+        ['第 3 個月', '改進', ['檢視哪些做法帶來詢問', '有效的多做，沒效的停掉', '和你一起決定下一步']],
       ],
-      note: '以上為一般情況，實際規劃會依你的產品、市場與健檢結果調整。',
+      note: '以上為範例，實際計畫依你選擇的服務而定。廣告見效最快，SEO 則需要三個月以上。',
     },
     results: {
       title: '一年內，我們帶 Mandarin\u00a0Zest \u200b累積八萬名學習者',
@@ -127,16 +119,12 @@ export const AGENCY = {
     },
     plan: {
       title: '合作的前三个月',
-      body: '广告先带来第一批询盘。SEO 见效最慢，所以同步启动。',
-      months: ['第 1 个月', '第 2 个月', '第 3 个月'], week: '第 {a} 至 {b} 周', prep: '准备', run: '执行',
-      rows: [
-        ['买家名单', [[1, 2, '市场诊断', 0], [3, 4, '第一版名单', 0], [5, 12, '根据实际反馈持续优化名单', 1]]],
-        ['LinkedIn', [[2, 3, '优化主页', 0], [4, 12, '帖子与每月调整', 1]]],
-        ['邮件营销', [[2, 5, '订阅表单与欢迎邮件', 0], [6, 12, '定期电子报', 1]]],
-        ['广告投放', [[3, 4, '落地页', 0], [5, 12, '广告上线并持续优化', 1]]],
-        ['谷歌 SEO', [[2, 4, '关键词研究', 0], [5, 12, '新页面和文章', 1]]],
+      months: [
+        ['第 1 个月', '准备', ['研究你的市场和竞争对手', '撰写网页、主页和广告', '内容由你确认']],
+        ['第 2 个月', '上线', ['广告和新页面上线', '发出第一封电子报', '看到买家的第一波反应']],
+        ['第 3 个月', '改进', ['查看哪些做法带来询盘', '有效的多做，没效的停掉', '和你一起决定下一步']],
       ],
-      note: '以上为一般情况，实际方案会根据你的产品、市场和诊断结果调整。',
+      note: '以上为示例，实际计划取决于你选择的服务。广告见效最快，SEO 则需要三个月以上。',
     },
     results: {
       title: '一年内，我们带 Mandarin\u00a0Zest \u200b积累八万名学习者',

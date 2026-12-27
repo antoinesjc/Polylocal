@@ -51,12 +51,9 @@ export function agencyHome(lang, href) {
 
   const P = t.plan;
   const plan = `<section class="plan" id="plan"><div class="wrap">
-  <div class="plan-head"><h2>${esc(P.title)}</h2><p>${esc(P.body)}</p></div>
-  <div class="chart">
-    <div class="months" aria-hidden="true"><span></span>${P.months.map((m) => `<span>${esc(m)}</span>`).join('')}</div>
-    ${P.rows.map(([name, segs]) => `<div class="p-row"><h3>${esc(name)}</h3><ol>${segs.map(([a, b, text, run]) => `<li class="${run ? 'run' : 'prep'}" style="grid-column:${a}/${b + 1}"><span class="wk">${esc(P.week.replace('{a}', a).replace('{b}', b))}</span>${esc(text)}</li>`).join('')}</ol></div>`).join('')}
-  </div>
-  <div class="plan-foot"><span class="key"><i class="prep"></i>${esc(P.prep)}</span><span class="key"><i class="run"></i>${esc(P.run)}</span><p>${esc(P.note)}</p></div>
+  <h2>${esc(P.title)}</h2>
+  <ol class="m3">${P.months.map(([m, h, xs]) => `<li><p class="m3-when">${esc(m)}</p><h3>${esc(h)}</h3><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></li>`).join('')}</ol>
+  <p class="m3-note">${esc(P.note)}</p>
 </div></section>`;
 
   const R = t.results;

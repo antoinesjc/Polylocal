@@ -7,13 +7,7 @@ window.PORTAL = (function () {
       plan: t('Strategy', '策略', '策略'), list: t('Buyer list', '買家名單', '买家名单'), linkedin: t('LinkedIn', 'LinkedIn', 'LinkedIn'),
       email: t('Email marketing', '電子報行銷', '邮件营销'), seo: t('SEO', 'SEO', '谷歌 SEO'), ads: t('Paid ads', '廣告投放', '广告投放'),
     },
-    people: [
-      { id: 'lena', name: 'Lena', langs: 'German', does: 'Copy, LinkedIn' },
-      { id: 'marco', name: 'Marco', langs: 'Italian', does: 'SEO, articles' },
-      { id: 'sofie', name: 'Sofie', langs: 'Dutch, German', does: 'Ads, landing pages' },
-    ],
-    clients: [
-      {
+    client: {
         id: 'tools', name: 'Sample Tools', market: t('Germany', '德國', '德国'),
         goal: t('Ten sales meetings with German industrial buyers by the end of April.', '在四月底前，與德國工業買家進行十場商務會議。', '在四月底前，与德国工业买家进行十场商务会议。'),
         plan: [
@@ -36,33 +30,6 @@ window.PORTAL = (function () {
         weeks: ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08'],
         stats: { visits: [38, 41, 55, 72, 96, 124], replies: [0, 0, 2, 5, 9, 14], meetings: [0, 0, 0, 1, 1, 2] },
         report: t('January was about preparation: the audit, the first list and your LinkedIn page. The first enquiries came in the third week. In February we add the German landing page, so that people who hear about you have somewhere to go.', '一月以準備工作為主：市場健檢、第一版名單與 LinkedIn 專頁。第三週收到第一批詢問。二月我們會推出德文到達頁面，讓認識你的人有地方深入了解。', '一月以准备工作为主：市场诊断、第一版名单和 LinkedIn 主页。第三周收到第一批询盘。二月我们会推出德语落地页，让认识你的人有地方深入了解。'),
-      },
-      {
-        id: 'bikes', name: 'Sample Bikes', market: t('Italy', '義大利', '意大利'),
-        goal: t('Find three Italian distributors before the summer.', '在夏季前找到三家義大利經銷商。', '在夏季前找到三家意大利经销商。'),
-        plan: [
-          { id: 'n1', ch: 'plan', due: '2027-02-05', done: true, name: t('Market audit presented', '市場健檢報告', '市场诊断报告') },
-          { id: 'n2', ch: 'list', due: '2027-02-08', done: false, name: t('First list of 80 distributors', '第一版名單：80 家經銷商', '第一版名单：80 家经销商') },
-          { id: 'n3', ch: 'seo', due: '2027-03-05', done: false, name: t('Keyword plan for Italy', '義大利關鍵字規劃', '意大利关键词规划') },
-        ],
-        approvals: [],
-        updates: [{ date: '2027-02-05', ch: 'plan', text: t('We presented the market audit. Northern Italy comes first.', '已完成市場健檢報告，優先從義大利北部開始。', '已完成市场诊断报告，优先从意大利北部开始。') }],
-        weeks: ['2027-01-25', '2027-02-01', '2027-02-08'],
-        stats: { visits: [12, 15, 19], replies: [0, 0, 0], meetings: [0, 0, 0] },
-        report: t('The project started at the end of January. The first full report comes at the end of February.', '專案於一月底啟動，第一份完整報告將於二月底提供。', '项目于一月底启动，第一份完整报告将于二月底提供。'),
-      },
-    ],
-    tasks: [
-      { id: 't1', client: 'tools', ch: 'linkedin', who: 'lena', due: '2027-02-12', state: 'doing', name: 'Write two LinkedIn posts in German', brief: 'For purchasing managers in machine building. One on tolerances, one on delivery times. No slogans.', log: [{ by: 'Polylocal', text: 'Start with the one on delivery times.' }] },
-      { id: 't2', client: 'tools', ch: 'ads', who: 'sofie', due: '2027-02-12', state: 'review', name: 'German landing page, final text', brief: 'One page, one offer: free samples. Keep it under 300 words.', log: [{ by: 'Sofie', text: 'Final version is in the shared folder.' }] },
-      { id: 't3', client: 'tools', ch: 'seo', who: 'lena', due: '2027-02-24', state: 'todo', name: 'Translate five product pages', brief: 'Pages 1 to 5 of the catalogue. Use the keyword list, and ask if a technical term is unclear.', log: [] },
-      { id: 't4', client: 'tools', ch: 'seo', who: '', due: '2027-02-25', state: 'todo', name: 'Translate product pages 6 to 10', brief: 'Same instructions as pages 1 to 5.', log: [] },
-      { id: 't5', client: 'bikes', ch: 'list', who: 'marco', due: '2027-02-08', state: 'doing', name: 'Check contacts for 80 distributors', brief: 'Confirm the company still trades, and find the name of the buyer.', log: [{ by: 'Marco', text: '55 done. Many have changed owner, so it takes longer.' }] },
-      { id: 't6', client: 'bikes', ch: 'seo', who: 'marco', due: '2027-02-26', state: 'todo', name: 'Keyword research for Italy', brief: 'What do bicycle shops and distributors type when they look for parts?', log: [] },
-      { id: 't7', client: 'tools', ch: 'linkedin', who: 'lena', due: '2027-02-04', state: 'done', name: 'Rewrite company page in German', brief: 'Short, factual, no slogans.', log: [] },
-    ],
-    queue: [
-      { id: 'q1', task: 't5', who: 'marco', date: '2027-02-09', text: '55 of 80 distributors checked. 12 were closed or sold, so I am replacing them. I need until Friday.' },
-    ],
+    },
   };
 })();
