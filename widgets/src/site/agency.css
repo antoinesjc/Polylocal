@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .a-form .pl-note{color:var(--ink)}
 .a-form .fine{margin:0;font-size:14px;color:var(--muted)}
 
-:host([data-lang="zh"]) .hero h1{font-size:clamp(36px,3.7vw,60px);line-height:1.2;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+:host([data-lang="zh"]) .hero h1{font-size:clamp(36px,3.7vw,56px);line-height:1.2;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
 :host([data-lang="zh"]) h2{line-height:1.3;letter-spacing:0;font-size:clamp(27px,3.3vw,46px);word-break:keep-all;overflow-wrap:anywhere}
 :host([data-lang="zh"]) .team h2{font-size:clamp(36px,5vw,72px);line-height:1.22}
 :host([data-lang="zh"]) .hero-lead{line-height:1.85}
@@ -245,5 +245,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* the travelling line (agency-trail.js): above the section backgrounds, behind the content */
 :host{position:relative;isolation:isolate}
 .trail{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
-.trail path{fill:none;stroke-linecap:round}
+.trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}.trail circle{stroke:#fff}
+:host>section{position:static!important}
 section:not(.hero)>*,article>*{position:relative;z-index:1}

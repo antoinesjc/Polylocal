@@ -67,10 +67,15 @@
   seen.observe(box.querySelector('.s-line'));
 })();
 
-// The travelling line: one line that runs down the page as the visitor scrolls, as in the Polylocal posts.
-// It is drawn above the section backgrounds and behind the content. It runs in the side margins, crosses the
-// page in the empty space between sections, loops, goes round the photos marked data-orbit, and ends at the
-// form or button that closes the page. On narrow screens it leaves the page at one edge and comes back.
+// The travelling line: one line that flows down the page as the visitor scrolls, as in the Polylocal posts.
+// It is drawn above the section backgrounds and behind the content. It comes in from the edge of the page,
+// wanders down the side margins, swings across in waves and loops through the empty space between sections,
+// goes round the photos marked data-orbit, and ends at the form or button that closes the page.
+// On narrow screens it leaves the page at one edge and comes back.
+//
+// 1. route()  collects a rough route as many small points   2. soften() melts every corner into a flowing curve
+// 3. the curve is drawn in short pieces, so only the piece under the dot is redrawn while scrolling
+// 4. the dot follows the scroll position on a soft spring, so it speeds up and slows down gradually
 (function () {
   var main = document.querySelector('main.pl-agency');
   if (!main || !window.ResizeObserver) return;
@@ -81,12 +86,13 @@
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   var svg = el('svg', { class: 'trail', 'aria-hidden': 'true' });
   var grad = el('linearGradient', { id: 'trail-ink', gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0 }, el('defs', {}, svg));
-  var line = el('path', { stroke: 'url(#trail-ink)' }, svg);
-  var tail = el('circle', { 'stroke-width': 4 }, svg);
-  var head = el('circle', { 'stroke-width': 4 }, svg);
+  var ink = el('g', { stroke: 'url(#trail-ink)' }, svg);
+  var head = el('circle', {}, svg);
   main.insertBefore(svg, main.firstChild);
 
-  var L = 0, reach = [], STEP = 14, zones = [], endY = 0, cur = 0, want = 0, raf = 0, last = 0;
+  var STEP = 8, PIECE = 50, GRID = 16; // px between points, points per piece, px between scroll samples
+  var pts = [], L = 0, pieces = [], ahead = [], zones = [], endY = 0;
+  var cur = 0, want = 0, speed = 0, raf = 0, last = 0, shown = -1, ready = false;
 
   function dark(sec) {
     var c = getComputedStyle(sec), m = /rgba?\((\d+), (\d+), (\d+)/.exec(c.backgroundImage !== 'none' ? c.backgroundImage : c.backgroundColor);
@@ -94,135 +100,222 @@
   }
   function pad(e, side) { return e ? parseFloat(getComputedStyle(e)['padding' + side]) || 0 : 0; }
 
-  function build() {
-    var o = main.getBoundingClientRect(), W = o.width, H = o.height;
-    function box(e) { var r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, w: r.width, h: r.height, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; }
-    var small = W < 760, width = small ? 4 : 6, dot = small ? 7 : 10;
-    var margin = Math.max(0, (W - 1296) / 2) + 32;
-    var off = margin < 60; // no room beside the text: travel just outside the page
-    var side = { l: off ? -16 : Math.max(26, margin - 62), r: 0 }; side.r = W - side.l;
-    var P = [], x = side.r, begun = false;
-    function at(px, py, dx, dy) { P.push([px, py, dx, dy]); }
-    function cross(to, y, room, loop) {
-      var s = to > x ? 1 : -1, d = Math.abs(to - x), c = Math.min(64, d / 3, Math.max(24, room * 0.45)), a = Math.min(22, room * 0.12);
-      at(x, y - a - c, 0, 1); at(x + s * c, y - a, s, 0);
-      if (loop) {
-        // the line dips a little, climbs round a full circle and carries on
-        var r = Math.min(small ? 24 : 44, room * 0.2), m = x + s * d * loop, b = y + r;
-        at(m, b, s, 0); at(m + s * r, b - r, 0, -1); at(m, b - 2 * r, -s, 0); at(m - s * r * 0.94, b - r, 0, 1); at(m + s * r * 1.9, b + r * 0.25, s, 0);
+  // Gaussian blur of a list of numbers; the ends are held.
+  function blur(a, s) {
+    var n = Math.ceil(s * 3), w = [], sum = 0, i, j, out = new Array(a.length);
+    for (j = -n; j <= n; j += 1) { w.push(Math.exp(-j * j / (2 * s * s))); sum += w[j + n]; }
+    for (i = 0; i < a.length; i += 1) { var t = 0; for (j = -n; j <= n; j += 1) t += a[Math.max(0, Math.min(a.length - 1, i + j))] * w[j + n]; out[i] = t / sum; }
+    return out;
+  }
+  function even(p, step) { // same curve, points at equal distances
+    var out = [p[0]], left = step;
+    for (var i = 1; i < p.length; i += 1) {
+      var a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), at = left;
+      while (at <= d) { out.push([a[0] + (b[0] - a[0]) * at / d, a[1] + (b[1] - a[1]) * at / d]); at += step; }
+      left = at - d;
+    }
+    return out;
+  }
+  function soften(p, s) {
+    p = even(p, STEP);
+    var x = blur(p.map(function (q) { return q[0]; }), s / STEP), y = blur(p.map(function (q) { return q[1]; }), s / STEP);
+    return even(x.map(function (v, i) { return [v, y[i]]; }), STEP);
+  }
+
+  function route(W, H, box) {
+    var small = W < 760, margin = Math.max(0, (W - 1296) / 2) + 32, off = margin < 60;
+    var side = { l: off ? -26 : margin * 0.42 }; side.r = W - side.l;
+    var sway = off ? 0 : Math.min(86, margin * 0.36); // how far it wanders in the side margins
+    var Q = [], x = 0, y = 0, dx = 0, dy = 1, turn = 0;
+    function put(px, py) { Q.push([px, py]); x = px; y = py; }
+    function to(px, py, ex, ey) { // curve to a point, arriving in direction (ex, ey)
+      var vx = px - x, vy = py - y, k = Math.abs(dx * ex + dy * ey) > 0.9 ? 0.45 : 0.55;
+      var h1 = Math.max(6, Math.abs(vx * dx + vy * dy) * k), h2 = Math.max(6, Math.abs(vx * ex + vy * ey) * k);
+      var a = [x, y], b = [x + dx * h1, y + dy * h1], c = [px - ex * h2, py - ey * h2];
+      for (var i = 1; i <= 40; i += 1) { var t = i / 40, u = 1 - t; put(u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * px, u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * py); }
+      dx = ex; dy = ey;
+    }
+    function down(y2) { // wander down the margin
+      var x0 = x, y0 = y, len = y2 - y0; if (len < 8) return;
+      var n = Math.max(1, Math.round(len / 460)), A = sway * Math.min(1, len / 420), f = turn % 2 ? 1 : -1, N = Math.ceil(len / 10); turn += 1;
+      for (var i = 1; i <= N; i += 1) {
+        var t = i / N, e = Math.min(1, Math.sin(Math.PI * t) * 1.8);
+        put(x0 + f * A * e * (0.95 * Math.sin(Math.PI * n * t) + 0.16 * Math.sin(Math.PI * (n * 1.63) * t + 0.6)), y0 + len * t);
       }
-      at(to - s * c, y + a, s, 0); at(to, y + a + c, 0, 1); x = to;
+      dx = 0; dy = 1;
     }
-    var B = secs.map(box);
-    var flat = function (s) { return s.matches('.x-split,.x-strip'); };
+    function swing(x2, y2, amp, loops) { // wander across the page
+      var x0 = x, y0 = y, s = x2 > x0 ? 1 : -1, d = Math.abs(x2 - x0), n = small ? 1 : Math.max(1, Math.round(d / 640) / 2 + 0.5), f = turn % 2 ? 1 : -1, N = Math.ceil(d / 10), line = [], i; turn += 1;
+      for (i = 0; i <= N; i += 1) {
+        var t = i / N, e = Math.min(1, Math.sin(Math.PI * t) * 1.5), ease = t * t * (3 - 2 * t);
+        line.push([x0 + (x2 - x0) * t, y0 + (y2 - y0) * ease + f * amp * e * (1 * Math.sin(2 * Math.PI * n * t) + 0.14 * Math.sin(2 * Math.PI * n * 1.7 * t + 1.1))]);
+      }
+      var spots = (loops || []).map(function (q) { // a loop starts where the wave is lowest, near the wanted spot
+        var a = Math.floor(N * Math.max(0.12, q[0] - 0.2)), b = Math.ceil(N * Math.min(0.88, q[0] + 0.2)), best = a;
+        for (var j = a; j <= b; j += 1) if (line[j][1] > line[best][1]) best = j;
+        return [best, q[1]];
+      });
+      for (i = 0; i <= N; i += 1) {
+        var q = spots.filter(function (v) { return v[0] - Math.round(v[1] * 0.085) === i; })[0];
+        if (!q) { put(line[i][0], line[i][1]); continue; }
+        // a curl: the line keeps moving forward while it turns, so it crosses itself like handwriting
+        var r = q[1], m = Math.round(r * 0.085) * 2;
+        for (var a = 0; a <= 60; a += 1) {
+          var th = a / 60 * 2 * Math.PI, at = Math.min(N - 1.001, i + m * a / 60), k = Math.floor(at), u = at - k;
+          put(line[k][0] + (line[k + 1][0] - line[k][0]) * u + s * r * Math.sin(th), line[k][1] + (line[k + 1][1] - line[k][1]) * u - r * 1.08 * (1 - Math.cos(th)));
+        }
+        i += m;
+      }
+      dx = s; dy = 0;
+    }
+    function cross(x2, yc, room, loops) { // from one margin to the other, through free space
+      var s = x2 > x ? 1 : -1, d = Math.abs(x2 - x), c = Math.min(110, d / 3, Math.max(26, room * 0.5)), lean = Math.min(26, room * 0.1);
+      down(yc - lean - c); to(x + s * c, yc - lean, s, 0);
+      swing(x2 - s * c, yc + lean, Math.min(small ? 22 : 58, room * 0.2), loops);
+      to(x2, yc + lean + c, 0, 1);
+    }
+
+    var B = secs.map(box), n = 0;
+    function flat(s) { return s.matches('.x-split,.x-strip'); }
     function gap(i) { // free space between section i and the next one
-      var up = flat(secs[i]) || secs[i].querySelector('.x-pair') ? 0 : pad(secs[i].lastElementChild, 'Bottom');
-      if (secs[i].matches('.x-article')) up = pad(secs[i].querySelector('.x-prose'), 'Bottom');
-      if (secs[i].matches('.x-portal,.x-case,.x-mz')) up = 0;
-      if (secs[i].matches('.results')) up = small ? 70 : 100;
-      if (secs[i].matches('.hero')) up = 40;
-      var dn = flat(secs[i + 1]) ? 0 : pad(secs[i + 1].firstElementChild, 'Top');
-      return { y: B[i].b + (dn - up) / 2, room: up + dn };
+      var s = secs[i], next = secs[i + 1];
+      var up = flat(s) || s.querySelector('.x-pair') ? 0 : pad(s.lastElementChild, 'Bottom');
+      if (s.matches('.x-article')) up = pad(s.querySelector('.x-prose'), 'Bottom');
+      if (s.matches('.x-portal,.x-case,.x-mz')) up = 0;
+      if (s.matches('.results')) up = small ? 70 : 100;
+      if (s.matches('.hero')) up = small ? 16 : 76;
+      if (up && !/, 0\)$|transparent/.test(getComputedStyle(s.lastElementChild).backgroundColor)) up = 0; // it would hide the line
+      var dn = flat(next) ? 0 : pad(next.firstElementChild, 'Top');
+      return { y: B[i].b + (dn - up) / 2, room: up + dn, up: up, dn: dn };
     }
-    // start
-    var pin = secs[0].querySelector('.pin.below circle');
-    if (pin) {
-      var p = box(pin), run = Math.min(small ? 70 : 120, W * 0.2);
-      at(p.x, p.y, 1, 0); x = p.x + run; at(x, p.y + run * 0.9, 0, 1);
-    } else if (secs[0].matches('.x-article')) {
-      var c0 = box(secs[0].querySelector('.x-cover')); at(x, c0.b + 70, 0, 1);
+    function curls(room, k) { // which loops fit, never the same twice in a row
+      if (room < 150) return [];
+      var r = Math.min(small ? 32 : 72, room * 0.27);
+      return small ? [[0.5, r]] : [[[0.3, r]], [[0.66, r * 0.8]], [[0.4, r * 0.72], [0.74, r]], []][k % 4];
+    }
+
+    // It flows in from outside the page.
+    if (secs[0].matches('.x-article')) {
+      var c0 = box(secs[0].querySelector('.x-cover'));
+      put(W + 60, c0.b - 30); dx = -1; dy = 0; to(side.r, c0.b + 110, 0, 1);
     } else {
-      var g0 = gap(0); x = margin + 10; // a dot on the left, then straight across under the first section
-      at(x, g0.y - 8, 1, 0); at(side.r - 64, g0.y + 8, 1, 0); at(side.r, g0.y + 72, 0, 1); x = side.r; begun = true;
+      var g0 = gap(0), y1 = B[0].b - g0.up * (secs[0].matches('.hero') ? 0.85 : 0.5) + (g0.up ? 0 : 24), y2 = B[0].b + (g0.dn ? g0.dn * 0.6 : -g0.up * 0.3), c1 = Math.min(110, W * 0.2, g0.room * 0.6);
+      put(-60, y1); dx = 1; dy = 0;
+      swing(side.r - c1, y2, Math.min(small ? 16 : 46, g0.room * 0.17), g0.room > 150 && !small ? [[0.7, Math.min(62, g0.room * 0.27)]] : []);
+      to(side.r, y2 + c1, 0, 1);
     }
-    var n = 0, done = false;
     for (var i = 0; i < secs.length; i += 1) {
       var s = secs[i], orbits = s.querySelectorAll('[data-orbit]'), rows = s.querySelectorAll('.x-row');
       if (orbits.length === 2) {
-        var a = box(orbits[0]), b = box(orbits[1]), k = small ? 16 : 26, ra = a.w / 2 + k, rb = b.w / 2 + k, t = a.y - ra;
-        if (x < W / 2) cross(side.r, B[i].t + 40, 80, 0);
-        at(x, t - 64, 0, 1); at(x - 64, t - 4, -1, 0); at(a.x, t, -1, 0); at(a.x - ra, a.y, 0, 1); at(a.x, a.y + ra, 1, 0);
+        var a = box(orbits[0]), b = box(orbits[1]), k = small ? 18 : 36, ra = a.w / 2 + k, rb = b.w / 2 + k, t = a.y - ra;
+        if (x < W / 2) cross(side.r, B[i].t + (small ? 40 : 60), small ? 80 : 150, []);
+        var c2 = small ? 40 : 84;
+        down(t - c2); to(x - c2, t + 4, -1, 0);
+        if (small) to(a.x, t, -1, 0); else swing(a.x + 40, t - 2, 15, []);
+        to(a.x - ra, a.y, 0, 1); to(a.x, a.y + ra, 1, 0);
         if (small) { // the text sits between the two photos: leave the page and come back
-          at(W - 30, a.y + ra + 6, 1, 0); at(W + 16, a.y + ra + 40, 0, 1); at(W + 16, b.y - rb - 40, 0, 1); at(W - 20, b.y - rb - 6, -1, 0); at(b.x, b.y - rb, -1, 0); at(b.x - rb, b.y, 0, 1); at(b.x, b.y + rb, 1, 0); at(W + 16, b.y + rb + 40, 0, 1);
-        } else { at(b.x, b.y - rb, 1, 0); at(b.x + rb, b.y, 0, 1); at(side.r, b.b + 60, 0, 1); }
-        x = small ? W + 16 : side.r;
+          to(W + 26, a.y + ra + 34, 0, 1); down(b.y - rb - 34); to(b.x, b.y - rb, -1, 0); to(b.x - rb, b.y, 0, 1); to(b.x, b.y + rb, 1, 0); to(W + 26, b.y + rb + 34, 0, 1);
+        } else { to(b.x, b.y - rb, 1, 0); to(b.x + rb, b.y, 0, 1); to(side.r, b.b + 70, 0, 1); }
       }
-      for (var j = 1; j < rows.length; j += 1) { var q = box(rows[j]), w = q.t - box(rows[j - 1]).b; cross(x > W / 2 ? side.l : side.r, q.t - w / 2, w, 0); }
-      if (i === secs.length - 1) break;
-      if (!i && begun) continue;
+      for (var j = 1; j < rows.length; j += 1) { var q = box(rows[j]), w = q.t - box(rows[j - 1]).b; cross(x > W / 2 ? side.l : side.r, q.t - w / 2, w, []); }
+      if (i === secs.length - 1) { down(H - 70); break; }
+      if (!i && !s.matches('.x-article')) continue;
       var g = gap(i), next = secs[i + 1];
       if (next.matches('.audit') && next.querySelector('.a-form')) { // last stop: the form
         var f = box(next.querySelector('.a-form'));
-        if (f.l > W * 0.35) { cross(f.l - 40, B[i + 1].t + 4, 110, 0); at(f.l - 40, f.t + 24, 0, 1); at(f.l - 4, f.t + 62, 1, 0); }
-        else { if (x < W / 2) cross(side.r, g.y, g.room, 0); at(x, f.t - 80, 0, 1); at(W * 0.5, f.t - 36, -1, 0); }
-        done = true; break;
+        if (f.l > W * 0.35) { cross(f.l - 46, B[i + 1].t + 2, 120, []); to(f.l - 20, f.t + 78, 0.6, 0.8); }
+        else { if (x < W / 2) cross(side.r, g.y, g.room, []); down(f.t - 90); to(W * 0.5, f.t - 38, -1, 0); }
+        break;
       }
       if (next.matches('.x-band')) { // last stop: the button
-        var z = box(next.querySelector('.b')), stop = 24, ex = z.x;
-        var top = B[i + 1].t + 50;
-        if (small) { if (x < W / 2) cross(side.r, g.y, g.room, 0); at(x, z.t - 74, 0, 1); at(z.x, z.t - 34, -1, 0); }
-        else { var dir = ex > x ? 1 : -1; at(x, top - 60, 0, 1); at(x + dir * 40, top, dir, 0); at(ex - dir * 60, top + 4, dir, 0); at(ex, z.t - stop, 0, 1); }
-        done = true; break;
+        var z = box(next.querySelector('.b'));
+        if (small) { if (x < W / 2) cross(side.r, g.y, g.room, []); down(z.t - 84); to(z.x, z.t - 36, -1, 0); }
+        else {
+          var top = B[i + 1].t + 44, dir = z.x > x ? 1 : -1, far = Math.abs(z.x - x) > 400;
+          down(top - 80); to(x + dir * (far ? 90 : 40), top, dir, 0);
+          if (far) swing(z.x - dir * 90, top - 4, 20, []);
+          to(z.x, z.t - 30, 0, 1);
+        }
+        break;
       }
       if (next.querySelector('[data-orbit]') && x > W / 2) continue;
-      if (g.room >= 84) { n += 1; cross(x > W / 2 ? side.l : side.r, g.y, g.room, g.room > 150 && n % 2 === 0 ? (n % 4 ? 0.36 : 0.44) : 0); }
+      if (g.room >= 84) { cross(x > W / 2 ? side.l : side.r, g.y, g.room, curls(g.room, n)); n += 1; }
     }
-    if (!done) at(x, H - 60, 0, 1);
+    return Q;
+  }
 
-    // smooth curve through the points
-    var d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
-    for (i = 1; i < P.length; i += 1) {
-      var u = P[i - 1], v = P[i], ex1 = v[0] - u[0], ey1 = v[1] - u[1], same = Math.abs(u[2] * v[2] + u[3] * v[3]) > 0.9 ? 0.45 : 0.55;
-      var h1 = Math.max(6, Math.abs(ex1 * u[2] + ey1 * u[3]) * same), h2 = Math.max(6, Math.abs(ex1 * v[2] + ey1 * v[3]) * same);
-      d += 'C' + [u[0] + u[2] * h1, u[1] + u[3] * h1, v[0] - v[2] * h2, v[1] - v[3] * h2, v[0], v[1]].map(function (q) { return q.toFixed(1); }).join(' ');
+  function build() {
+    var o = main.getBoundingClientRect(), W = o.width, H = o.height, small = W < 760;
+    var Q = route(W, H, function (e) { var r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, w: r.width, h: r.height, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; });
+    pts = soften(Q, small ? 16 : 38); L = (pts.length - 1) * STEP;
+
+    ink.textContent = ''; pieces = []; shown = -1;
+    ink.setAttribute('stroke-width', small ? 8 : 13);
+    head.setAttribute('r', small ? 10 : 16); head.setAttribute('stroke-width', small ? 4 : 6);
+    for (var i = 0; i < pts.length - 1; i += PIECE) {
+      var d = 'M' + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2);
+      for (var j = i; j < Math.min(i + PIECE, pts.length - 1); j += 1) {
+        var p0 = pts[Math.max(0, j - 1)], p1 = pts[j], p2 = pts[j + 1], p3 = pts[Math.min(pts.length - 1, j + 2)];
+        d += 'C' + [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]].map(function (v) { return v.toFixed(2); }).join(' ');
+      }
+      var e = el('path', { d: d, visibility: 'hidden' }, ink);
+      pieces.push({ e: e, from: i * STEP, size: (Math.min(i + PIECE, pts.length - 1) - i) * STEP, len: e.getTotalLength() });
     }
-    line.setAttribute('d', d); line.setAttribute('stroke-width', width);
-    var part = L ? cur / L : 0;
-    L = line.getTotalLength(); cur = part * L;
-    reach = []; var far = 0;
-    for (var len = 0; len <= L; len += STEP) { far = Math.max(far, line.getPointAtLength(len).y); reach.push(far); }
-    endY = far;
-    line.style.strokeDasharray = L + ' ' + (L + 50);
+    // How far the line should be for each height on the page. Blurred, so that a sideways stretch is not a sudden jump.
+    var far = 0, n = 0; endY = 0; pts.forEach(function (p) { endY = Math.max(endY, p[1]); });
+    ahead = [];
+    for (var y = 0; y <= endY + 400; y += GRID) { while (n < pts.length && Math.max(far, pts[n][1]) <= y) { far = Math.max(far, pts[n][1]); n += 1; } ahead.push(Math.max(0, n - 1) * STEP); }
+    ahead = blur(ahead, 105 / GRID);
+
     // white on dark sections, slate on light ones
-    while (grad.firstChild) grad.removeChild(grad.firstChild);
-    grad.setAttribute('y2', H);
-    zones = secs.map(function (s, k) { return { b: B[k].b, dark: dark(s) }; });
+    grad.textContent = ''; grad.setAttribute('y2', H);
+    zones = secs.map(function (s) { return { b: s.getBoundingClientRect().bottom - o.top, dark: dark(s) }; });
     zones.forEach(function (z, k) {
       var c = z.dark ? '#fff' : '#6F8791';
       el('stop', { offset: k ? zones[k - 1].b / H : 0, 'stop-color': c }, grad); el('stop', { offset: z.b / H, 'stop-color': c }, grad);
     });
-    [tail, head].forEach(function (c) { c.setAttribute('r', dot); });
-    place(tail, line.getPointAtLength(0));
-    aim(); paint();
-  }
-  function place(c, p) {
-    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
-    var z = zones.filter(function (q) { return p.y < q.b; })[0] || zones[zones.length - 1];
-    c.setAttribute('fill', z.dark ? '#A9CADB' : '#B57A72'); c.setAttribute('stroke', '#fff');
+    var behind = want - cur; aim();
+    cur = ready ? Math.max(0, Math.min(L, want - behind)) : 0; ready = true;
+    if (still) cur = want = L;
+    paint();
   }
   function aim() {
-    if (still) { want = cur = L; return; }
+    if (still) { want = L; return; }
     var max = document.documentElement.scrollHeight - innerHeight, y = scrollY;
     var f = y + innerHeight * 0.68 - (main.getBoundingClientRect().top + y);
-    var k = max > 0 ? Math.min(1, Math.max(0, (y / max - 0.86) / 0.13)) : 1; // make sure it arrives before the page ends
-    f = Math.max(f, f + (endY + 1 - f) * k);
-    var lo = 0, hi = reach.length;
-    while (lo < hi) { var m = (lo + hi) >> 1; if (reach[m] <= f) lo = m + 1; else hi = m; }
-    want = lo >= reach.length ? L : Math.max(0, lo - 1) * STEP;
+    var k = max > 0 ? Math.min(1, Math.max(0, (y / max - 0.84) / 0.14)) : 1; // make sure it arrives before the page ends
+    f = Math.max(f, f + (endY + 400 - f) * k * k * (3 - 2 * k));
+    var q = Math.max(0, Math.min(ahead.length - 1.001, f / GRID)), i = Math.floor(q);
+    want = Math.min(L, ahead[i] + (ahead[i + 1] - ahead[i]) * (q - i));
+    if (L - want < 2) want = L;
   }
   function paint() {
-    line.style.strokeDashoffset = L - cur;
-    if (L) place(head, line.getPointAtLength(cur));
+    if (!pieces.length) return;
+    var at = Math.min(pieces.length - 1, Math.floor(cur / (PIECE * STEP))), i;
+    if (at !== shown) {
+      for (i = 0; i < pieces.length; i += 1) if (shown < 0 || (i >= Math.min(at, shown) && i <= Math.max(at, shown))) {
+        pieces[i].e.setAttribute('visibility', i <= at ? 'visible' : 'hidden'); pieces[i].e.style.strokeDasharray = 'none';
+      }
+      shown = at;
+    }
+    var p = pieces[at], part = Math.min(1, (cur - p.from) / p.size);
+    p.e.style.strokeDasharray = part >= 1 ? 'none' : Math.max(0.01, part * p.len).toFixed(2) + ' 9999';
+    var q = Math.min(pts.length - 1.001, cur / STEP), k = Math.floor(q), a = pts[k], b = pts[k + 1], hx = a[0] + (b[0] - a[0]) * (q - k), hy = a[1] + (b[1] - a[1]) * (q - k);
+    var z = zones.filter(function (v) { return hy < v.b; })[0] || zones[zones.length - 1];
+    head.setAttribute('cx', hx.toFixed(2)); head.setAttribute('cy', hy.toFixed(2));
+    head.setAttribute('fill', z.dark ? '#A9CADB' : '#B57A72');
   }
   function tick(now) {
-    var dt = Math.min(50, now - last || 16); last = now;
-    cur += (want - cur) * (1 - Math.exp(-dt / 260));
-    if (Math.abs(want - cur) < 0.6) { cur = want; raf = 0; } else raf = requestAnimationFrame(tick);
+    var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)), w = 5.2; last = now; // critically damped spring
+    var gapNow = cur - want, e = Math.exp(-w * dt), b = speed + w * gapNow;
+    cur = want + (gapNow + b * dt) * e; speed = (speed - w * b * dt) * e;
+    cur = Math.max(0, Math.min(L, cur));
+    if (Math.abs(want - cur) < 0.3 && Math.abs(speed) < 4) { cur = want; speed = 0; raf = 0; } else raf = requestAnimationFrame(tick);
     paint();
   }
   function go() { aim(); if (!raf && cur !== want) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   var wait;
-  new ResizeObserver(function () { clearTimeout(wait); wait = setTimeout(function () { build(); go(); }, L ? 90 : 0); }).observe(main);
+  new ResizeObserver(function () { clearTimeout(wait); wait = setTimeout(function () { build(); go(); }, ready ? 120 : 0); }).observe(main);
   addEventListener('scroll', go, { passive: true });
 })();
 
