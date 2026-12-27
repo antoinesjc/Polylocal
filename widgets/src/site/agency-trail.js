@@ -65,6 +65,44 @@
     return even(x2.map(function (v, i) { return [v, y2[i], 0]; }), STEP);
   }
 
+  // Where text and buttons sit on the open page. Text on a card or photo is left out: the line runs behind those.
+  function words(o) {
+    var out = [];
+    main.querySelectorAll('h1,h2,h3,p,li,dt,dd,summary,.b,button,a.x-more,.x-meta,.x-guide>span').forEach(function (e) {
+      if (!e.offsetParent || e.closest(o.width < 760 ? '.trail,.trap,.s-line' : '.trail,.trap') || (e.closest('details:not([open])') && !e.closest('summary'))) return;
+      var solid = e.matches('.b,button');
+      for (var c = e; !solid && c && c !== main && !/^(SECTION|ARTICLE)$/.test(c.tagName); c = c.parentElement) if (!/, 0\)$|transparent/.test(getComputedStyle(c).backgroundColor)) return;
+      var g = document.createRange(); g.selectNodeContents(e);
+      var r = (solid ? e : g).getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) out.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
+    });
+    return out;
+  }
+  // Moves the line away from text and buttons it comes too close to. The push is spread over the neighbouring points, so it stays one smooth curve.
+  function avoid(p, rects, room) {
+    for (var k = 0; k < 14; k += 1) {
+      var mx = [], my = [], hit = false;
+      p.forEach(function (q, i) {
+        mx[i] = 0; my[i] = 0;
+        rects.forEach(function (r) {
+          if (q[1] < r[1] - room || q[1] > r[3] + room || q[0] < r[0] - room || q[0] > r[2] + room) return;
+          var x = Math.max(r[0], Math.min(r[2], q[0])), y = Math.max(r[1], Math.min(r[3], q[1])), vx = q[0] - x, vy = q[1] - y, d = Math.hypot(vx, vy);
+          if (d >= room) return;
+          hit = true;
+          if (d > 0.5) { mx[i] += vx / d * (room - d); my[i] += vy / d * (room - d); return; }
+          var e = [q[0] - r[0], r[2] - q[0], q[1] - r[1], r[3] - q[1]], n = e.indexOf(Math.min.apply(null, e)), go = e[n] + room; // inside: out by the nearest side
+          if (n === 0) mx[i] -= go; else if (n === 1) mx[i] += go; else if (n === 2) my[i] -= go; else my[i] += go;
+        });
+      });
+      if (!hit) break;
+      var sx = blur(mx, 13), sy = blur(my, 13), end = p.length - 1;
+      p = p.map(function (q, i) { var w = Math.min(1, (end - i) / 20) * 1.7; return [q[0] + sx[i] * w, q[1] + sy[i] * w, 0]; });
+    }
+    if (!k) return p; // nothing was in the way
+    var x2 = blur(p.map(function (q) { return q[0]; }), 2), y2 = blur(p.map(function (q) { return q[1]; }), 2);
+    return even(x2.map(function (v, i) { return [v, y2[i], 0]; }), STEP);
+  }
+
   function route(W, H, box) {
     var small = W < 760, margin = Math.max(0, (W - 1296) / 2) + 32, off = margin < 60;
     var side = { l: off ? -26 : margin * 0.42 }; side.r = W - side.l;
@@ -98,7 +136,7 @@
         var a = Math.floor(N * Math.max(0.12, q[0] - 0.2)), b = Math.ceil(N * Math.min(0.88, q[0] + 0.2)), best = a;
         for (var j = a; j <= b; j += 1) if (line[j][1] > line[best][1]) best = j;
         return [best, Math.min(q[1], (line[best][1] - roof) / 1.9)]; // stay below the content above
-      }).filter(function (q) { return q[1] > (small ? 17 : 34); });
+      }).filter(function (q) { return q[1] > (small ? 32 : 50); }); // a small curl would close into a knot
       for (i = 0; i <= N; i += 1) {
         var q = spots.filter(function (v) { return v[0] - Math.round(v[1] * 0.085) === i; })[0];
         if (!q) { put(line[i][0], line[i][1]); continue; }
@@ -148,8 +186,11 @@
       var g0 = gap(0), svc = /\bc([1-5])\b/.exec(secs[0].className), way = secs[0].matches('.hero') ? 0 : svc ? (svc[1] % 2 ? 1 : 4) : secs[0].matches('.x-about') ? 0 : secs[0].matches('.x-mz') ? 3 : secs[0].matches('.x-plain') ? 2 : 1;
       if (way === 0) { // across the space under the title, with a curl
         var y1 = B[0].b - g0.up * (secs[0].matches('.hero') ? 0.85 : 0.5) + (g0.up ? 0 : 24), y2 = B[0].b + (g0.dn ? g0.dn * 0.6 : -g0.up * 0.3), c1 = Math.min(110, W * 0.2, g0.room * 0.6);
+        // Keep clear of the last thing in the opening section (buttons, map): the highest point of the wave stays below it.
+        var amp0 = Math.min(small ? 18 : 62, g0.room * 0.23), low = Math.max.apply(null, Array.prototype.map.call(secs[0].querySelectorAll('.actions a,p,h1,.x-pair'), function (e) { return box(e).b; }));
+        y1 = Math.max(y1, low + (small ? 22 : 44) + amp0 * 1.1); y2 = Math.max(y2, y1);
         put(-60, y1); dx = 1; dy = 0;
-        swing(side.r - c1, y2, Math.min(small ? 18 : 62, g0.room * 0.23), g0.room > 150 && !small ? [[0.7, Math.min(74, g0.room * 0.33)]] : []);
+        swing(side.r - c1, y2, amp0, g0.room > 150 && !small ? [[0.7, Math.min(74, g0.room * 0.33)]] : []);
         to(side.r, y2 + c1, 0, 1);
       } else if (way === 3) { // from the right, into the left margin
         var y3 = B[0].b + g0.dn * 0.45, c3 = Math.min(90, W * 0.2);
@@ -207,7 +248,7 @@
   function build() {
     var o = main.getBoundingClientRect(), W = o.width, H = o.height, small = W < 760;
     var Q = route(W, H, function (e) { var r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, w: r.width, h: r.height, x: (r.left + r.right) / 2 - o.left, y: (r.top + r.bottom) / 2 - o.top }; });
-    pts = soften(Q); L = (pts.length - 1) * STEP;
+    pts = avoid(soften(Q), words(o), (small ? 5 : 9) + (small ? 10 : 20)); L = (pts.length - 1) * STEP;
 
     ink.textContent = ''; pieces = []; shown = -1;
     bold = small ? 10 : 17; ink.setAttribute('stroke-width', bold);
