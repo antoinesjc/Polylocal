@@ -1,5 +1,6 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour of the service squares: agency-client.js.
+import { auditForm } from './agency-audit.js';
 import { AGENCY, SAMPLE } from './agency-text.js';
 import MAP from './dot-map.js';
 import { serviceArt } from './agency-art.js';
@@ -29,20 +30,6 @@ export function mapSvg(H) {
     <path class="route-base" d="${route}"/><path class="route" d="${route}"/>
     ${pin(bx, by, 0, 50, H.cities.brussels, 'below')}${pin(tx, ty, 20, 8, H.cities.taipei, 'beside')}
   </svg>`;
-}
-
-export function auditForm(lang) {
-  const A = AGENCY[lang].audit; const f = A.f;
-  return `<form class="a-form" data-form="contact" novalidate>
-    <input type="hidden" name="subject" value="${esc(f.subject)}">
-    <label>${esc(f.name)}<input name="name" autocomplete="name" required></label>
-    <label>${esc(f.company)}<input name="company" autocomplete="organization"></label>
-    <label class="full">${esc(f.email)}<input type="email" name="email" autocomplete="email" required></label>
-    <label class="full">${esc(f.message)}<textarea name="message" rows="4" minlength="5" required></textarea></label>
-    <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-    <div class="full send"><button class="b b-main" type="submit">${esc(f.send)}</button><p class="pl-note" role="status"></p></div>
-    <p class="full fine">${esc(A.privacy)}</p>
-  </form>`;
 }
 
 export function agencyHome(lang, href) {
@@ -97,7 +84,7 @@ export function agencyHome(lang, href) {
   const A = t.audit;
   const audit = `<section class="audit" id="audit"><div class="wrap a-grid">
   <div><h2>${esc(A.title)}</h2><p>${esc(A.body)}</p><ul>${A.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>
-  ${auditForm(lang)}
+  ${auditForm(lang, href('/privacy-policy', lang))}
 </div></section>`;
 
   return `${hero}${services}${plan}${results}${team}${audit}`;

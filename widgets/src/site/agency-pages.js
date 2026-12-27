@@ -3,7 +3,8 @@
 import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS, GUIDES } from './agency-pages-text.js';
 import { examples } from './agency-examples.js';
-import { mapSvg, auditForm, lower } from './agency-home.js';
+import { auditForm } from './agency-audit.js';
+import { mapSvg, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (n) => `/assets/agency/${n}.jpg`;
@@ -52,7 +53,7 @@ export function agencyPages(lang, href) {
   // ---- contact
   {
     const t = T.contact;
-    add('/contactus', t.seo, 'speicher', `<section class="audit x-contact"><div class="wrap a-grid"><div><h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p><h2>${esc(t.nextT)}</h2><ol class="x-nextsteps">${t.next.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol></div><div>${auditForm(lang)}<p class="x-direct">${esc(t.direct)} <a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a></p></div></div></section>
+    add('/contactus', t.seo, 'speicher', `<section class="audit x-contact"><div class="wrap a-grid"><div><h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p><h2>${esc(t.nextT)}</h2><ol class="x-nextsteps">${t.next.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol></div><div>${auditForm(lang, to('/privacy-policy'))}<p class="x-direct">${esc(t.direct)} <a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a></p></div></div></section>
 <section class="x-split"><img src="${img('speicher')}" alt="" loading="lazy"><div><h2>${esc(t.faqT)}</h2>${faq(t.faq)}</div></section>`);
   }
 

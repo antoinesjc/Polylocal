@@ -1,4 +1,4 @@
-// polylocal.eu: contact form and newsletter sign-up (sent to the Worker, worker/index.js),
+// polylocal.eu: newsletter sign-up (sent to the Worker, worker/news.js),
 // and closing the mobile menu after a tap.
 (function () {
   var T = window.PL_FORMS || {};
@@ -16,7 +16,6 @@
   document.querySelectorAll('form[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var kind = form.getAttribute('data-form');
       var out = note(form);
       var bad = Array.prototype.find.call(form.querySelectorAll('[required]'), function (f) { return !f.checkValidity(); });
       if (bad) { bad.reportValidity(); bad.focus(); return; }
@@ -25,7 +24,7 @@
       var btn = form.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
       say(out, T.sending || '…');
-      fetch(kind === 'contact' ? '/api/contact' : '/api/subscribe', {
+      fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(data),
@@ -34,7 +33,7 @@
         .then(function (res) {
           if (!res.ok) throw new Error((res.j && res.j.error) || 'error');
           form.reset();
-          say(out, kind === 'contact' ? T.sent : T.subscribed, 'ok');
+          say(out, T.subscribed, 'ok');
         })
         .catch(function () { say(out, T.error, 'err'); })
         .then(function () { if (btn) btn.disabled = false; });

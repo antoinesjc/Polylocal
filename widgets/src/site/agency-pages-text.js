@@ -63,8 +63,8 @@ export const PAGES = {
     },
     contact: {
       seo: ['Contact Polylocal | Free market audit', 'Tell us what you sell and which European market interests you. We come back with a free audit and a 30-minute call.'],
-      h1: 'Find out what stands between you and your next buyer in Europe.', lead: 'Send us a few lines about your product. We study one market for you and explain what we found. It costs nothing, and you can keep the results.',
-      nextT: 'What happens next', next: [['We read your message', 'And ask a question or two if something is unclear.'], ['We study one market', 'Your visibility, your competitors and the way buyers search.'], ['We talk for 30 minutes', 'In Mandarin or English. You get our honest advice, also if it is “not yet”.']],
+      h1: 'Find out what stands between you and your next buyer in Europe.', lead: 'Answer a few questions about your product and your plans. We write a short market report and explain it to you. It costs nothing, and you keep the report.',
+      nextT: 'What happens next', next: [['We read your answers', 'And ask a question or two if something is unclear.'], ['We write your report', 'Your visibility, your competitors and the way buyers search, for one market.'], ['We talk for 30 minutes', 'In Mandarin or English. You get our honest advice, also if it is “not yet”.']],
       direct: 'Prefer email?', faqT: 'Before you write',
       faq: [['Is the audit really free?', 'Yes. You decide afterwards if you want to go further.'], ['What does it cost to work with you?', 'It depends on the channels and the number of markets. After the audit you get a written proposal with the price, so you know the cost before you decide.'], ['Which countries do you cover?', 'All of Europe. We suggest starting with one country and doing it well.'], ['Do we have to speak English?', 'No. You can work with us entirely in Chinese, in traditional or simplified characters.']],
     },
@@ -158,8 +158,8 @@ export const PAGES = {
     },
     contact: {
       seo: ['聯絡 Polylocal | 免費市場健檢', '告訴我們你的產品與感興趣的歐洲市場，我們提供免費健檢與 30 分鐘線上說明。'],
-      h1: '看看你和\u200b下一個歐洲買家之間，\u200b差了什麼。', lead: '用幾句話介紹你的產品。我們替你研究一個市場，並說明發現了什麼。不收費，結果也歸你所有。',
-      nextT: '接下來會怎麼進行', next: [['我們讀你的訊息', '如果有不清楚的地方，會先問一兩個問題。'], ['我們研究一個市場', '你的能見度、競爭對手，以及買家的搜尋方式。'], ['我們談 30 分鐘', '用中文或英文。我們會誠實建議，包括「現在還不是時候」。']],
+      h1: '看看你和\u200b下一個歐洲買家之間，\u200b差了什麼。', lead: '回答幾個關於產品與計畫的問題，我們會準備一份簡短的市場報告並為你說明。不收費，報告也歸你所有。',
+      nextT: '接下來會怎麼進行', next: [['我們看你的回答', '如果有不清楚的地方，會先問一兩個問題。'], ['我們準備報告', '針對一個市場：你的能見度、競爭對手，以及買家的搜尋方式。'], ['我們談 30 分鐘', '用中文或英文。我們會誠實建議，包括「現在還不是時候」。']],
       direct: '想直接寫信？', faqT: '聯絡之前',
       faq: [['健檢真的免費嗎？', '是的。看完結果後，再決定要不要繼續。'], ['合作費用是多少？', '取決於管道與市場數量。健檢後你會收到附上價格的書面提案，決定之前就知道費用。'], ['你們服務哪些國家？', '整個歐洲。我們建議先把一個國家做好。'], ['一定要用英文嗎？', '不用。全程都可以用中文合作，繁體或簡體都行。']],
     },
@@ -254,8 +254,8 @@ PAGES['zh-CN'] = {
     },
     contact: {
       seo: ['联系 Polylocal | 免费市场诊断', '告诉我们你的产品和感兴趣的欧洲市场，我们提供免费诊断和 30 分钟线上讲解。'],
-      h1: '看看你和\u200b下一个欧洲买家之间，\u200b差了什么。', lead: '用几句话介绍你的产品。我们替你研究一个市场，并说明发现了什么。不收费，结果也归你所有。',
-      nextT: '接下来会怎么进行', next: [['我们读你的留言', '如果有不清楚的地方，会先问一两个问题。'], ['我们研究一个市场', '你的可见度、竞争对手，以及买家的搜索方式。'], ['我们谈 30 分钟', '用中文或英语。我们会诚实建议，包括“现在还不是时候”。']],
+      h1: '看看你和\u200b下一个欧洲买家之间，\u200b差了什么。', lead: '回答几个关于产品和计划的问题，我们会准备一份简短的市场报告并为你讲解。不收费，报告也归你所有。',
+      nextT: '接下来会怎么进行', next: [['我们看你的回答', '如果有不清楚的地方，会先问一两个问题。'], ['我们准备报告', '针对一个市场：你的可见度、竞争对手，以及买家的搜索方式。'], ['我们谈 30 分钟', '用中文或英语。我们会诚实建议，包括“现在还不是时候”。']],
       direct: '想直接发邮件？', faqT: '联系之前',
       faq: [['诊断真的免费吗？', '是的。看完结果后，再决定要不要继续。'], ['合作费用是多少？', '取决于渠道和市场数量。诊断后你会收到附上价格的书面方案，决定之前就知道费用。'], ['你们服务哪些国家？', '整个欧洲。我们建议先把一个国家做好。'], ['一定要用英语吗？', '不用。全程都可以用中文合作，繁体或简体都行。']],
     },

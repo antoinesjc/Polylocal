@@ -1,29 +1,12 @@
 // polylocal.eu Worker: the forms API, old Odoo addresses, and keeping test hosts out of search engines.
 // Everything else is served from ./site.
 
-import { portalApi, guard } from './portal.js';
+import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
+import { audit } from './audit.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-
-const clean = (v, n) => String(v ?? '').trim().slice(0, n);
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-async function contact(request, env) {
-  let d;
-  try { d = await request.json(); } catch { return json({ ok: false, error: 'Invalid request' }, 400); }
-  if (d.website) return json({ ok: true }); // spam trap
-  const row = {
-    name: clean(d.name, 120), company: clean(d.company, 160), email: clean(d.email, 200), phone: clean(d.phone, 60),
-    subject: clean(d.subject, 200), message: clean(d.message, 5000), lang: clean(d.lang, 10), page: clean(d.page, 300),
-  };
-  if (!row.name || !EMAIL.test(row.email) || !row.subject || row.message.length < 5)
-    return json({ ok: false, error: 'Please add your name, a valid email, a subject and a message.' }, 400);
-  await env.DB.prepare('INSERT INTO messages (lang,name,company,email,phone,subject,message,page,country) VALUES (?,?,?,?,?,?,?,?,?)')
-    .bind(row.lang, row.name, row.company, row.email, row.phone, row.subject, row.message, row.page, request.cf?.country || '').run();
-  return json({ ok: true });
-}
 
 // Old Odoo addresses that have no page of their own on the new site (English path, without /zh_TW).
 // Only used when no file matches, so the case studies and event pages keep their own addresses.
@@ -60,9 +43,9 @@ async function route(request, env, url, indexed, ctx) {
     const body = indexed ? 'User-agent: *\nAllow: /\n\nSitemap: https://polylocal.eu/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
-  if (p === '/api/contact' || p === '/api/subscribe') {
+  if (p === '/api/audit' || p === '/api/subscribe') {
     if (request.method !== 'POST') return json({ ok: false, error: 'Use POST' }, 405);
-    try { return p === '/api/contact' ? await contact(request, env) : await subscribe(request, env, url); }
+    try { return p === '/api/audit' ? await audit(request, env, ctx, url, send) : await subscribe(request, env, url); }
     catch (e) { return json({ ok: false, error: 'Could not save. Please email contact@polylocal.eu.' }, 500); }
   }
   if (p.startsWith('/api/portal/')) return portalApi(request, env, ctx, url);

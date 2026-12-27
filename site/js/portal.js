@@ -127,7 +127,7 @@
   function pick(id) { return by(S.clients, id) || S.clients[0]; }
   function noClients() { return '<div class="empty-s"><h2>Add your first client</h2><p>Create the company first. Then add its plan, updates and reports, and invite the people who may log in.</p>' + btn('data-dlg="client"', 'New client', 'btn') + '</div>'; }
   function admin() {
-    var q = queue();
+    var q = queue(), fresh = S.audits.filter(function (a) { return a.state === 'new'; }).length;
     var mini = function (xs, none) { return xs.length ? '<ul class="minis">' + xs.map(function (x) { return '<li>' + btn('data-open="' + x.id + '"', x.name) + '<span>' + esc(by(S.clients, x.client_id).name) + ', ' + esc(person(x.who)) + ', due ' + day(x.due) + '</span></li>'; }).join('') + '</ul>' : '<p class="nil">' + none + '</p>'; };
     var body = {
       today: function () {
@@ -168,11 +168,15 @@
           }).join('') + '</div></section>' +
           '<section><h2>Newsletters</h2>' + (S.letters.length ? '<div class="scroll"><table><thead><tr><th>Subject</th><th>Tag</th><th>Status</th><th></th></tr></thead><tbody>' + S.letters.map(function (l) { return '<tr><td>' + btn('data-dlg="letter" data-id="' + l.id + '"', l.subject) + '</td><td>' + tagName(l.lang) + '</td><td>' + (l.state === 'sent' ? 'Sent to ' + l.sent + ', ' + when(l.sent_at) : l.state === 'sending' ? tag('warn', 'Not finished') + ' ' + l.sent + ' sent, ' + l.waiting + ' waiting' : 'Draft') + '</td><td>' + (l.state === 'sending' ? btn('data-moreof="' + l.id + '"', 'Continue sending') : l.state === 'draft' ? btn('data-test="' + l.id + '"', 'Send me a test') + ' ' + btn('data-dlg="post" data-id="' + l.id + '"', 'Send') : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="nil">You have not written a newsletter yet.</p>') + '</section>';
       },
+      audits: function () {
+        return '<div class="intro"><h1>Audit requests</h1><p class="lead"><span>From the free market audit form on the website. Open one and copy the brief, then paste it to Claude to get the market report.</span></p></div>' +
+          (S.audits.length ? '<div class="scroll"><table><thead><tr><th>Company</th><th>Market</th><th>Services</th><th>Budget</th><th>Received</th><th>Status</th></tr></thead><tbody>' + S.audits.map(function (a) { return '<tr><td>' + btn('data-dlg="audit" data-id="' + a.id + '"', a.company) + '</td><td>' + esc(a.markets) + '</td><td>' + esc(a.services) + '</td><td>' + esc(a.budget || 'Not given') + '</td><td>' + when(a.created) + '</td><td>' + (a.state === 'new' ? tag('warn', 'New') : a.state === 'done' ? tag('good', 'Done') : 'In progress') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="nil">No requests yet.</p>');
+      },
       log: function () {
         return '<div class="intro"><h1>Activity</h1><p class="lead">The last 200 logins and changes. Kept for one year.</p></div><div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP address</th></tr></thead><tbody>' + S.log.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.who) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail.slice(0, 70)) + '</td><td>' + esc(l.ip) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       },
     };
-    return shell(S.me.name, { today: 'Today' + (q.length ? ' <em>' + q.length + '</em>' : ''), clients: 'Clients', tasks: 'Tasks', people: 'Freelancers', news: 'Newsletter', log: 'Activity' }, body);
+    return shell(S.me.name, { today: 'Today' + (q.length ? ' <em>' + q.length + '</em>' : ''), clients: 'Clients', tasks: 'Tasks', people: 'Freelancers', audits: 'Audits' + (fresh ? ' <em>' + fresh + '</em>' : ''), news: 'Newsletter', log: 'Activity' }, body);
   }
   var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
   function readers(k) { return S.subs.filter(function (x) { return x.lang === k && x.state === 'on'; }).length; }
@@ -214,6 +218,9 @@
     dialog(id ? 'Edit newsletter' : 'Write a newsletter', 'letter.save', id, field('Send to people tagged', '<select name="lang">' + opts(TAGS, l.lang) + '</select>') + field('Subject', inp('subject', l.subject, REQ + 'maxlength="200"')) + field('Text', area('body', l.body, 14, REQ + 'maxlength="30000"'), true) + '<p class="meta full">Leave an empty line between paragraphs. Start a line with “# ” for a heading or “- ” for a list. Links: [words](https://address). The unsubscribe link is added for you.</p>', 'Save draft'); };
   WIN.post = function (id) { var l = by(S.letters, id), n = readers(l.lang); if (!n) { toast(ERR.no_readers); return; }
     dialog('Send this newsletter?', 'letter.send', id, '<input type="hidden" name="count" value="' + n + '">', 'Send to ' + n + (n > 1 ? ' people' : ' person'), '<p><b>' + esc(l.subject) + '</b></p><p>It goes to everyone tagged ' + tagName(l.lang) + '. This cannot be undone. Send yourself a test first if you have not yet.</p>'); };
+  WIN.audit = function (id) { var a = by(S.audits, id), who = [['Name', a.name], ['Email', a.email], ['Phone, LINE or WeChat', a.contact], ['Language of the call', a.call], ['Filled in', tagName(a.lang) + (a.country ? ', from ' + a.country : '')]].filter(function (r) { return r[1]; });
+    dialog(a.company, 'audit.state', id, field('Status', '<select name="state">' + opts([['new', 'New'], ['doing', 'In progress'], ['done', 'Done']], a.state) + '</select>'), 'Save', '<dl class="qa">' + a.rows.concat(who).map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><p>' + btn('data-brief="' + id + '"', 'Copy the brief for the report', 'btn') + '</p>');
+    $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-del="audit.delete" data-id="' + id + '"', 'Delete', 'link danger')); };
   function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
     if (S.me.role === 'admin') return WIN.task(id);
@@ -244,6 +251,7 @@
     else if (s.dlg) WIN[s.dlg](s.id || '', s.role);
     else if (s.del) { if (s.sure) act(s.del, s.del === 'week.delete' ? { client: V.client, week: s.id } : { id: s.id }, 'Deleted.'); else { s.sure = '1'; b.textContent = 'Sure? Click again'; b.classList.add('danger'); } }
     else if ('csv' in s) csv();
+    else if (s.brief) navigator.clipboard.writeText(by(S.audits, s.brief).brief).then(function () { toast('Copied. Paste it to Claude.'); b.textContent = 'Copied'; }, function () { toast('Your browser did not allow copying.'); });
     else if (s.more) { V.more = s.more; draw(); }
     else if (s.moreof) finish(s.moreof);
     else if (s.test) { b.disabled = true; act('letter.test', { id: s.test }, 'Test sent to your own email address.').then(function () { b.disabled = false; }); }

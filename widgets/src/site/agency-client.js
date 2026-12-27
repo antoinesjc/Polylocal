@@ -66,3 +66,52 @@
   }, { threshold: 0.5 });
   seen.observe(box.querySelector('.s-line'));
 })();
+// Free market audit form: one step at a time, checked before going on, then sent to /api/audit.
+document.querySelectorAll('form[data-audit]').forEach(function (f) {
+  var $ = function (s) { return f.querySelector(s); }, all = function (s, r) { return Array.prototype.slice.call((r || f).querySelectorAll(s)); };
+  var steps = all('[data-step]'), bars = all('.a-bar i'), back = $('[data-back]'), next = $('[data-next]'), send = $('[type="submit"]'), out = $('.a-note'), at = 0;
+  function show(n, move) {
+    at = n;
+    steps.forEach(function (s, i) { s.hidden = i !== n; });
+    bars.forEach(function (b, i) { b.className = i <= n ? 'on' : ''; });
+    back.hidden = n === 0; next.hidden = n === steps.length - 1; send.hidden = !next.hidden; out.textContent = '';
+    if (!move) return;
+    steps[n].focus({ preventScroll: true });
+    if (f.getBoundingClientRect().top < 80) window.scrollBy({ top: f.getBoundingClientRect().top - 96, behavior: 'auto' });
+  }
+  function filled(q) {
+    var i = q.querySelector('input:not([type="radio"]):not([type="checkbox"]),textarea');
+    return i ? !!i.value.trim() && i.checkValidity() : !!q.querySelector('input:checked');
+  }
+  function mark(q, good) { q.classList.toggle('bad', !good); q.querySelector('.q-err').hidden = good; all('input,textarea', q).forEach(function (i) { if (good) i.removeAttribute('aria-invalid'); else i.setAttribute('aria-invalid', 'true'); }); }
+  function check() {
+    var bad = all('[data-need]', steps[at]).filter(function (q) { var good = filled(q); mark(q, good); return !good; });
+    if (bad[0]) bad[0].querySelector('input,textarea').focus();
+    return !bad.length;
+  }
+  function changed(e) { // an error goes away once it is fixed; "not sure" and a real choice exclude each other
+    var i = e.target, q = i.closest('.q');
+    if (i.hasAttribute('data-list') && i.checked) all('input', q).forEach(function (o) { if (o !== i && (o.value === 'unsure') !== (i.value === 'unsure')) o.checked = false; });
+    if (q && q.classList.contains('bad') && filled(q)) mark(q, true);
+  }
+  f.addEventListener('input', changed); f.addEventListener('change', changed);
+  next.addEventListener('click', function () { if (check()) show(at + 1, true); });
+  back.addEventListener('click', function () { show(at - 1, true); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!check()) return;
+    if (at < steps.length - 1) { show(at + 1, true); return; } // Enter in a text field
+    var d = { lang: document.documentElement.lang, page: location.pathname };
+    all('input,textarea').forEach(function (i) {
+      if (i.hasAttribute('data-list')) { d[i.name] = d[i.name] || []; if (i.checked) d[i.name].push(i.value); }
+      else if (i.type !== 'radio' || i.checked) d[i.name] = i.value;
+    });
+    send.disabled = true; out.textContent = '';
+    fetch('/api/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) {
+      if (!r.ok) throw r.status;
+      all('.a-bar,[data-step],.a-nav,.a-note,.fine').forEach(function (x) { x.hidden = true; });
+      var ok = $('.a-done'); ok.hidden = false; ok.focus();
+    }).catch(function (s) { send.disabled = false; out.textContent = f.getAttribute(s === 429 ? 'data-slow' : 'data-fail'); });
+  });
+  f.classList.add('js'); show(0);
+});
