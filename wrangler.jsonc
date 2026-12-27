@@ -25,8 +25,9 @@
     // Portal logins and data, stored in the EU. Tables: migrations/. Login emails need the secret RESEND_API_KEY.
     { "binding": "PORTAL", "database_name": "polylocal-portal", "database_id": "120a6061-0db4-4278-a4ef-bce700e0858c", "migrations_dir": "migrations" }
   ],
-  // Test address while polylocal.eu still runs on Odoo. Add polylocal.eu and www.polylocal.eu here to switch over.
+  // polylocal.eu is the address of the site. new.polylocal.eu was the test address: keep it, sent newsletters link to it to unsubscribe.
   "routes": [
+    { "pattern": "polylocal.eu", "custom_domain": true },
     { "pattern": "new.polylocal.eu", "custom_domain": true }
   ]
 }

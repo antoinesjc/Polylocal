@@ -48,7 +48,7 @@ function legacy(path) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const indexed = (env.INDEXED_HOSTS || '').split(',').map((h) => h.trim()).includes(url.hostname);
+    const indexed = (env.INDEXED_HOSTS || '').split(',').map((h) => h.trim()).includes(url.hostname) || url.hostname === 'www.polylocal.eu';
     const response = await route(request, env, url, indexed, ctx);
     if (indexed) return response;
     const out = new Response(response.body, response);
@@ -73,7 +73,10 @@ async function part(request, asset) {
 
 async function route(request, env, url, indexed, ctx) {
   const p = url.pathname;
-  if (url.hostname === 'www.polylocal.eu') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
+  // www goes to the bare domain. Until 27 Dec 2026 it was the other way round, and browsers may remember that: a visitor who comes
+  // straight back (the cookie says so) gets the page here, instead of being sent round in circles.
+  if (url.hostname === 'www.polylocal.eu' && ['GET', 'HEAD'].includes(request.method) && !p.startsWith('/api/') && !/(?:^|;\s*)pl_www=1/.test(request.headers.get('cookie') || ''))
+    return new Response(null, { status: 301, headers: { location: `https://polylocal.eu${p}${url.search}`, 'set-cookie': 'pl_www=1; Path=/; Max-Age=60; Secure; HttpOnly; SameSite=Lax', 'cache-control': 'no-store' } });
   // Once the site is live (LIVE = "1"), the test address sends visitors on. The API and unsubscribe links in sent emails keep working there.
   if (env.LIVE === '1' && url.hostname === 'new.polylocal.eu' && ['GET', 'HEAD'].includes(request.method) && !p.startsWith('/api/') && p !== '/unsubscribe') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
   if (p === '/robots.txt') {
