@@ -1,6 +1,6 @@
 // Leads, events read from a link, and accounting. Local only, on an empty database: node tests/books.mjs /tmp/dev.log
 // Plays Stripe, Wise and the European Central Bank on port 8797. .dev.vars needs STRIPE_URL, WISE_URL and ECB_URL = http://localhost:8797,
-// STRIPE_KEY_MANDARIN_ZEST=rk_live_test, STRIPE_KEY_SAKURA_ZEST=sk_live_full (a full key: must be refused) and WISE_TOKEN=wise-test.
+// STRIPE_KEY=sk_org_live_test and WISE_TOKEN=wise-test.
 import { readFileSync } from 'node:fs'; import { createServer } from 'node:http'; import { execSync } from 'node:child_process';
 import { readEvent, findDate, findTimes } from '../worker/page.js'; import { check, limits } from '../worker/checks.js'; import { fromWise } from '../worker/books.js';
 const B = 'http://localhost:8799', LOG = process.argv[2]; let bad = 0, n = 0;
@@ -8,12 +8,15 @@ const ok = (name, pass, info = '') => { n += 1; if (!pass) { bad += 1; console.l
 const T = (d) => Date.parse(d) / 1000, today = new Date().toISOString().slice(0, 10), Y = today.slice(0, 4);
 
 // ---- pretend services
-const asked = []; let down = false, wiseNow = 1390.5;
+const asked = []; let down = false, strong = false, wiseNow = 1390.5;
 const ch = (i, d, amount, cur, country, extra = {}) => ({ id: `txn_${i}`, amount, fee: 50, net: amount - 50, currency: cur, created: T(d), type: 'charge', reporting_category: 'charge', description: 'Subscription creation', source: { object: 'charge', id: `ch_${i}`, billing_details: { address: { country } }, payment_method_details: { card: { country: 'BE' } } }, ...extra });
 const all = [ch(9, `${Y}-01-20`, 2500, 'usd', 'US'), { id: 'txn_8', amount: -90000, fee: 0, currency: 'eur', created: T(`${Y}-01-12`), type: 'payout', reporting_category: 'payout', description: 'STRIPE PAYOUT', source: { object: 'payout', id: 'po_1' } }, { id: 'txn_7', amount: -1000, fee: 0, currency: 'eur', created: T(`${Y}-01-11`), type: 'refund', reporting_category: 'refund', description: 'REFUND', source: { object: 'refund', id: 're_1', charge: 'ch_1' } }, { id: 'txn_6', amount: -20, fee: 0, currency: 'eur', created: T(`${Y}-01-10`), type: 'stripe_fee', reporting_category: 'fee', description: 'Billing - Usage Fee', source: null }, ch(5, `${Y}-01-09`, 1500, 'jpy', 'JP'), ch(4, `${Y}-01-08`, 3000, 'eur', null), ch(3, `${Y}-01-07`, 100000, 'eur', 'GB'), ch(2, `${Y}-01-06`, 4000, 'eur', 'EE'), ch(1, `${Y}-01-05`, 5000, 'eur', 'FR')];
 const srv = createServer((q, a) => {
-  const u = new URL(q.url, 'http://x'); asked.push([q.method, u.pathname, q.headers.authorization || '']); const j = (o, s = 200) => { a.writeHead(s, { 'content-type': 'application/json' }); a.end(JSON.stringify(o)); };
+  const u = new URL(q.url, 'http://x'); asked.push([q.method, u.pathname, q.headers.authorization || '', q.headers['stripe-context'] || '', q.headers['stripe-version'] || '']); const j = (o, s = 200) => { a.writeHead(s, { 'content-type': 'application/json' }); a.end(JSON.stringify(o)); };
   if (down && u.pathname.startsWith('/v1')) return j({}, 401);
+  if (u.pathname === '/v1/products') return j({ data: [] }, strong ? 200 : 403);
+  if (u.pathname.startsWith('/v1') && q.headers['stripe-context'] === 'acct_1TPnzV2ZmZG05VO8') return j(u.pathname === '/v1/balance' ? { available: [], pending: [] } : { data: [], has_more: false }); // Bubble Tea Island: empty
+  if (u.pathname.startsWith('/v1') && q.headers['stripe-context'] !== 'acct_1TJeDOFSITwJ0tdS') return j({}, 403); // Sakura Zest: not in the organization
   if (u.pathname === '/v1/balance_transactions') { const i = all.findIndex((t) => t.id === u.searchParams.get('starting_after')) + 1; return j({ data: all.slice(i, i + 4), has_more: i + 4 < all.length }); }
   if (u.pathname === '/v1/balance') return j({ available: [{ amount: 9000, currency: 'eur' }, { amount: 12000, currency: 'usd' }], pending: [{ amount: 1000, currency: 'eur' }] });
   if (u.pathname === '/v2/profiles') return j([{ id: 1, type: 'PERSONAL', fullName: 'Polylocal Owner' }, { id: 2, type: 'BUSINESS', businessName: 'Polylocal OÜ' }]);
@@ -49,12 +52,12 @@ ok('times', findTimes('7pm - 10pm').join() === '19:00,22:00' && findTimes('7 to 
 
 // ---- Stripe and Wise
 r = await act('a', 'books.sync'); let K = r.j.books, row = (i) => K.rows.find((x) => x.id === `stripe:txn_${i}`);
-ok('all pages read', K?.rows.length === all.length, r.s); ok('only GET requests', asked.every((a) => a[0] === 'GET')); ok('full key never used', !asked.some((a) => a[2].includes('sk_live')) && /restricted/.test(K.accounts.find((a) => a.name === 'Sakura Zest').error));
-ok('keys never reach the browser', !/rk_live|sk_live|wise-test/.test(JSON.stringify(r.j))); ok('private Wise profile not read', !asked.some((a) => a[1].includes('/profiles/1/')));
+ok('all pages read', K?.rows.length === all.length, r.s); ok('only GET requests', asked.every((a) => a[0] === 'GET')); ok('every Stripe request names account and version', asked.filter((a) => a[1].startsWith('/v1')).every((a) => a[3].startsWith('acct_') && a[4])); ok('only the three company accounts', new Set(asked.map((a) => a[3]).filter(Boolean)).size === 3);
+ok('keys never reach the browser', !/sk_org|wise-test|acct_/.test(JSON.stringify(r.j))); ok('private Wise profile not read', !asked.some((a) => a[1].includes('/profiles/1/')));
 ok('dollars at the rate before the payment', row(9).eur === Math.round(2500 / 1.6) && row(9).fee_eur === Math.round(50 / 1.6), row(9)); ok('yen has no cents', row(5).amount === 150000 && row(5).eur === 1000, row(5)); ok('refund gets the country of the sale', row(7).country === 'FR'); ok('card country as fallback', row(4).country === 'BE');
 ok('categories', row(1).cat === 'sale' && row(6).cat === 'fees' && row(8).cat === 'transfer'); const flag = (k) => K.flags.find((f) => f.key === k);
 ok('balances', K.owned.some((o) => o.account === 'Mandarin Zest' && o.cur === 'EUR' && o.value === 10000) && K.owned.some((o) => o.account === 'Wise' && o.cur === 'TWD' && o.eur === null)); ok('limits', K.limits.eu === 5000 - 1000 + 3000 && K.limits.ee === 4000 + 7000 && K.limits.uk === 100000, K.limits);
-ok('asks for the bank statement', flag('nowise')); ok('dollars waiting', flag('idle:Mandarin Zest:USD')); ok('UK flagged', flag(`uk:${Y}`)); ok('VAT status asked', flag('vat')); ok('no gap in Stripe key error', flag('sync:Sakura Zest')); ok('sync twice in a row refused', (await act('a', 'books.sync')).s === 429);
+ok('asks for the bank statement', flag('nowise')); ok('dollars waiting', flag('idle:Mandarin Zest:USD')); ok('UK flagged', flag(`uk:${Y}`)); ok('VAT status asked', flag('vat')); ok('one account failing does not stop the others', flag('sync:Sakura Zest') && !flag('sync:Bubble Tea Island')); ok('sync twice in a row refused', (await act('a', 'books.sync')).s === 429);
 const H = '"TransferWise ID",Date,Amount,Currency,Description,"Payment Reference","Running Balance","Exchange From","Exchange To","Exchange Rate","Payer Name","Payee Name","Payee Account Number",Merchant,"Card Last Four Digits","Card Holder Full Name",Attachment,Note,"Total fees"';
 const w = (i, d, a, b, payer, payee, shop, what = 'x') => `${i},${d.split('-').reverse().join('-')},${a},EUR,"${what}",,${b},,,,${payer},"${payee}",,"${shop}",,,,,0`;
 const one = [H, w('CARD-3', `${Y}-01-25`, -20, 1370, '', '', 'Canva'), w('CARD-2', `${Y}-01-22`, -20, 1390, '', '', 'Canva'), w('TRANSFER-2', `${Y}-01-20`, -90, 1410, '', 'Lena, ""L""', '', 'Sent money, thanks'), w('TRANSFER-1', `${Y}-01-14`, 900, 1500, 'STRIPE', '', '')].join('\r\n');
@@ -70,6 +73,8 @@ r = await act('a', 'money.save', { id: hand.id, what: 'Venue', who: 'The Happ', 
 r = await act('a', 'flag.ok', { id: `uk:${Y}`, note: 'Asked, live lessons only' }); K = r.j.books; ok('marked as fine', !flag(`uk:${Y}`) && K.settled.length === 1); ok('a reason is needed', (await act('a', 'flag.ok', { id: 'x', note: '' })).s === 400); r = await act('a', 'flag.ok', { id: 'cat', note: 'x' }); K = r.j.books; ok('real gaps cannot be waved away', flag('gap:EUR') && flag('doc'));
 r = await act('a', 'books.set', { vat: 'none', fy: '12-31', since: `${Y - 1}-06-01` }); K = r.j.books; ok('settings', K.set.vat === 'none' && !flag('vat')); ok('annual report', flag(`report:${Y - 1}`));
 down = true; await new Promise((x) => setTimeout(x, 20500)); r = await act('a', 'books.sync'); K = r.j.books; ok('broken key: old data stays, warning shown', K.rows.length >= all.length + 5 && /refused the key/.test(flag('sync:Mandarin Zest')?.why || '') && K.accounts[0].good > 0);
+
+down = false; strong = true; await new Promise((x) => setTimeout(x, 20500)); r = await act('a', 'books.sync'); K = r.j.books; ok('a key that can do too much is not used', /more than read/.test(flag('sync:Mandarin Zest')?.why || ''));
 
 // ---- others see nothing
 const c = r.j.clients[0].id; await act('a', 'user.save', { email: 'c@test.local', name: 'C', role: 'client', client: c, lang: 'en', active: true }); await act('a', 'user.save', { email: 'f@test.local', name: 'F', role: 'freelancer', lang: 'en', active: true }); await enter('c', 'c@test.local'); await enter('f', 'f@test.local');

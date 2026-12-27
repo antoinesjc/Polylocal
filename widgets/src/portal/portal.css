@@ -197,3 +197,4 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 .box p+.file{margin-top:16px}.file{max-width:420px}code{font-size:14px;overflow-wrap:anywhere}.lines+.acts{margin-top:16px;justify-content:space-between}.acts a{color:var(--deep);font-weight:600}
 @media (max-width:900px){.sums{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.flags>li{grid-template-columns:1fr;gap:8px}.sums{padding:20px 18px;gap:20px}.sums dd{font-size:21px}}
+.how{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.how ol{list-style:decimal;padding-left:22px;max-width:46em}.how li{padding:4px 0 4px 4px}.how a{color:var(--deep);font-weight:600}
