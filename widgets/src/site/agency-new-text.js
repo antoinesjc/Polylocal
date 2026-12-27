@@ -6,7 +6,7 @@ export const NEW = {
   en: {
     how: {
       seo: ['How we work: one plan, one dashboard | Polylocal', 'Every client gets a login to our dashboard, with the plan, the deadlines, the approvals and the results of the campaign.'],
-      h1: 'You never have to ask us where things stand.', lead: 'Every client gets a login to our own dashboard. The plan, the progress and the results are all in one place, in English, 繁體 or 简体.',
+      h1: 'You never have to ask us where things stand.', lead: 'Every client gets a login to our own dashboard. The plan, the progress and the results are all in one place.',
       stepsT: 'From first call to monthly report', steps: [['Audit', 'You answer a few questions. We study one market and show you what we found.'], ['Plan', 'We agree on a goal, the channels and the dates. The plan goes into your dashboard.'], ['Work', 'We write, build and launch. You approve every text before it goes out.'], ['Report', 'Every month you get a report in plain words: what worked, what did not, what comes next.']],
       dashT: 'One place for your whole campaign', views: [['overview', 'Overview', 'What is done, what comes next, and what is waiting for your yes.'], ['plan', 'Plan', 'Every step with its deadline, so you see early if something moves.'], ['results', 'Results', 'Visits, enquiries and meetings, week by week.']], demo: 'Try the demo', shot: 'Sample data, invented company.',
       whoT: 'Who does what', who: [['You', 'Tell us about your product, approve the texts and answer the buyers who write to you.'], ['Polylocal', 'One contact who plans, coordinates, checks everything and keeps your dashboard up to date.'], ['Local writers', 'Freelancers who write in their own language and know their country. We brief them and check their work.']],
@@ -36,7 +36,7 @@ export const NEW = {
   'zh-TW': {
     how: {
       seo: ['合作方式：一份計畫，一個平台 | Polylocal', '每位客戶都能登入我們的專案平台，查看計畫、期限、待確認事項與行銷成果。'],
-      h1: '進度如何，\u200b你隨時都看得到。', lead: '每位客戶都有自己的帳號，可以登入我們自建的專案平台。計畫、進度與成果都集中在裡面，提供英文、繁體與简体。',
+      h1: '進度如何，\u200b你隨時都看得到。', lead: '每位客戶都有自己的帳號，可以登入我們自建的專案平台。計畫、進度與成果都集中在一個地方。',
       stepsT: '從第一次會議到每月報告', steps: [['健檢', '你回答幾個問題，我們研究一個市場，並說明發現了什麼。'], ['計畫', '一起確認目標、管道與時程，計畫會放進你的平台。'], ['執行', '我們撰寫、製作並上線。每一份內容發布前，都由你確認。'], ['報告', '每個月一份好懂的報告：什麼有效、什麼沒效、接下來做什麼。']],
       dashT: '整個行銷活動，\u200b集中在一個地方', views: [['overview', '總覽', '已完成什麼、接下來做什麼，以及哪些事項等你確認。'], ['plan', '計畫', '每一步都有期限，時程有變動時，你會提早看到。'], ['results', '成果', '每週的造訪、詢問與會議數。']], demo: '試用展示版', shot: '範例資料，公司為虛構。',
       whoT: '誰負責什麼', who: [['你', '告訴我們產品的細節、確認內容，並回覆來信的買家。'], ['Polylocal', '一個窗口，負責規劃、協調、檢查，並隨時更新你的平台。'], ['當地寫手', '以母語寫作、熟悉自己國家的自由工作者，由我們說明需求並檢查成果。']],
@@ -66,7 +66,7 @@ export const NEW = {
   'zh-CN': {
     how: {
       seo: ['合作方式：一份计划，一个平台 | Polylocal', '每位客户都能登录我们的项目平台，查看计划、期限、待确认事项和营销成果。'],
-      h1: '进度如何，\u200b你随时都看得到。', lead: '每位客户都有自己的账号，可以登录我们自建的项目平台。计划、进度和成果都集中在里面，提供英语、繁體和简体。',
+      h1: '进度如何，\u200b你随时都看得到。', lead: '每位客户都有自己的账号，可以登录我们自建的项目平台。计划、进度和成果都集中在一个地方。',
       stepsT: '从第一次会议到每月报告', steps: [['诊断', '你回答几个问题，我们研究一个市场，并说明发现了什么。'], ['计划', '一起确认目标、渠道和时间，计划会放进你的平台。'], ['执行', '我们撰写、制作并上线。每一份内容发布前，都由你确认。'], ['报告', '每个月一份好懂的报告：什么有效、什么没效、接下来做什么。']],
       dashT: '整个营销活动，\u200b集中在一个地方', views: [['overview', '总览', '已完成什么、接下来做什么，以及哪些事项等你确认。'], ['plan', '计划', '每一步都有期限，时间有变动时，你会提早看到。'], ['results', '成果', '每周的访问、询盘和会议数。']], demo: '试用演示版', shot: '示例数据，公司为虚构。',
       whoT: '谁负责什么', who: [['你', '告诉我们产品的细节、确认内容，并回复来信的买家。'], ['Polylocal', '一个对接人，负责规划、协调、检查，并随时更新你的平台。'], ['当地写手', '以母语写作、熟悉自己国家的自由职业者，由我们说明需求并检查成果。']],

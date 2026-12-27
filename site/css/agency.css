@@ -571,3 +571,9 @@ html[lang^="zh"] .pl-agency .x-case h2{font-size:18px}
 @media (max-width:1060px){.pl-agency .x-tabs,.pl-agency .x-ask>.wrap{grid-template-columns:minmax(0,1fr);gap:28px}.pl-agency .x-tablist{grid-template-columns:repeat(3,1fr)}.pl-agency .x-tablist span{display:none}.pl-agency .x-tablist button{text-align:center;padding:13px 8px}.pl-agency .x-tablist b{font-size:17px}.pl-agency .x-demo{justify-content:flex-start}}
 @media (max-width:720px){.pl-agency .x-how.three{grid-template-columns:minmax(0,1fr)}.pl-agency .x-ev{grid-template-columns:minmax(0,1fr);padding:22px 20px}.pl-agency .x-when{display:flex;align-items:baseline;gap:12px}.pl-agency .x-form{grid-template-columns:minmax(0,1fr);padding:22px 18px}.pl-agency .x-ev .b{width:100%}.pl-agency .x-dash .wrap{padding-top:60px;padding-bottom:60px}.pl-agency .x-ask>.wrap{padding-top:60px;padding-bottom:64px}.pl-agency .e-news>img{height:120px}}
 .pl-agency .x-form[hidden]{display:none}
+
+/* dot pictures in the page headers (agency-dots.js) */
+.pl-agency .x-fig .wrap:first-child{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:56px}
+.pl-agency .x-fig h1{font-size:clamp(34px,3.7vw,54px)}html[lang^="zh"] .pl-agency .x-fig h1{font-size:clamp(28px,3.2vw,46px)}
+.pl-agency .x-dots{display:block;width:100%;height:auto;aspect-ratio:1120/640}
+@media (max-width:820px){.pl-agency .x-fig .wrap:first-child{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px;padding-bottom:40px}.pl-agency .x-dots{max-width:440px;margin:0 auto}}

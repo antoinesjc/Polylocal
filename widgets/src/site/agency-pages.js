@@ -27,7 +27,7 @@ export function agencyPages(lang, href) {
   // ---- services overview
   {
     const t = T.services; const [wT, rows, start] = t.which;
-    add('/services', t.seo, 'port', `<section class="x-hero ink"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div></div>
+    add('/services', t.seo, 'port', `<section class="x-hero ink x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="services" width="1120" height="640" aria-hidden="true"></canvas></div>
   <div class="wrap"><ol class="x-path" data-seen><span class="x-line" aria-hidden="true"><i></i></span>${t.path.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol></div></section>
 <section class="x-sec"><div class="wrap"><h2 class="sr">${esc(t.list)}</h2>${items.map(([n, text, gets], i) => `<article class="x-row"><div class="x-ex c${i + 1}">${ex[i]}</div><div><h3>${esc(n)}</h3><p>${esc(text)}</p><ul class="ticks">${li(gets)}</ul><a class="x-more" href="${to(`/services/${SLUGS[i]}`)}">${esc(U.more.replace('{x}', /^[A-Z]/.test(n) && lang !== 'en' ? ` ${n}` : lower(n)))}</a></div></article>`).join('')}</div></section>
 <section class="x-which"><div class="wrap"><h2>${esc(wT)}</h2><ul>${rows.map(([q, i]) => `<li><a href="${to(`/services/${SLUGS[i]}`)}"><span>${esc(q)}</span><b class="c${i + 1}"><small>${esc(start)}</small>${esc(items[i][0])}</b></a></li>`).join('')}</ul></div></section>${band}`);
@@ -46,7 +46,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   // ---- about
   {
     const t = T.about;
-    add('/about-us', t.seo, 'stockholm', `<section class="x-hero ink x-about"><div class="wrap"><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><div class="x-pair" aria-hidden="true"><img src="${img('taipei')}" alt=""><img src="${img('stockholm')}" alt=""><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path class="route" d="M200 100Q600 -40 1000 100"/></svg></div></section>
+    add('/about-us', t.seo, 'stockholm', `<section class="x-hero ink x-about x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="about" width="1120" height="640" aria-hidden="true"></canvas></div><div class="x-pair" aria-hidden="true"><img src="${img('taipei')}" alt=""><img src="${img('stockholm')}" alt=""><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path class="route" d="M200 100Q600 -40 1000 100"/></svg></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(NEW[lang].aboutT)}</h2><div class="x-how">${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div><a class="x-more" href="${to('/how-we-work')}">${esc(NEW[lang].aboutL)}</a></div></section>
 <section class="x-sec x-tint"><div class="wrap x-two x-own"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="x-more" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div><div class="x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></div></section>${band}`);
   }
@@ -64,7 +64,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   const card = (g, i) => `<a class="x-guide" href="${to(`/insight/${GUIDES[i]}`)}"><img src="${img(g.img)}" alt="" loading="lazy"><span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.min} ${esc(U.minutes)}</small></span></a>`;
   {
     const t = T.insight; const m = T.mz;
-    add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain"><div class="wrap"><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div></section>
+    add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="insights" width="1120" height="640" aria-hidden="true"></canvas></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides">${T.guides.map(card).join('')}</div></div></section>
 <section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${cut('sessions', 'vocab')}</div></section>${band}`);
   }

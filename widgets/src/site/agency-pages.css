@@ -260,3 +260,9 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 @media (max-width:1060px){.x-tabs,.x-ask>.wrap{grid-template-columns:minmax(0,1fr);gap:28px}.x-tablist{grid-template-columns:repeat(3,1fr)}.x-tablist span{display:none}.x-tablist button{text-align:center;padding:13px 8px}.x-tablist b{font-size:17px}.x-demo{justify-content:flex-start}}
 @media (max-width:720px){.x-how.three{grid-template-columns:minmax(0,1fr)}.x-ev{grid-template-columns:minmax(0,1fr);padding:22px 20px}.x-when{display:flex;align-items:baseline;gap:12px}.x-form{grid-template-columns:minmax(0,1fr);padding:22px 18px}.x-ev .b{width:100%}.x-dash .wrap{padding-top:60px;padding-bottom:60px}.x-ask>.wrap{padding-top:60px;padding-bottom:64px}.e-news>img{height:120px}}
 .x-form[hidden]{display:none}
+
+/* dot pictures in the page headers (agency-dots.js) */
+.x-fig .wrap:first-child{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:56px}
+.x-fig h1{font-size:clamp(34px,3.7vw,54px)}:host([data-lang="zh"]) .x-fig h1{font-size:clamp(28px,3.2vw,46px)}
+.x-dots{display:block;width:100%;height:auto;aspect-ratio:1120/640}
+@media (max-width:820px){.x-fig .wrap:first-child{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px;padding-bottom:40px}.x-dots{max-width:440px;margin:0 auto}}
