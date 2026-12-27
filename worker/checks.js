@@ -87,7 +87,10 @@ export function check({ rows, set, sync, today, settled = [] }) {
   // ---- deadlines
   if (rows.length) {
     const end = set.fy || '12-31', fy = `${year}-${end}` < today ? year : String(year - 1), closed = `${fy}-${end}`, d = new Date(`${closed}T00:00:00Z`), due = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 7, 0)).toISOString().slice(0, 10), left = days(today, due);
-    if (rows.some((r) => r.date <= closed) || (set.since && set.since <= closed)) add(left < 60 ? 'fix' : 'look', `report:${fy}`, left < 0 ? `Was the annual report for ${fy} filed? It was due on ${due}` : `Annual report for ${fy}: due on ${due}`, 'Every Estonian company files one within six months after its financial year, even without any sales.', 'Download the year for the accountant (Movements), and mark this as fine once it is filed.', [], true);
+    // A new company may make its first financial year up to 18 months long, and then files one report for both years.
+    const next = `${Number(fy) + 1}-${end}`, top = set.since && new Date(`${set.since}T00:00:00Z`); if (top) top.setUTCMonth(top.getUTCMonth() + 18);
+    if (set.since && set.since <= closed && next <= top.toISOString().slice(0, 10)) add('look', `first:${fy}`, `Is your first financial year ${fy} alone, or ${fy} and ${next.slice(0, 4)} together?`, `The company started on ${set.since}, so its first financial year may run until ${next}. In that case one report covers both years and there is nothing to file for ${fy} alone. Otherwise the report for ${fy} was due on ${due}.`, 'Look in the Estonian e-Business Register whether a report is overdue, or ask the accountant. Write the answer here and mark it as fine.', [], true);
+    else if (rows.some((r) => r.date <= closed) || (set.since && set.since <= closed)) add(left < 60 ? 'fix' : 'look', `report:${fy}`, left < 0 ? `Was the annual report for ${fy} filed? It was due on ${due}` : `Annual report for ${fy}: due on ${due}`, 'Every Estonian company files one within six months after its financial year, even without any sales.', 'Download the year for the accountant (Movements), and mark this as fine once it is filed.', [], true);
   }
   const done = new Set(settled.map((s) => s.key));
   return out.filter((f) => !(f.ok && done.has(f.key))).sort((a, b) => (a.level === b.level ? 0 : a.level === 'fix' ? -1 : 1));
