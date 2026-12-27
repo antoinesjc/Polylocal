@@ -51,7 +51,7 @@ const link = (v) => { const s = text(v, 500); if (!s) return ''; let u; try { u 
 const mail = (v) => { const s = text(v, 200, true).toLowerCase(); if (!EMAIL.test(s)) throw new Refuse('bad_email'); return s; };
 
 // ---------- emails ----------
-const MAIL = {
+export const MAIL = {
   en: { code: ['Your Polylocal login code: {x}', 'Your login code is', 'It works once, for 10 minutes, in the browser where you asked for it. We will never ask you for this code. If you did not try to log in, you can ignore this email.'],
     invite: ['Your Polylocal portal is ready', 'Hello {n},', 'You can now log in to the Polylocal portal with this email address. There is no password: each time you log in, we email you a six-digit code.', 'Open the portal'],
     report: ['New report: {x}', 'Hello {n},', 'A new report is ready for you in the Polylocal portal: {x}.', 'Read the report'] },
@@ -63,11 +63,17 @@ const MAIL = {
     report: ['新报告：{x}', '{n}，你好：', '新的报告已放到 Polylocal 项目平台：{x}。', '阅读报告'] },
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Lines are plain text, except { code: '123456' }, which is shown large. button is [label, address].
+export function layout(lines, button) {
+  const sign = 'Polylocal OÜ, Tallinn, Estonia', isCode = (l) => typeof l === 'object';
+  const body = lines.map((l) => (isCode(l) ? `<p style="font:bold 34px/1.2 Arial,sans-serif;letter-spacing:6px;margin:20px 0">${esc(l.code)}</p>` : `<p style="margin:0 0 14px">${esc(l)}</p>`)).join('');
+  const html = `<div style="font:16px/1.6 Arial,sans-serif;color:#17222A;max-width:480px;margin:0 auto;padding:24px"><p style="font:bold 20px/1.2 Arial,sans-serif;color:#3E6C82;margin:0 0 24px">Polylocal</p>${body}${button ? `<p style="margin:22px 0"><a href="${esc(button[1])}" style="display:inline-block;background:#17222A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px">${esc(button[0])}</a></p>` : ''}<p style="color:#56656C;font-size:13px;margin:32px 0 0">${sign}</p></div>`;
+  const text = [...lines.map((l) => (isCode(l) ? l.code : l)), ...(button ? [`${button[0]}: ${button[1]}`] : []), sign].join('\n\n');
+  return { html, text };
+}
 async function send(env, to, subject, lines, button) {
   if (!env.RESEND_API_KEY) { if (env.PORTAL_DEV === '1') { console.log('MAIL', to, subject); return true; } console.error('portal: RESEND_API_KEY is not set'); return false; }
-  const html = `<div style="font:16px/1.6 Arial,sans-serif;color:#17222A;max-width:480px;margin:0 auto;padding:24px">${lines.map((l) => (l.big ? `<p style="font:bold 34px/1.2 Arial,sans-serif;letter-spacing:6px;margin:16px 0">${esc(l.big)}</p>` : `<p>${esc(l)}</p>`)).join('')}${button ? `<p><a href="${esc(button[1])}" style="display:inline-block;background:#17222A;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px">${esc(button[0])}</a></p>` : ''}<p style="color:#56656C;font-size:13px;margin-top:32px">Polylocal OÜ, Tallinn, Estonia</p></div>`;
-  const plain = [...lines.map((l) => l.big || l), ...(button ? [`${button[0]}: ${button[1]}`] : []), 'Polylocal OÜ, Tallinn, Estonia'].join('\n\n');
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Polylocal <portal@polylocal.eu>', reply_to: 'contact@polylocal.eu', to: [to], subject, html, text: plain }) });
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Polylocal <portal@polylocal.eu>', reply_to: 'contact@polylocal.eu', to: [to], subject, ...layout(lines, button) }) });
   if (!r.ok) console.error('portal: email not sent', r.status, (await r.text()).slice(0, 200));
   return r.ok;
 }
@@ -93,7 +99,7 @@ async function login(env, ctx, request, body, ip) {
   ]);
   if (user) {
     const m = MAIL[LANGS.includes(body.lang) ? body.lang : user.lang].code;
-    ctx.waitUntil(send(env, email, fill(m[0], { x: code }), [m[1], { big: code }, m[2]]));
+    ctx.waitUntil(send(env, email, fill(m[0], { x: code }), [m[1], { code }, m[2]]));
   }
   return reply({ ok: true }, 200, [cookie('pl_try', tryId, CODE_LIFE)]);
 }
