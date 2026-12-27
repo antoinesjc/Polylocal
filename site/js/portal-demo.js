@@ -70,7 +70,7 @@
       },
     };
     var langs = [['en', 'EN'], ['tw', '繁'], ['cn', '简']].map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
-    return (V.from === 'admin' ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. <button type="button" class="link" data-back>Back to admin</button></div>' : '') + shell(c.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2] }, body, langs);
+    return (V.from === 'admin' ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. <button type="button" class="link" data-back>Back to admin</button></div>' : '') + shell(c.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2] }, body, '<div class="langs">' + langs + '</div>');
   }
 
   // ---------- tasks (freelancer and admin) ----------

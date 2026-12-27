@@ -107,7 +107,7 @@
       reports: function () { return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<div>' + c.reports.map(function (r) { return '<article class="report"><time>' + day(r.date) + '</time><h3>' + esc(r.title) + '</h3><p>' + esc(r.body) + '</p>' + (r.link ? '<p>' + ext(r.link, t.see) + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="nil">' + t.noRep + '</p>'); },
     };
     var langs = LANG.map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '" title="' + l[2] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
-    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, langs);
+    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, '<div class="langs">' + langs + '</div>');
   }
 
   // ---------- tasks ----------
