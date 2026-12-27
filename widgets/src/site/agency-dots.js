@@ -85,50 +85,43 @@
   });
 })();
 
-// About page: messages travel over the dotted map, from Greater China and Singapore to Europe. They leave in clay, arrive in
-// blue, and the dots around the place of arrival light up. The land itself is an SVG under the canvas (same data as the homepage map).
+// About page: a path of dots over the map joins Europe and Asia. Both sides build it at the same time and meet in the middle.
+// Then it stays, and soft light walks along it in both directions. Nothing flies and nothing hits: an earlier version with
+// messages shooting from Asia to Europe looked like missiles (Antoine, 27 Dec 2026). Never bring back arcs, trails or flashes here.
 (function () {
   var cv = document.querySelector('canvas[data-flow]'); if (!cv) return;
   var g = cv.getContext('2d'), k = cv.width / 1200, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var CLAY = [217, 160, 151], SKY = [129, 174, 196], WHITE = [255, 255, 255];
+  var SKY = [129, 174, 196], CLAY = [217, 160, 151], A = [168.5, 181.4], B = [1026.8, 417.8], C1 = [430, 400], C2 = [690, 150], path = [], dots = [], len = 0, i;
   function mix(a, b, m) { return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m]; }
-  function dots(sel) { // the dots of one region, read back from the SVG path
-    var o = [], x = 0, y = 0, re = /M([\d.]+) ([\d.]+)h0|m([\d.]+) 0h0/g, d = document.querySelector(sel).getAttribute('d'), m;
-    while ((m = re.exec(d))) { if (m[1]) { x = +m[1]; y = +m[2]; } else x += +m[3]; o.push([x, y]); }
-    return o;
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  for (i = 0; i <= 240; i += 1) {
+    var u = i / 240, v = 1 - u, p = [0, 1].map(function (n) { return v * v * v * A[n] + 3 * v * v * u * C1[n] + 3 * v * u * u * C2[n] + u * u * u * B[n]; });
+    if (i) len += Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]); path.push([p[0], p[1], len]);
   }
-  var EU = dots('.x-world .eu'), AS = dots('.x-world .asia');
-  function at(lon, lat) { return [168.5 + 7.323 * (lon - 4.35), 181.4 + 9.156 * (50.85 - lat)]; }
-  var FROM = [at(121.5, 25), at(121.4, 31.2), at(103.8, 1.4), at(114, 22.8), at(116.4, 39.9)];
-  var TO = [at(4.35, 50.85), at(-3.7, 40.4), at(9.2, 45.5), at(13.4, 52.5), at(17, 59.5), at(2.3, 47.5)];
-  // [from, to, start, how high the arc is]
-  var TRIP = 4.2, LOOP = 9.6, RUNS = [[0, 0, 0, 0.3], [1, 3, 1.3, 0.2], [2, 1, 2.5, 0.12], [3, 2, 3.8, 0.24], [4, 4, 5, 0.16], [0, 5, 6.2, 0.36], [2, 2, 7.4, 0.2], [1, 0, 8.5, 0.26]].map(function (r) {
-    var a = FROM[r[0]], b = TO[r[1]], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    return { a: a, b: b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - L * r[3]], s: r[2], n: Math.round(L * (1 + r[3]) / 10) };
-  });
-  function pos(r, p) { var q = 1 - p; return [q * q * r.a[0] + 2 * q * p * r.c[0] + p * p * r.b[0], q * q * r.a[1] + 2 * q * p * r.c[1] + p * p * r.b[1]]; }
-  function dot(x, y, R, c, a) { if (a < 0.02) return; g.fillStyle = 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a.toFixed(2) + ')'; g.beginPath(); g.arc(x * k, y * k, R * k, 0, 6.2832); g.fill(); }
-  function ring(list, c, age, far, col) { // a wave through the dots of the map
-    if (age < 0 || age > 1.8) return; var r = age / 1.8 * far, f = 1 - age / 1.8;
-    list.forEach(function (d) { var h = Math.hypot(d[0] - c[0], d[1] - c[1]), w = Math.max(0, 1 - Math.abs(h - r) / 20) * f; if (w > 0.04) dot(d[0], d[1], 2.6 + 2.6 * w, col, Math.min(1, w * 1.3)); });
+  // The dots of the path sit on the same grid as the map. Each keeps its place along the path (0 to 1) and its side (-1 to 1).
+  for (var r = 0; r * 7.3 < 688; r += 1) for (var c = 0; c < 143; c += 1) {
+    var x = 4 + c * 8.4 + (r % 2 ? 4.2 : 0), y = 4 + r * 7.3, best = 1e9, at = 0, side = 0;
+    for (i = 1; i <= 240; i += 1) { var h = Math.hypot(x - path[i][0], y - path[i][1]); if (h < best) { best = h; at = path[i][2] / len; side = (path[i][0] - path[i - 1][0]) * (y - path[i][1]) - (path[i][1] - path[i - 1][1]) * (x - path[i][0]); } }
+    if (best < 21) dots.push([x, y, at, side < 0 ? -1 : 1, 1 - best / 21]);
   }
+  function wave(z) { z = ((z % 1) + 1) % 1; return Math.pow(0.5 + 0.5 * Math.cos((z - 0.5) * 6.2832), 1.5); }
   function paint(t) {
     g.clearRect(0, 0, cv.width, cv.height);
-    RUNS.forEach(function (r) {
-      for (var i = 1; i < r.n; i += 1) { var q = pos(r, i / r.n); dot(q[0], q[1], 1.7, mix(CLAY, SKY, i / r.n), 0.42); }
+    var built = 0.53 * ease(t / 4.5), lit = ease((t - 4) / 2);
+    dots.forEach(function (d) {
+      var from = Math.min(d[2], 1 - d[2]), on = ease((built - from) / 0.03); if (on <= 0) return;
+      // one half of the path carries light to the east, the other half to the west
+      var w = lit * wave(d[2] * 2 - d[3] * t * 0.09), col = mix(mix(SKY, CLAY, ease((d[2] - 0.12) / 0.76)), [255, 255, 255], 0.4 + 0.3 * w);
+      g.fillStyle = 'rgba(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ',' + (on * (0.8 + 0.2 * w)).toFixed(2) + ')';
+      g.beginPath(); g.arc(d[0] * k, d[1] * k, (2.4 + 1.5 * d[4] + 0.3 * w) * on * k, 0, 6.2832); g.fill();
     });
-    RUNS.forEach(function (r) {
-      var age = ((t - r.s) % LOOP + LOOP) % LOOP, p = Math.min(1, age / TRIP), e = p * p * (3 - 2 * p);
-      ring(AS, r.a, age, 46, WHITE); ring(EU, r.b, age - TRIP + 0.25, 92, WHITE);
-      if (age > TRIP + 0.7) return;
-      for (var j = 13; j >= 0; j -= 1) { // the message: a short train of dots, largest in front
-        var h = e * r.n - j * 1.15 + (age > TRIP ? (age - TRIP) * 20 : 0), u = h / r.n; if (u < 0 || u > 1) continue;
-        var z = pos(r, u); dot(z[0], z[1], 7.6 - j * 0.4, mix(mix(CLAY, SKY, u), WHITE, j ? 0.25 : 0.8), 1 - j / 15);
-      }
+    [A, B].forEach(function (e) { // the two ends
+      g.fillStyle = '#17222A'; g.beginPath(); g.arc(e[0] * k, e[1] * k, 15 * k, 0, 6.2832); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(e[0] * k, e[1] * k, 9 * k, 0, 6.2832); g.fill();
     });
   }
-  if (still || !window.IntersectionObserver) { paint(6.4); return; }
-  var t = 6.4, last = 0, raf = 0; paint(t);
-  function step(now) { raf = requestAnimationFrame(step); if (now - last < 24) return; t += Math.min(0.1, (now - last) / 1000); last = now; paint(t); }
+  if (still || !window.IntersectionObserver) { paint(9); return; }
+  var t = 0, last = 0, raf = 0; paint(0);
+  function step(now) { raf = requestAnimationFrame(step); if (now - last < 28) return; t += Math.min(0.1, (now - last) / 1000); last = now; paint(t); }
   new IntersectionObserver(function (es) { cancelAnimationFrame(raf); if (es[es.length - 1].isIntersecting) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(cv);
 })();

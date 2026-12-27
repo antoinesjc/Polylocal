@@ -21,7 +21,7 @@ export const NEW = {
       fail: 'The list could not be loaded. Please try again, or write to contact@polylocal.eu.',
       t: { workshop: 'Workshop', event: 'Event', zh: 'In Mandarin', en: 'In English', both: 'In Mandarin and English', free: 'Free', go: 'Reserve a place', out: 'Details and registration', full: 'Fully booked' },
       officeT: 'Your whole team wants to join?', office: 'We can also come to your office and run a training for your company only.', officeL: 'About corporate training',
-      pastT: 'Past events', past: [['event-talks', 'Asia and Europe: how to work together', 'February 2026', 'Three talks, about 40 people and a long conversation afterwards.'], ['event-market', 'The EU single market, explained', 'March 2026', 'What one market really means when you sell in 27 countries. More than 25 business people joined.'], ['event-evening', 'Networking evening with Founduz', '2026', 'Sixteen founders, freelancers and small business owners, invited one by one.']],
+      pastT: 'Past events', past: [['event-talks', 'Asia and Europe: how to work together', 'February 2026', 'Three talks, about 40 people and a long conversation afterwards.'], ['event-market', 'The EU single market, explained', 'March 2026', 'What one market really means when you sell in 27 countries. More than 25 business people joined.'], ['event-evening', 'Networking evening with Founduz', 'October 2026', 'Sixteen founders, freelancers and small business owners, invited one by one.']],
     },
     form: {
       name: 'Name', company: 'Company', email: 'Work email', opt: 'optional', trap: 'Leave empty',
@@ -51,7 +51,7 @@ export const NEW = {
       fail: '無法載入活動列表。請再試一次，或寫信至 contact@polylocal.eu。',
       t: { workshop: '工作坊', event: '活動', zh: '中文進行', en: '英文進行', both: '中英文進行', free: '免費', go: '我要報名', out: '活動詳情與報名', full: '已額滿' },
       officeT: '想讓整個團隊一起參加？', office: '我們也可以到你的公司，專為你的團隊舉辦培訓。', officeL: '了解企業培訓',
-      pastT: '過往活動', past: [['event-talks', '亞洲與歐洲，如何攜手合作', '2026 年 2 月', '三場演講、約 40 位來賓，會後聊了很久。'], ['event-market', '解讀歐盟單一市場', '2026 年 3 月', '賣到 27 個國家時，「單一市場」究竟代表什麼。超過 25 位商界人士參加。'], ['event-evening', '與 Founduz 合辦的交流之夜', '2026 年', '十六位創業者、自由工作者與小企業主，逐一邀請。']],
+      pastT: '過往活動', past: [['event-talks', '亞洲與歐洲，如何攜手合作', '2026 年 2 月', '三場演講、約 40 位來賓，會後聊了很久。'], ['event-market', '解讀歐盟單一市場', '2026 年 3 月', '賣到 27 個國家時，「單一市場」究竟代表什麼。超過 25 位商界人士參加。'], ['event-evening', '與 Founduz 合辦的交流之夜', '2026 年 10 月', '十六位創業者、自由工作者與小企業主，逐一邀請。']],
     },
     form: {
       name: '姓名', company: '公司名稱', email: '公司 Email', opt: '選填', trap: '請留空',
@@ -81,7 +81,7 @@ export const NEW = {
       fail: '无法加载活动列表。请重试，或发邮件至 contact@polylocal.eu。',
       t: { workshop: '工作坊', event: '活动', zh: '中文进行', en: '英语进行', both: '中英文进行', free: '免费', go: '我要报名', out: '活动详情与报名', full: '已满员' },
       officeT: '想让整个团队一起参加？', office: '我们也可以到你的公司，专为你的团队举办培训。', officeL: '了解企业内训',
-      pastT: '往期活动', past: [['event-talks', '亚洲与欧洲，如何携手合作', '2026 年 2 月', '三场演讲、约 40 位来宾，会后聊了很久。'], ['event-market', '解读欧盟单一市场', '2026 年 3 月', '卖到 27 个国家时，“单一市场”究竟意味着什么。超过 25 位商界人士参加。'], ['event-evening', '与 Founduz 合办的交流之夜', '2026 年', '十六位创业者、自由职业者和小企业主，逐一邀请。']],
+      pastT: '往期活动', past: [['event-talks', '亚洲与欧洲，如何携手合作', '2026 年 2 月', '三场演讲、约 40 位来宾，会后聊了很久。'], ['event-market', '解读欧盟单一市场', '2026 年 3 月', '卖到 27 个国家时，“单一市场”究竟意味着什么。超过 25 位商界人士参加。'], ['event-evening', '与 Founduz 合办的交流之夜', '2026 年 10 月', '十六位创业者、自由职业者和小企业主，逐一邀请。']],
     },
     form: {
       name: '姓名', company: '公司名称', email: '公司邮箱', opt: '选填', trap: '请留空',

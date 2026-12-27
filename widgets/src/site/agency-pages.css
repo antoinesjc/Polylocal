@@ -259,7 +259,7 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 .x-dots{display:block;width:100%;height:auto;aspect-ratio:1120/640}
 @media (max-width:820px){.x-fig .wrap:first-child{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px;padding-bottom:40px}.x-dots{max-width:440px;margin:0 auto}}
 
-/* About: messages over the map, from Asia to Europe */
+/* About: a path of dots over the map, between Europe and Asia */
 .x-about{overflow:hidden}
 .x-about .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center;padding-top:44px;padding-bottom:52px}
 .x-about h1{font-size:clamp(34px,3.7vw,54px)}:host([data-lang="zh"]) .x-about h1{font-size:clamp(28px,3.2vw,46px)}
