@@ -53,7 +53,7 @@ window.PORTAL = (function () {
       },
     ],
     tasks: [
-      { id: 't1', client: 'tools', ch: 'linkedin', who: 'lena', due: '2027-02-12', state: 'doing', name: 'Follow up with 40 buyers on LinkedIn', brief: 'Second message to everyone who accepted but did not answer. Use the approved text and adapt the first line to the person.', log: [{ by: 'Antoine', text: 'Start with the machine builders in the south.' }] },
+      { id: 't1', client: 'tools', ch: 'linkedin', who: 'lena', due: '2027-02-12', state: 'doing', name: 'Follow up with 40 buyers on LinkedIn', brief: 'Second message to everyone who accepted but did not answer. Use the approved text and adapt the first line to the person.', log: [{ by: 'Polylocal', text: 'Start with the machine builders in the south.' }] },
       { id: 't2', client: 'tools', ch: 'ads', who: 'sofie', due: '2027-02-12', state: 'review', name: 'German landing page, final text', brief: 'One page, one offer: free samples. Keep it under 300 words.', log: [{ by: 'Sofie', text: 'Final version is in the shared folder.' }] },
       { id: 't3', client: 'tools', ch: 'seo', who: 'lena', due: '2027-02-24', state: 'todo', name: 'Translate five product pages', brief: 'Pages 1 to 5 of the catalogue. Use the keyword list, and ask if a technical term is unclear.', log: [] },
       { id: 't4', client: 'tools', ch: 'seo', who: '', due: '2027-02-25', state: 'todo', name: 'Translate product pages 6 to 10', brief: 'Same instructions as pages 1 to 5.', log: [] },

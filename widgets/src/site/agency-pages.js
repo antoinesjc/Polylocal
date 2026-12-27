@@ -44,7 +44,7 @@ export function agencyPages(lang, href) {
     const t = T.about;
     add('/about-us', t.seo, 'stockholm', `<section class="x-hero ink x-about"><div class="wrap"><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><div class="x-pair" aria-hidden="true"><img src="${img('taipei')}" alt=""><img src="${img('stockholm')}" alt=""><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path class="route" d="M200 100Q600 -40 1000 100"/></svg></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(t.howT)}</h2><div class="x-how">${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div></div></section>
-<section class="x-portal"><div class="wrap"><div><h2>${esc(t.portalT)}</h2><p>${esc(t.portal)}</p><a class="b b-ink" href="/portal">${esc(t.portalL)}</a></div><img src="/assets/agency/portal-${lang}.png" alt="" loading="lazy" width="1200" height="760"></div></section>
+<section class="x-portal"><div class="wrap"><div><h2>${esc(t.portalT)}</h2><p>${esc(t.portal)}</p><a class="b b-ink" href="/portal-demo">${esc(t.portalL)}</a></div><img src="/assets/agency/portal-${lang}.png" alt="" loading="lazy" width="1200" height="760"></div></section>
 <section class="x-sec"><div class="wrap x-two x-own"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="x-more" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div><div class="x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></div></section>${band}`);
   }
 

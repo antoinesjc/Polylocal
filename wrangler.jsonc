@@ -18,7 +18,9 @@
   },
   // Contact form messages and newsletter sign-ups (Cloudflare dashboard > Storage & databases > D1 > polylocal-site)
   "d1_databases": [
-    { "binding": "DB", "database_name": "polylocal-site", "database_id": "d3d935e0-1b8b-4138-8231-91b630721e5e" }
+    { "binding": "DB", "database_name": "polylocal-site", "database_id": "d3d935e0-1b8b-4138-8231-91b630721e5e" },
+    // Portal logins and data, stored in the EU. Tables: migrations/. Login emails need the secret RESEND_API_KEY.
+    { "binding": "PORTAL", "database_name": "polylocal-portal", "database_id": "120a6061-0db4-4278-a4ef-bce700e0858c", "migrations_dir": "migrations" }
   ],
   // Test address while polylocal.eu still runs on Odoo. Add polylocal.eu and www.polylocal.eu here to switch over.
   "routes": [

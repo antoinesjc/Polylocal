@@ -103,6 +103,7 @@ export function agencyHome(lang, href) {
 
 const LANG_LINKS = [['en', 'EN', 'English'], ['zh-TW', '繁', '繁體中文'], ['zh-CN', '简', '简体中文']];
 
+const PORTAL_LANG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
 export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-CN']) {
   const n = AGENCY[lang].nav; const P = PAGES[lang];
   const on = (p) => (path === p || path.startsWith(`${p}/`) ? ' aria-current="page"' : '');
@@ -113,8 +114,8 @@ export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-C
 <header class="pl-page pl-head ag-head"><div class="wrap">
   <a class="pl-logo" href="${href('/', lang)}" aria-label="${esc(n.home)}"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"></a>
   <nav class="pl-nav" aria-label="${esc(n.label)}">${links}</nav>
-  <div class="pl-tools"><div class="ag-langs" role="group" aria-label="${esc(n.langs)}">${langs}</div><a class="ag-login" href="/portal">${esc(P.login)}</a>${cta}</div>
-  <details class="pl-menu"><summary><span class="bars" aria-hidden="true"></span>${esc(n.menu)}</summary><div class="pl-menu-panel">${links}<a href="/portal">${esc(P.login)}</a>${cta}</div></details>
+  <div class="pl-tools"><div class="ag-langs" role="group" aria-label="${esc(n.langs)}">${langs}</div><a class="ag-login" href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a>${cta}</div>
+  <details class="pl-menu"><summary><span class="bars" aria-hidden="true"></span>${esc(n.menu)}</summary><div class="pl-menu-panel">${links}<a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a>${cta}</div></details>
 </div></header>`;
 }
 
@@ -124,7 +125,7 @@ export function agencyFooter(lang, href) {
   return `<footer class="ag-foot"><div class="ag-foot-in">
   <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a><br><a href="https://www.linkedin.com/company/polylocal" rel="noopener">LinkedIn</a></p></div>
   <nav aria-label="${esc(P.nav[1][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
-  <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal">${esc(P.login)}</a></li></ul></nav>
+  <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a></li></ul></nav>
   <p class="legal">© 2026 Polylocal OÜ, Tallinn, Estonia <a href="${href('/privacy-policy', lang)}">${esc(t.privacy)}</a></p>
 </div></footer>`;
 }

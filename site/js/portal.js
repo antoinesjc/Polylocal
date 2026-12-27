@@ -1,215 +1,250 @@
-// Portal demo: client, freelancer and admin views on one set of sample data (portal-data.js).
-// Nothing is sent anywhere. Changes live in this browser tab only.
+// The portal: login, client view, freelancer view and admin view.
+// The server (worker/portal.js) decides what each person receives and may change. This file only shows it.
 (function () {
-  var KEY = 'polylocal-portal-demo';
-  var FRESH = JSON.stringify(window.PORTAL);
-  var D, V;
-  function load() { try { var s = JSON.parse(sessionStorage.getItem(KEY)); if (s) { D = s.D; V = s.V; return; } } catch (e) {} fresh(); }
-  function fresh() { D = JSON.parse(FRESH); V = { role: '', tab: '', client: 'tools', me: 'lena', lang: 'en', fc: '', fp: '' }; }
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ D: D, V: V })); } catch (e) {} }
-
+  var S = null, V = { tab: '', client: '', as: '', fc: '', fp: '', lang: 'en', step: 'email', email: '', err: '' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var by = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
-  var L = function (o) { return o && o.en !== undefined ? (o[V.role === 'client' ? V.lang : 'en'] || o.en) : o; };
-  var LOC = { en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' };
-  function day(d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC[V.role === 'client' ? V.lang : 'en'], { day: 'numeric', month: V.role === 'client' && V.lang !== 'en' ? 'long' : 'short' }); }
-  var late = function (x) { return x.due < D.today && !(x.done || x.state === 'done'); };
-  var STATES = [['todo', 'To do'], ['doing', 'In progress'], ['review', 'With Antoine'], ['done', 'Done']];
-  var person = function (id) { var p = by(D.people, id); return p ? p.name : 'Nobody yet'; };
-
-  // ---------- client texts ----------
-  var T = {
-    en: { tabs: ['Overview', 'Plan', 'Results'], goal: 'Our goal', track: 'On track', behind: 'Running late', next: 'Next deadline', wait: 'Waiting for you', none: 'Nothing needs your attention today.', ok: 'Approve', change: 'Ask for a change', changeQ: 'What should we change?', send: 'Send', cancel: 'Cancel', approved: 'Approved, thank you.', asked: 'Your request is with us.', camp: 'Campaigns', steps: '{a} of {b} steps done', news: 'Latest updates', planT: 'Strategic plan and deadlines', done: 'Done', due: 'Due', lateW: 'Late', res: 'Results by week', visits: 'Website visits from your market', replies: 'Replies from buyers', meetings: 'Meetings booked', total: 'in total', week: 'Week of', table: 'Show the numbers as a table', rep: 'Report for January 2027', out: 'Log out', team: 'Your team at Polylocal' },
-    tw: { tabs: ['總覽', '計畫', '成果'], goal: '我們的目標', track: '進度正常', behind: '進度稍有延遲', next: '下一個期限', wait: '等待你的確認', none: '今天沒有需要你處理的事項。', ok: '確認', change: '提出修改', changeQ: '你希望我們修改什麼？', send: '送出', cancel: '取消', approved: '已確認，謝謝。', asked: '我們已收到你的修改需求。', camp: '行銷活動', steps: '已完成 {a}／{b} 個步驟', news: '最新進度', planT: '策略計畫與期限', done: '已完成', due: '期限', lateW: '延遲', res: '每週成果', visits: '目標市場的網站造訪數', replies: '買家回覆', meetings: '已安排的會議', total: '累計', week: '當週', table: '以表格顯示數據', rep: '2027 年 1 月報告', out: '登出', team: '你的 Polylocal 團隊' },
-    cn: { tabs: ['总览', '计划', '成果'], goal: '我们的目标', track: '进度正常', behind: '进度稍有延迟', next: '下一个期限', wait: '等待你的确认', none: '今天没有需要你处理的事项。', ok: '确认', change: '提出修改', changeQ: '你希望我们修改什么？', send: '提交', cancel: '取消', approved: '已确认，谢谢。', asked: '我们已收到你的修改需求。', camp: '营销活动', steps: '已完成 {a}／{b} 个步骤', news: '最新进度', planT: '战略计划与期限', done: '已完成', due: '期限', lateW: '延迟', res: '每周成果', visits: '目标市场的网站访问量', replies: '买家回复', meetings: '已安排的会议', total: '累计', week: '当周', table: '以表格显示数据', rep: '2027 年 1 月报告', out: '退出登录', team: '你的 Polylocal 团队' },
+  var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
+  var CH = {
+    en: { plan: 'Strategy', list: 'Buyer list', linkedin: 'LinkedIn', email: 'Cold email', seo: 'SEO', ads: 'Paid ads' },
+    tw: { plan: '策略', list: '買家名單', linkedin: 'LinkedIn', email: '開發信', seo: 'SEO', ads: '廣告投放' },
+    cn: { plan: '策略', list: '买家名单', linkedin: 'LinkedIn', email: '开发信', seo: '谷歌 SEO', ads: '广告投放' },
   };
+  var LANG = [['en', 'EN', 'English'], ['tw', '繁', '繁體中文'], ['cn', '简', '简体中文']], HTML = { en: 'en', tw: 'zh-TW', cn: 'zh-CN' }, LOC = { en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' };
+  var T = {
+    en: { login: 'Log in to your portal', intro: 'Enter your email address. We send you a six-digit code, so there is no password to remember.', email: 'Email address', get: 'Send me a code', sent: 'Check your email', sentP: 'If {x} has access, a code is on its way. It works for 10 minutes.', code: 'Six-digit code', enter: 'Log in', other: 'Use another address', help: 'No access yet, or no email? Write to contact@polylocal.eu.', site: 'Back to the website',
+      e: { wrong_code: 'This code is not right or no longer works. Check it, or ask for a new one.', slow_down: 'Too many tries. Please wait 15 minutes and try again.', bad_email: 'Please enter a valid email address.', net: 'No connection. Please try again.', other: 'Something went wrong. Please try again.' },
+      tabs: ['Overview', 'Plan', 'Results', 'Reports'], goal: 'Our goal', track: 'On track', behind: 'Running late', next: 'Next deadline: ', wait: 'Waiting for you', none: 'Nothing needs your attention today.', ok: 'Approve', change: 'Ask for a change', changeQ: 'What should we change?', send: 'Send', cancel: 'Cancel', approved: 'Approved, thank you.', asked: 'Your request is with us.', see: 'Open the document', camp: 'Campaigns', steps: '{a} of {b} steps done', news: 'Latest updates', noNews: 'Your first update will appear here.', planT: 'Strategic plan and deadlines', noPlan: 'We are preparing your plan. It will appear here.', done: 'Done', late: 'Late', res: 'Results by week', noRes: 'The first numbers appear here once your campaigns are running.', visits: 'Website visits from your market', replies: 'Replies from buyers', meetings: 'Meetings booked', total: 'in total', week: 'Week of', table: 'Show the numbers as a table', rep: 'Reports', noRep: 'Your first report will appear here.', out: 'Log out', sep: ', ' },
+    tw: { login: '登入專案平台', intro: '輸入你的電子郵件，我們會寄給你六位數驗證碼，不需要記密碼。', email: '電子郵件', get: '寄送驗證碼', sent: '請查看你的信箱', sentP: '如果 {x} 已開通權限，驗證碼正在寄送中，10 分鐘內有效。', code: '六位數驗證碼', enter: '登入', other: '使用其他電子郵件', help: '尚未開通或沒有收到郵件？請寫信至 contact@polylocal.eu。', site: '返回網站',
+      e: { wrong_code: '驗證碼不正確或已失效，請再確認一次，或重新取得驗證碼。', slow_down: '嘗試次數過多，請等待 15 分鐘後再試。', bad_email: '請輸入有效的電子郵件。', net: '無法連線，請再試一次。', other: '發生錯誤，請再試一次。' },
+      tabs: ['總覽', '計畫', '成果', '報告'], goal: '我們的目標', track: '進度正常', behind: '進度稍有延遲', next: '下一個期限：', wait: '等待你的確認', none: '今天沒有需要你處理的事項。', ok: '確認', change: '提出修改', changeQ: '你希望我們修改什麼？', send: '送出', cancel: '取消', approved: '已確認，謝謝。', asked: '我們已收到你的修改需求。', see: '開啟文件', camp: '行銷活動', steps: '已完成 {a}／{b} 個步驟', news: '最新進度', noNews: '第一則進度更新會顯示在這裡。', planT: '策略計畫與期限', noPlan: '我們正在準備你的計畫，完成後會顯示在這裡。', done: '已完成', late: '延遲', res: '每週成果', noRes: '行銷活動開始後，數據會顯示在這裡。', visits: '目標市場的網站造訪數', replies: '買家回覆', meetings: '已安排的會議', total: '累計', week: '當週', table: '以表格顯示數據', rep: '報告', noRep: '第一份報告會顯示在這裡。', out: '登出', sep: '，' },
+    cn: { login: '登录项目平台', intro: '输入你的邮箱，我们会发给你六位数验证码，不需要记密码。', email: '邮箱', get: '发送验证码', sent: '请查看你的邮箱', sentP: '如果 {x} 已开通权限，验证码正在发送中，10 分钟内有效。', code: '六位数验证码', enter: '登录', other: '使用其他邮箱', help: '尚未开通或没有收到邮件？请写信至 contact@polylocal.eu。', site: '返回网站',
+      e: { wrong_code: '验证码不正确或已失效，请再确认一次，或重新获取验证码。', slow_down: '尝试次数过多，请等待 15 分钟后再试。', bad_email: '请输入有效的邮箱。', net: '无法连接，请再试一次。', other: '发生错误，请再试一次。' },
+      tabs: ['总览', '计划', '成果', '报告'], goal: '我们的目标', track: '进度正常', behind: '进度稍有延迟', next: '下一个期限：', wait: '等待你的确认', none: '今天没有需要你处理的事项。', ok: '确认', change: '提出修改', changeQ: '你希望我们修改什么？', send: '提交', cancel: '取消', approved: '已确认，谢谢。', asked: '我们已收到你的修改需求。', see: '打开文件', camp: '营销活动', steps: '已完成 {a}／{b} 个步骤', news: '最新进度', noNews: '第一条进度更新会显示在这里。', planT: '战略计划与期限', noPlan: '我们正在准备你的计划，完成后会显示在这里。', done: '已完成', late: '延迟', res: '每周成果', noRes: '营销活动开始后，数据会显示在这里。', visits: '目标市场的网站访问量', replies: '买家回复', meetings: '已安排的会议', total: '累计', week: '当周', table: '以表格显示数据', rep: '报告', noRep: '第一份报告会显示在这里。', out: '退出登录', sep: '，' },
+  };
+  var ERR = { missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.' };
 
-  // ---------- small pieces ----------
-  var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
-  function bar(a, b) { return '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a / Math.max(b, 1)) + '%"></i></span>'; }
-  function tag(kind, text) { return '<span class="tag ' + kind + '">' + esc(text) + '</span>'; }
-  function shell(name, tabs, body, extra) {
-    var keys = Object.keys(tabs);
-    if (keys.indexOf(V.tab) < 0) V.tab = keys[0];
-    return '<header class="top"><div class="in"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="128" height="32"><nav aria-label="Portal">' +
-      keys.map(function (k) { return '<button type="button" data-tab="' + k + '"' + (V.tab === k ? ' aria-current="page"' : '') + '>' + tabs[k] + '</button>'; }).join('') +
-      '</nav><div class="who">' + (extra || '') + '<span>' + esc(name) + '</span></div></div></header><main class="in">' + body[V.tab]() + '</main>';
+  // The admin and freelancers work in English; a client (or the admin looking as a client) in the client's language.
+  function L() { return !S || S.me.role === 'client' || V.as ? V.lang : 'en'; }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var today = function () { return iso(new Date()); };
+  function monday() { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
+  function day(s) { var d = new Date(s + 'T12:00:00'), o = { day: 'numeric', month: L() === 'en' ? 'short' : 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC[L()], o); }
+  function when(t) { return t ? new Date(t * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'; }
+  var late = function (x) { return x.due < today() && !(x.done || x.state === 'done'); };
+  var STATES = [['todo', 'To do'], ['doing', 'In progress'], ['review', 'To review'], ['done', 'Done']];
+  var free = function () { return S.users.filter(function (u) { return u.role === 'freelancer'; }); };
+  var person = function (id) { var p = id && by(S.users, id); return p ? p.name : 'Nobody yet'; };
+  var opts = function (list, v, first) { return (first == null ? '' : '<option value="">' + esc(first) + '</option>') + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); };
+  var chans = function (v) { return opts(Object.keys(CH.en).map(function (k) { return [k, CH.en[k]]; }), v); };
+  var clientsO = function (v, f) { return opts(S.clients.map(function (c) { return [c.id, c.name]; }), v, f); };
+  var ext = function (u, label) { return /^https:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>' : ''; };
+  var bar = function (a, b) { return '<progress max="' + Math.max(b, 1) + '" value="' + a + '" aria-hidden="true"></progress>'; };
+  var tag = function (k, t) { return '<span class="tag ' + k + '">' + esc(t) + '</span>'; };
+  var btn = function (attr, label, cls) { return '<button type="button" class="' + (cls || 'link') + '" ' + attr + '>' + esc(label) + '</button>'; };
+  var field = function (label, html, full) { return '<label' + (full ? ' class="full"' : '') + '>' + esc(label) + html + '</label>'; };
+  var inp = function (n, v, more) { return '<input name="' + n + '" value="' + esc(v) + '" ' + (more || '') + '>'; };
+  var area = function (n, v, rows, more) { return '<textarea name="' + n + '" rows="' + rows + '" ' + (more || '') + '>' + esc(v) + '</textarea>'; };
+
+  // ---------- server ----------
+  function call(what, body) {
+    return fetch('/api/portal/' + what, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { code: j.error, status: r.status }; return j; }); }, function () { throw { code: 'net' }; });
   }
-  function chart(c, key, name) {
-    var v = c.stats[key], W = 340, H = 150, max = Math.max.apply(null, v.concat([4])), n = v.length, step = W / n, bw = Math.min(24, step - 8);
+  function act(action, data, done, after) {
+    var b = { action: action }; for (var k in data) b[k] = data[k];
+    return call('do', b).then(function (j) {
+      S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); draw();
+      toast(j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
+    }).catch(function (e) {
+      if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); draw(); return; }
+      toast((L() === 'en' && ERR[e.code]) || T[L()].e[e.code] || T[L()].e.other);
+      if (e.code === 'not_found') load();
+    });
+  }
+  function load() { return call('state').then(function (j) { S = j; if (j.me.role === 'client') V.lang = j.me.lang; draw(); }).catch(function (e) { S = null; if (e.status !== 401) V.err = e.code || 'other'; draw(); }); }
+
+  // ---------- login ----------
+  function login() {
+    var t = T[V.lang], err = V.err ? '<p class="err" role="alert">' + esc(t.e[V.err] || t.e.other) + '</p>' : '';
+    return '<main class="login"><div><img src="/assets/logos/polylocal.png" alt="Polylocal" width="144" height="36">' + (V.step === 'email'
+      ? '<h1>' + t.login + '</h1><p>' + t.intro + '</p><form id="f-email">' + field(t.email, inp('email', V.email, 'type="email" autocomplete="email" required maxlength="200" autofocus')) + err + '<button class="btn">' + t.get + '</button></form>'
+      : '<h1>' + t.sent + '</h1><p>' + esc(t.sentP).replace('{x}', '<b>' + esc(V.email) + '</b>') + '</p><form id="f-code">' + field(t.code, inp('code', '', 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus')) + err + '<button class="btn">' + t.enter + '</button></form><div class="more">' + btn('data-other', t.other) + '</div>') +
+      '<p class="nil">' + t.help + '</p><div class="langs">' + LANG.map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '" title="' + l[2] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('') + '</div></div></main>';
+  }
+
+  // ---------- frame ----------
+  function shell(name, tabs, body, extra) {
+    var keys = Object.keys(tabs); if (keys.indexOf(V.tab) < 0) V.tab = keys[0];
+    return '<header class="top"><div class="in"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="128" height="32"><nav aria-label="Portal">' + keys.map(function (k) { return '<button type="button" data-tab="' + k + '"' + (V.tab === k ? ' aria-current="page"' : '') + '>' + tabs[k] + '</button>'; }).join('') + '</nav><div class="who">' + (extra || '') + '<span>' + esc(name) + '</span>' + (V.as ? '' : btn('data-out', T[L()].out)) + '</div></div></header><main class="in">' + body[V.tab]() + '</main>';
+  }
+  function chart(c, key, name, t) {
+    var w = c.weeks.slice(-12), v = w.map(function (x) { return x[key]; }), W = 340, H = 150, max = Math.max.apply(null, v.concat([4])), n = v.length, step = W / n, bw = Math.min(24, step - 6);
     var bars = v.map(function (x, i) {
-      var h = x / max * (H - 24), cx = i * step + step / 2, top = H - h, r = Math.min(4, h);
-      var d = 'M' + (cx - bw / 2) + ' ' + H + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + H + 'z';
-      return '<g class="col" tabindex="0" role="img" aria-label="' + esc(T[V.lang].week + ' ' + day(c.weeks[i]) + ': ' + x) + '" data-tip="' + esc(T[V.lang].week + ' ' + day(c.weeks[i])) + '" data-val="' + x + '"><rect x="' + i * step + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"/>' + (h ? '<path d="' + d + '"/>' : '') + (i === n - 1 ? '<text x="' + cx + '" y="' + (top - 7) + '" text-anchor="middle">' + x + '</text>' : '') + '</g>';
+      var h = x / max * (H - 24), cx = i * step + step / 2, top = H - h, r = Math.min(4, h), d = 'M' + (cx - bw / 2) + ' ' + H + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + H + 'z', lab = t.week + ' ' + day(w[i].week);
+      return '<g class="col" tabindex="0" role="img" aria-label="' + esc(lab + ': ' + x) + '" data-tip="' + esc(lab) + '" data-val="' + x + '"><rect x="' + i * step + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"/>' + (h ? '<path d="' + d + '"/>' : '') + (i === n - 1 ? '<text x="' + cx + '" y="' + (top - 7) + '" text-anchor="middle">' + x + '</text>' : '') + '</g>';
     }).join('');
-    return '<figure class="chart"><figcaption>' + esc(name) + '</figcaption><p class="big">' + sum(v).toLocaleString('en') + ' <small>' + T[V.lang].total + '</small></p><svg viewBox="0 0 ' + W + ' ' + (H + 22) + '">' + '<path class="base" d="M0 ' + H + 'H' + W + '"/>' + bars +
-      '<text class="ax" x="' + step / 2 + '" y="' + (H + 17) + '" text-anchor="middle">' + day(c.weeks[0]) + '</text><text class="ax" x="' + (W - step / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(c.weeks[n - 1]) + '</text></svg></figure>';
+    var all = c.weeks.reduce(function (a, x) { return a + x[key]; }, 0);
+    return '<figure class="chart"><figcaption>' + esc(name) + '</figcaption><p class="big">' + all.toLocaleString('en') + ' <small>' + t.total + '</small></p><svg viewBox="0 0 ' + W + ' ' + (H + 22) + '"><path class="base" d="M0 ' + H + 'H' + W + '"/>' + bars + '<text class="ax" x="' + (n > 1 ? step / 2 : W / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[0].week) + '</text>' + (n > 1 ? '<text class="ax" x="' + (W - step / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[n - 1].week) + '</text>' : '') + '</svg></figure>';
   }
 
   // ---------- client ----------
-  function client() {
-    var c = by(D.clients, V.client), t = T[V.lang];
-    var open = c.plan.filter(function (m) { return !m.done; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-    var isLate = open.some(late);
+  function client(c, preview) {
+    var t = T[V.lang], open = c.steps.filter(function (m) { return !m.done; }), late1 = open.some(late);
     var body = {
       overview: function () {
-        var wait = c.approvals.filter(function (a) { return a.state === 'open'; });
-        var chans = Object.keys(D.channels).filter(function (k) { return k !== 'plan' && c.plan.some(function (m) { return m.ch === k; }); });
-        return '<div class="intro"><h1>' + esc(c.name) + ', ' + esc(L(c.market)) + '</h1><p class="lead">' + tag(isLate ? 'warn' : 'good', isLate ? t.behind : t.track) + (open[0] ? '<span>' + t.next + (V.lang === 'en' ? ': ' : '：') + '<b>' + day(open[0].due) + '</b>, ' + esc(L(open[0].name)) + '</span>' : '') + '</p></div>' +
-          '<section class="ask' + (wait.length ? '' : ' empty') + '"><h2>' + t.wait + '</h2>' + (wait.length ? wait.map(function (a) { return '<div class="ask-row"><div><h3>' + esc(L(a.name)) + '</h3><p>' + esc(L(a.why)) + '</p></div><div class="acts"><button type="button" class="btn" data-approve="' + a.id + '">' + t.ok + '</button><button type="button" class="btn line" data-change="' + a.id + '">' + t.change + '</button></div></div>'; }).join('') : '<p>' + t.none + '</p>') + '</section>' +
-          '<div class="two"><section><h2>' + t.camp + '</h2><ul class="camps">' + chans.map(function (k) { var ms = c.plan.filter(function (m) { return m.ch === k; }), d = ms.filter(function (m) { return m.done; }).length, nx = ms.filter(function (m) { return !m.done; })[0]; return '<li><div><b>' + esc(L(D.channels[k])) + '</b><span>' + t.steps.replace('{a}', d).replace('{b}', ms.length) + '</span></div>' + bar(d, ms.length) + '<p>' + (nx ? esc(L(nx.name)) + (V.lang === 'en' ? ', ' : '，') + day(nx.due) : t.done) + '</p></li>'; }).join('') + '</ul></section>' +
-          '<section><h2>' + t.news + '</h2><ol class="feed">' + c.updates.map(function (u) { return '<li><time>' + day(u.date) + '</time><div><b>' + esc(L(D.channels[u.ch])) + '</b><p>' + esc(L(u.text)) + '</p></div></li>'; }).join('') + '</ol></section></div>';
+        var wait = c.approvals.filter(function (a) { return a.state === 'open'; }), ks = Object.keys(CH.en).filter(function (k) { return c.steps.some(function (m) { return m.ch === k; }); });
+        return '<div class="intro"><h1>' + esc(c.name) + (c.market ? t.sep + esc(c.market) : '') + '</h1>' + (c.steps.length ? '<p class="lead">' + tag(late1 ? 'warn' : 'good', late1 ? t.behind : t.track) + (open[0] ? '<span>' + t.next + '<b>' + day(open[0].due) + '</b>' + t.sep + esc(open[0].name) + '</span>' : '') + '</p>' : '') + '</div>' +
+          '<section class="ask' + (wait.length ? '' : ' empty') + '"><h2>' + t.wait + '</h2>' + (wait.map(function (a) { return '<div class="ask-row"><div><h3>' + esc(a.name) + '</h3><p>' + esc(a.why) + ' ' + ext(a.link, t.see) + '</p></div>' + (preview ? '' : '<div class="acts">' + btn('data-approve="' + a.id + '"', t.ok, 'btn') + btn('data-change="' + a.id + '"', t.change, 'btn line') + '</div>') + '</div>'; }).join('') || '<p>' + t.none + '</p>') + '</section>' +
+          '<div class="two"><section><h2>' + t.camp + '</h2>' + (ks.length ? '<ul class="camps">' + ks.map(function (k) { var ms = c.steps.filter(function (m) { return m.ch === k; }), d = ms.filter(function (m) { return m.done; }).length, nx = ms.filter(function (m) { return !m.done; })[0]; return '<li><div><b>' + esc(CH[V.lang][k]) + '</b><span>' + t.steps.replace('{a}', d).replace('{b}', ms.length) + '</span></div>' + bar(d, ms.length) + '<p>' + (nx ? esc(nx.name) + t.sep + day(nx.due) : t.done) + '</p></li>'; }).join('') + '</ul>' : '<p class="nil">' + t.noPlan + '</p>') + '</section>' +
+          '<section><h2>' + t.news + '</h2>' + (c.updates.length ? '<ol class="feed">' + c.updates.slice(0, 20).map(function (u) { return '<li><time>' + day(u.date) + '</time><div><b>' + esc(CH[V.lang][u.ch]) + '</b><p>' + esc(u.text) + '</p></div></li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noNews + '</p>') + '</section></div>';
       },
-      plan: function () {
-        return '<div class="intro"><h1>' + t.planT + '</h1><p class="goal"><span>' + t.goal + '</span>' + esc(L(c.goal)) + '</p></div><ol class="plan">' + c.plan.map(function (m) { return '<li class="' + (m.done ? 'done' : late(m) ? 'late' : '') + '"><time>' + day(m.due) + '</time><i aria-hidden="true"></i><div><b>' + esc(L(m.name)) + '</b><span>' + esc(L(D.channels[m.ch])) + '</span></div>' + (m.done ? tag('good', t.done) : late(m) ? tag('warn', t.lateW) : '') + '</li>'; }).join('') + '</ol>';
-      },
+      plan: function () { return '<div class="intro"><h1>' + t.planT + '</h1>' + (c.goal ? '<p class="goal"><span>' + t.goal + '</span>' + esc(c.goal) + '</p>' : '') + '</div>' + (c.steps.length ? '<ol class="plan">' + c.steps.map(function (m) { return '<li class="' + (m.done ? 'done' : late(m) ? 'late' : '') + '"><time>' + day(m.due) + '</time><i aria-hidden="true"></i><div><b>' + esc(m.name) + '</b><span>' + esc(CH[V.lang][m.ch]) + '</span></div>' + (m.done ? tag('good', t.done) : late(m) ? tag('warn', t.late) : '') + '</li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noPlan + '</p>'); },
       results: function () {
-        var K = ['visits', 'replies', 'meetings'];
-        return '<div class="intro"><h1>' + t.res + '</h1></div><div class="charts">' + K.map(function (k) { return chart(c, k, t[k]); }).join('') + '</div><details class="tbl"><summary>' + t.table + '</summary><div class="scroll"><table><thead><tr><th>' + t.week + '</th>' + K.map(function (k) { return '<th class="n">' + t[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + c.weeks.map(function (w, i) { return '<tr><td>' + day(w) + '</td>' + K.map(function (k) { return '<td class="n">' + c.stats[k][i] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details><section class="report"><h2>' + t.rep + '</h2><p>' + esc(L(c.report)) + '</p></section>';
+        var K = ['visits', 'replies', 'meetings']; if (!c.weeks.length) return '<div class="intro"><h1>' + t.res + '</h1></div><p class="nil">' + t.noRes + '</p>';
+        return '<div class="intro"><h1>' + t.res + '</h1></div><div class="charts">' + K.map(function (k) { return chart(c, k, t[k], t); }).join('') + '</div><details class="tbl"><summary>' + t.table + '</summary><div class="scroll"><table><thead><tr><th>' + t.week + '</th>' + K.map(function (k) { return '<th class="n">' + t[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + c.weeks.map(function (w) { return '<tr><td>' + day(w.week) + '</td>' + K.map(function (k) { return '<td class="n">' + w[k] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
       },
+      reports: function () { return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<div>' + c.reports.map(function (r) { return '<article class="report"><time>' + day(r.date) + '</time><h3>' + esc(r.title) + '</h3><p>' + esc(r.body) + '</p>' + (r.link ? '<p>' + ext(r.link, t.see) + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="nil">' + t.noRep + '</p>'); },
     };
-    var langs = [['en', 'EN'], ['tw', '繁'], ['cn', '简']].map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
-    return (V.from === 'admin' ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. <button type="button" class="link" data-back>Back to admin</button></div>' : '') + shell(c.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2] }, body, langs);
+    var langs = LANG.map(function (l) { return '<button type="button" class="lng" data-lang="' + l[0] + '" title="' + l[2] + '"' + (V.lang === l[0] ? ' aria-current="true"' : '') + '>' + l[1] + '</button>'; }).join('');
+    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, langs);
   }
 
-  // ---------- tasks (freelancer and admin) ----------
-  function card(x, admin) {
-    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(by(D.clients, x.client).name) + ', ' + esc(D.channels[x.ch].en) + '</p><p class="due">' + (x.state === 'done' ? 'Done' : (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due)) + '</p>' +
-      (admin ? '<label>Assigned to<select data-assign="' + x.id + '"><option value="">Nobody yet</option>' + D.people.map(function (p) { return '<option value="' + p.id + '"' + (p.id === x.who ? ' selected' : '') + '>' + esc(p.name) + ' (' + esc(p.langs) + ')</option>'; }).join('') + '</select></label>' : '') + '</li>';
+  // ---------- tasks ----------
+  function card(x) {
+    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(x.client_name || by(S.clients, x.client_id).name) + ', ' + CH.en[x.ch] + '</p>' + (S.me.role === 'admin' ? '<p>' + esc(person(x.who)) + '</p>' : '') + '<p class="due">' + (x.state === 'done' ? 'Done' : (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due)) + '</p></li>';
   }
-  function board(list, admin) {
-    return '<div class="board">' + STATES.map(function (s) {
-      var xs = list.filter(function (x) { return x.state === s[0]; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-      var title = s[0] === 'review' && admin ? 'To review' : s[1];
-      return '<section><h2>' + title + ' <span>' + xs.length + '</span></h2><ul>' + (xs.map(function (x) { return card(x, admin); }).join('') || '<li class="nil">Nothing here</li>') + '</ul></section>';
-    }).join('') + '</div>';
+  function board(list) {
+    return '<div class="board">' + STATES.map(function (s) { var xs = list.filter(function (x) { return x.state === s[0]; }); return '<section><h2>' + (s[0] === 'review' && S.me.role !== 'admin' ? 'With Polylocal' : s[1]) + ' <span>' + xs.length + '</span></h2><ul>' + (xs.map(card).join('') || '<li class="nil">Nothing here</li>') + '</ul></section>'; }).join('') + '</div>';
   }
   function freelancer() {
-    var mine = D.tasks.filter(function (x) { return x.who === V.me; }), nx = mine.filter(function (x) { return x.state !== 'done' && x.state !== 'review'; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; })[0];
-    var pick = '<label class="mini">Demo: log in as <select id="me">' + D.people.map(function (p) { return '<option value="' + p.id + '"' + (p.id === V.me ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>';
-    return shell(person(V.me), { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(person(V.me)) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'You have no open tasks.') + '</span></p></div>' + board(mine, false); } }, pick);
+    var nx = S.tasks.filter(function (x) { return x.state === 'todo' || x.state === 'doing'; })[0];
+    return shell(S.me.name, { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(S.me.name) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'You have no open tasks.') + '</span></p></div>' + board(S.tasks); } });
   }
 
   // ---------- admin ----------
+  function queue() { var q = []; S.tasks.forEach(function (x) { x.notes.forEach(function (n) { if (n.queued) q.push({ n: n, x: x }); }); }); return q; }
+  function pick(id) { return by(S.clients, id) || S.clients[0]; }
+  function noClients() { return '<div class="empty-s"><h2>Add your first client</h2><p>Create the company first. Then add its plan, updates and reports, and invite the people who may log in.</p>' + btn('data-dlg="client"', 'New client', 'btn') + '</div>'; }
   function admin() {
+    var q = queue();
+    var mini = function (xs, none) { return xs.length ? '<ul class="minis">' + xs.map(function (x) { return '<li>' + btn('data-open="' + x.id + '"', x.name) + '<span>' + esc(by(S.clients, x.client_id).name) + ', ' + esc(person(x.who)) + ', due ' + day(x.due) + '</span></li>'; }).join('') + '</ul>' : '<p class="nil">' + none + '</p>'; };
     var body = {
       today: function () {
-        var lates = D.tasks.filter(late), free = D.tasks.filter(function (x) { return !x.who && x.state !== 'done'; });
-        return '<div class="intro"><h1>Today, ' + day(D.today) + '</h1></div><section class="ask' + (D.queue.length ? '' : ' empty') + '"><h2>Updates from freelancers to check</h2>' + (D.queue.map(function (q) {
-          var x = by(D.tasks, q.task);
-          return '<form class="rev" data-rev="' + q.id + '"><p class="src"><b>' + esc(person(q.who)) + '</b> on ' + esc(x.name) + ' (' + esc(by(D.clients, x.client).name) + ')</p><blockquote>' + esc(q.text) + '</blockquote><label>What the client will read<textarea rows="3" required>' + esc(q.text) + '</textarea></label><div class="acts"><button class="btn">Send to client</button><button type="button" class="btn line" data-internal="' + q.id + '">Keep it internal</button></div></form>';
-        }).join('') || '<p>Nothing to check. Updates appear here when a freelancer sends one.</p>') + '</section>' +
-          '<div class="two"><section><h2>Late</h2>' + mini(lates, 'No late tasks.') + '</section><section><h2>Not assigned</h2>' + mini(free, 'Every task has someone on it.') + '</section></div>' +
-          '<section><h2>Clients</h2><div class="scroll"><table><thead><tr><th>Client</th><th>Market</th><th>Plan</th><th>Next deadline</th><th>Waiting for client</th><th></th></tr></thead><tbody>' + D.clients.map(function (c) {
-            var d = c.plan.filter(function (m) { return m.done; }).length, n = c.plan.filter(function (m) { return !m.done; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; })[0], w = c.approvals.filter(function (a) { return a.state === 'open'; }).length;
-            var ch = c.approvals.filter(function (a) { return a.state === 'change'; })[0];
-            return '<tr><td><button type="button" class="link" data-client="' + c.id + '">' + esc(c.name) + '</button></td><td>' + esc(c.market.en) + '</td><td class="prog">' + bar(d, c.plan.length) + d + ' of ' + c.plan.length + '</td><td>' + (n ? day(n.due) + ' ' + (late(n) ? tag('warn', 'Late') : '') : 'None') + '</td><td>' + (ch ? tag('warn', 'Asked for a change') : w ? w + (w > 1 ? ' approvals' : ' approval') : 'Nothing') + '</td><td><button type="button" class="link" data-as="' + c.id + '">See as client</button></td></tr>';
-          }).join('') + '</tbody></table></div></section>';
-      },
-      tasks: function () {
-        var xs = D.tasks.filter(function (x) { return (!V.fc || x.client === V.fc) && (!V.fp || x.who === V.fp); });
-        var opt = function (list, v, all) { return '<option value="">' + all + '</option>' + list.map(function (o) { return '<option value="' + o.id + '"' + (o.id === v ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join(''); };
-        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + opt(D.clients, V.fc, 'All') + '</select></label><label class="mini">Freelancer <select id="fp">' + opt(D.people, V.fp, 'All') + '</select></label><button type="button" class="btn" id="new">New task</button></div></div>' + board(xs, true);
+        if (!S.clients.length) return '<div class="intro"><h1>Welcome, ' + esc(S.me.name) + '</h1></div>' + noClients();
+        return '<div class="intro"><h1>Today, ' + day(today()) + '</h1></div><section class="ask' + (q.length ? '' : ' empty') + '"><h2>Updates from freelancers to check</h2>' + (q.map(function (o) { return '<form class="rev" data-rev="' + o.n.id + '"><p class="src"><b>' + esc(o.n.by_name) + '</b> on ' + esc(o.x.name) + ' (' + esc(by(S.clients, o.x.client_id).name) + ')</p><blockquote>' + esc(o.n.text) + '</blockquote>' + field('What the client will read, in their language', area('text', o.n.text, 3, 'required maxlength="3000"')) + '<div class="acts"><button class="btn">Send to client</button>' + btn('data-keep="' + o.n.id + '"', 'Keep it internal', 'btn line') + '</div></form>'; }).join('') || '<p>Nothing to check.</p>') + '</section>' +
+          '<section><h2>Clients</h2><div class="scroll"><table><thead><tr><th>Client</th><th>Market</th><th>Plan</th><th>Next deadline</th><th>Waiting for client</th><th></th></tr></thead><tbody>' + S.clients.map(function (c) {
+            var d = c.steps.filter(function (m) { return m.done; }).length, n = c.steps.filter(function (m) { return !m.done; })[0], w = c.approvals.filter(function (a) { return a.state === 'open'; }).length, ch = c.approvals.some(function (a) { return a.state === 'change'; });
+            return '<tr><td>' + btn('data-client="' + c.id + '"', c.name) + '</td><td>' + esc(c.market) + '</td><td class="prog">' + (c.steps.length ? bar(d, c.steps.length) + d + ' of ' + c.steps.length : 'No plan yet') + '</td><td>' + (n ? day(n.due) + ' ' + (late(n) ? tag('warn', 'Late') : '') : 'None') + '</td><td>' + (ch ? tag('warn', 'Asked for a change') : w ? w + (w > 1 ? ' approvals' : ' approval') : 'Nothing') + '</td><td>' + btn('data-as="' + c.id + '"', 'See as client') + '</td></tr>';
+          }).join('') + '</tbody></table></div></section><div class="two"><section><h2>Late tasks</h2>' + mini(S.tasks.filter(late), 'No late tasks.') + '</section><section><h2>Not assigned</h2>' + mini(S.tasks.filter(function (x) { return !x.who && x.state !== 'done'; }), 'Every task has someone on it.') + '</section></div>';
       },
       clients: function () {
-        var c = by(D.clients, V.client);
-        return '<div class="intro row"><h1>' + esc(c.name) + '</h1><div class="acts"><label class="mini">Client <select id="cl">' + D.clients.map(function (o) { return '<option value="' + o.id + '"' + (o.id === c.id ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select></label><button type="button" class="btn line" data-as="' + c.id + '">See as client</button></div></div>' +
-          c.approvals.filter(function (a) { return a.state === 'change'; }).map(function (a) { return '<section class="ask"><h2>The client asked for a change</h2><p><b>' + esc(a.name.en) + '</b></p><blockquote>' + esc(a.note) + '</blockquote><button type="button" class="btn" data-resend="' + a.id + '">Changed, ask again</button></section>'; }).join('') +
-          '<div class="two"><section><h2>Plan and deadlines</h2><ul class="edit">' + c.plan.map(function (m) { return '<li><label><input type="checkbox" data-ms="' + m.id + '"' + (m.done ? ' checked' : '') + '> <span>' + esc(m.name.en) + '</span></label><input type="date" value="' + m.due + '" data-due="' + m.id + '" aria-label="Deadline for ' + esc(m.name.en) + '"></li>'; }).join('') + '</ul></section>' +
-          '<section><h2>Write to the client</h2><form id="post"><label>Campaign<select name="ch">' + Object.keys(D.channels).map(function (k) { return '<option value="' + k + '">' + D.channels[k].en + '</option>'; }).join('') + '</select></label><label>Update<textarea name="text" rows="4" required></textarea></label><button class="btn">Send update</button></form><h2 class="sub">Already sent</h2><ol class="feed">' + c.updates.map(function (u) { return '<li><time>' + day(u.date) + '</time><div><p>' + esc(L(u.text)) + '</p></div></li>'; }).join('') + '</ol></section></div>';
+        var c = pick(V.client); if (!c) return '<div class="intro"><h1>Clients</h1></div>' + noClients(); V.client = c.id;
+        var ppl = S.users.filter(function (u) { return u.client_id === c.id; });
+        return '<div class="intro row"><h1>' + esc(c.name) + '</h1><div class="acts"><label class="mini">Client <select id="cl">' + clientsO(c.id) + '</select></label>' + btn('data-dlg="client" data-id="' + c.id + '"', 'Edit details', 'btn line') + btn('data-as="' + c.id + '"', 'See as client', 'btn line') + btn('data-dlg="client"', 'New client', 'btn') + '</div></div>' +
+          (c.goal ? '<p class="nil">Goal: ' + esc(c.goal) + '</p>' : '') +
+          c.approvals.filter(function (a) { return a.state === 'change'; }).map(function (a) { return '<section class="ask"><h2>The client asked for a change</h2><p><b>' + esc(a.name) + '</b></p><blockquote>' + esc(a.note) + '</blockquote>' + btn('data-again="' + a.id + '"', 'Changed, ask again', 'btn') + '</section>'; }).join('') +
+          '<div class="two"><section class="box"><div class="head"><h2>Plan and deadlines</h2>' + btn('data-dlg="step"', 'Add a step') + '</div><ul class="edit">' + (c.steps.map(function (m) { return '<li><label><input type="checkbox" data-ms="' + m.id + '"' + (m.done ? ' checked' : '') + '> <span>' + esc(m.name) + '<small> ' + CH.en[m.ch] + '</small></span></label><span>' + day(m.due) + ' ' + (late(m) ? tag('warn', 'Late') : '') + ' ' + btn('data-dlg="step" data-id="' + m.id + '"', 'Edit') + '</span></li>'; }).join('') || '<li class="nil">No steps yet.</li>') + '</ul></section>' +
+          '<section class="box"><div class="head"><h2>Updates</h2>' + btn('data-dlg="update"', 'Write an update') + '</div><ul class="lines">' + (c.updates.slice(0, 12).map(function (u) { return '<li><div class="grow"><p>' + esc(u.text) + '</p><small>' + day(u.date) + ', ' + CH.en[u.ch] + '</small></div>' + btn('data-del="update.delete" data-id="' + u.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">No updates yet.</li>') + '</ul></section>' +
+          '<section class="box"><div class="head"><h2>Reports</h2>' + btn('data-dlg="report"', 'New report') + '</div><ul class="lines">' + (c.reports.map(function (r) { return '<li><div class="grow">' + esc(r.title) + '<small>' + day(r.date) + '</small></div>' + btn('data-dlg="report" data-id="' + r.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No reports yet.</li>') + '</ul></section>' +
+          '<section class="box"><div class="head"><h2>Numbers by week</h2>' + btn('data-dlg="week"', 'Add a week') + '</div><ul class="lines">' + (c.weeks.slice().reverse().slice(0, 12).map(function (w) { return '<li><div class="grow">Week of ' + day(w.week) + '<small>' + w.visits + ' visits, ' + w.replies + ' replies, ' + w.meetings + ' meetings</small></div>' + btn('data-dlg="week" data-id="' + w.week + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No numbers yet.</li>') + '</ul></section>' +
+          '<section class="box"><div class="head"><h2>Approvals</h2>' + btn('data-dlg="ask"', 'Ask for approval') + '</div><ul class="lines">' + (c.approvals.map(function (a) { return '<li><div class="grow">' + esc(a.name) + '<small>' + { open: 'Waiting for the client', ok: 'Approved', change: 'Change requested' }[a.state] + '</small></div>' + btn('data-del="ask.delete" data-id="' + a.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">Nothing asked yet.</li>') + '</ul></section>' +
+          '<section class="box"><div class="head"><h2>Who can log in</h2>' + btn('data-dlg="user" data-role="client"', 'Add a login') + '</div>' + people(ppl, 'Nobody yet.') + '</section></div>';
+      },
+      tasks: function () {
+        if (!S.clients.length) return '<div class="intro"><h1>Tasks</h1></div>' + noClients();
+        var xs = S.tasks.filter(function (x) { return (!V.fc || x.client_id === V.fc) && (!V.fp || x.who === V.fp); });
+        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + clientsO(V.fc, 'All') + '</select></label><label class="mini">Freelancer <select id="fp">' + opts(free().map(function (p) { return [p.id, p.name]; }), V.fp, 'All') + '</select></label>' + btn('data-dlg="task"', 'New task', 'btn') + '</div></div>' + board(xs);
       },
       people: function () {
-        return '<div class="intro"><h1>Freelancers</h1></div><div class="scroll"><table><thead><tr><th>Name</th><th>Languages</th><th>Does</th><th class="n">Open tasks</th><th class="n">Late</th><th></th></tr></thead><tbody>' + D.people.map(function (p) { var xs = D.tasks.filter(function (x) { return x.who === p.id && x.state !== 'done'; }), l = xs.filter(late).length; return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.langs) + '</td><td>' + esc(p.does) + '</td><td class="n">' + xs.length + '</td><td class="n">' + (l || 0) + '</td><td><button type="button" class="link" data-tasks="' + p.id + '">See tasks</button></td></tr>'; }).join('') + '</tbody></table></div>';
+        return '<div class="intro row"><h1>Freelancers</h1>' + btn('data-dlg="user" data-role="freelancer"', 'Add a freelancer', 'btn') + '</div><section class="box">' + people(free(), 'No freelancers yet.') + '</section>';
+      },
+      log: function () {
+        return '<div class="intro"><h1>Activity</h1><p class="lead">The last 200 logins and changes. Kept for one year.</p></div><div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP address</th></tr></thead><tbody>' + S.log.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.who) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail.slice(0, 70)) + '</td><td>' + esc(l.ip) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       },
     };
-    return shell('Antoine', { today: 'Today' + (D.queue.length ? ' <em>' + D.queue.length + '</em>' : ''), tasks: 'Tasks', clients: 'Clients', people: 'Freelancers' }, body);
+    return shell(S.me.name, { today: 'Today' + (q.length ? ' <em>' + q.length + '</em>' : ''), clients: 'Clients', tasks: 'Tasks', people: 'Freelancers', log: 'Activity' }, body);
   }
-  function mini(xs, none) { return xs.length ? '<ul class="minis">' + xs.map(function (x) { return '<li><button type="button" class="link" data-open="' + x.id + '">' + esc(x.name) + '</button><span>' + esc(by(D.clients, x.client).name) + ', ' + esc(person(x.who)) + ', due ' + day(x.due) + '</span></li>'; }).join('') + '</ul>' : '<p class="nil">' + none + '</p>'; }
+  function people(list, none) { return '<ul class="lines">' + (list.map(function (u) { return '<li><div class="grow">' + esc(u.name) + ' ' + (u.active ? '' : tag('off', 'Access off')) + '<small>' + esc(u.email) + (u.langs ? ', ' + esc(u.langs) : '') + (u.does ? ', ' + esc(u.does) : '') + '</small><small>Last login: ' + when(u.last_login) + '</small></div>' + (u.active ? btn('data-invite="' + u.id + '"', 'Send invitation') : '') + btn('data-dlg="user" data-id="' + u.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">' + none + '</li>') + '</ul>'; }
 
-  // ---------- start ----------
-  function start() {
-    return '<main class="in start"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="160" height="40"><h1>One portal, three logins</h1><p class="lead">Choose who you are. In the real version, your login decides this.</p><div class="doors">' +
-      [['client', 'Client', 'Sees the plan, the deadlines, the progress of each campaign and the results. Approves texts. In English, 繁體 or 简体.'], ['freelancer', 'Freelancer', 'Sees only the tasks assigned to them. Sends updates, which go to you first.'], ['admin', 'Admin', 'Sees everything. Assigns tasks, moves deadlines, checks updates and sends them to clients.']].map(function (d) { return '<button type="button" data-role="' + d[0] + '"><b>' + d[1] + '</b><span>' + d[2] + '</span></button>'; }).join('') + '</div></main>';
+  // ---------- windows ----------
+  function dialog(title, form, id, fields, save, extra) {
+    $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(title) + '</h2>' + (extra || '') + '<form class="form" data-do="' + form + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + fields + '<div class="foot"><button class="btn">' + esc(save) + '</button>' + (id && DEL[form] ? btn('data-del="' + DEL[form] + '" data-id="' + esc(id) + '"', 'Delete', 'link danger') : '') + '</div></form>';
+    if (!$('#dlg').open) $('#dlg').showModal();
   }
-
-  function draw(top) {
-    save();
-    document.documentElement.lang = V.role === 'client' ? { en: 'en', tw: 'zh-TW', cn: 'zh-CN' }[V.lang] : 'en';
-    $('#roles').innerHTML = [['client', 'Client'], ['freelancer', 'Freelancer'], ['admin', 'Admin']].map(function (r) { return '<button type="button" data-role="' + r[0] + '" aria-pressed="' + (V.role === r[0]) + '">' + r[1] + '</button>'; }).join('');
-    $('#app').innerHTML = ({ client: client, freelancer: freelancer, admin: admin }[V.role] || start)();
-    if (top) window.scrollTo(0, 0);
-  }
-  var tt;
-  function toast(m) { var e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 3200); }
-  function publish(clientId, ch, text) { by(D.clients, clientId).updates.unshift({ date: D.today, ch: ch, text: text }); }
-
+  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete' };
+  var REQ = 'required ', LO = function (v) { return '<select name="lang">' + opts(LANG.map(function (l) { return [l[0], l[2]]; }), v) + '</select>'; };
+  var WIN = {
+    client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '' };
+      dialog(id ? 'Edit ' + c.name : 'New client', 'client.save', id, field('Company name', inp('name', c.name, REQ + 'maxlength="120"')) + field('Target market, in their language', inp('market', c.market, 'maxlength="120"')) + field('Language', LO(c.lang)) + field('Goal, in their language', area('goal', c.goal, 2, 'maxlength="600"'), true), 'Save');
+      if (id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-dlg="wipe" data-id="' + id + '"', 'Delete client', 'link danger')); },
+    wipe: function (id) { var c = by(S.clients, id); dialog('Delete ' + c.name + '?', 'client.delete', id, field('Type the company name to confirm', inp('confirm', '', REQ + 'autocomplete="off"'), true), 'Delete for good', '<p>This removes the company, its logins, plan, updates, numbers, reports and tasks.</p>'); },
+    step: function (id) { var m = id ? by(pick(V.client).steps, id) : { ch: 'plan', name: '', due: today(), done: 0 }; dialog(id ? 'Edit step' : 'Add a step', 'step.save', id, field('Step, in the client’s language', inp('name', m.name, REQ + 'maxlength="200"'), true) + field('Campaign', '<select name="ch">' + chans(m.ch) + '</select>') + field('Deadline', inp('due', m.due, REQ + 'type="date"')) + '<label class="chk full"><input type="checkbox" name="done"' + (m.done ? ' checked' : '') + '> Done</label>', 'Save'); },
+    update: function () { dialog('Write an update', 'update.add', '', field('Update, in the client’s language', area('text', '', 5, REQ + 'maxlength="3000"'), true) + field('Campaign', '<select name="ch">' + chans('plan') + '</select>') + field('Date', inp('date', today(), REQ + 'type="date"')), 'Publish'); },
+    report: function (id) { var r = id ? by(pick(V.client).reports, id) : { title: '', body: '', link: '', date: today() }; dialog(id ? 'Edit report' : 'New report', 'report.save', id, field('Title, in the client’s language', inp('title', r.title, REQ + 'maxlength="200"')) + field('Date', inp('date', r.date, REQ + 'type="date"')) + field('Report', area('body', r.body, 9, 'maxlength="20000"'), true) + field('Link to a file, for example a PDF in Google Drive (optional)', inp('link', r.link, 'type="url" placeholder="https://"'), true) + '<label class="chk full"><input type="checkbox" name="notify"' + (id ? '' : ' checked') + '> Email the client that this report is ready</label>', 'Publish'); },
+    week: function (id) { var w = id ? pick(V.client).weeks.filter(function (x) { return x.week === id; })[0] : { week: monday(), visits: '', replies: '', meetings: '' }, n = 'type="number" min="0" step="1" required'; dialog(id ? 'Edit numbers' : 'Add a week', 'week.save', id, field('Week starting on', inp('week', w.week, REQ + 'type="date"' + (id ? ' readonly' : ''))) + field('Website visits', inp('visits', w.visits, n)) + field('Replies from buyers', inp('replies', w.replies, n)) + field('Meetings booked', inp('meetings', w.meetings, n)), 'Save'); },
+    ask: function () { dialog('Ask for approval', 'ask.save', '', field('What should they approve?', inp('name', '', REQ + 'maxlength="200"'), true) + field('Why, and until when', area('why', '', 2, 'maxlength="1000"'), true) + field('Link to the document (optional)', inp('link', '', 'type="url" placeholder="https://"'), true), 'Ask'); },
+    user: function (id, role) { var u = id ? by(S.users, id) : { name: '', email: '', role: role, client_id: V.client, lang: role === 'client' ? pick(V.client).lang : 'en', langs: '', does: '', active: 1 }; role = u.role;
+      dialog(id ? 'Edit ' + u.name : role === 'client' ? 'Add a login' : 'Add a freelancer', 'user.save', id, '<input type="hidden" name="role" value="' + role + '">' + field('Name', inp('name', u.name, REQ + 'maxlength="120"')) + field('Email', inp('email', u.email, REQ + 'type="email" maxlength="200"')) + (role === 'client' ? field('Company', '<select name="client">' + clientsO(u.client_id) + '</select>') + field('Language', LO(u.lang)) : '<input type="hidden" name="lang" value="en">' + field('Languages', inp('langs', u.langs, 'maxlength="200"')) + field('Does', inp('does', u.does, 'maxlength="200"'))) + '<label class="chk full"><input type="checkbox" name="active"' + (u.active ? ' checked' : '') + '> Can log in</label>', 'Save', id ? '' : '<p class="meta">Nothing is sent yet. Use “Send invitation” afterwards.</p>'); },
+    task: function (id) { var x = id ? by(S.tasks, id) : { client_id: V.fc || V.client || S.clients[0].id, ch: 'linkedin', who: V.fp, due: today(), state: 'todo', name: '', brief: '', notes: [] };
+      dialog(id ? 'Edit task' : 'New task', 'task.save', id, field('Task', inp('name', x.name, REQ + 'maxlength="200"'), true) + field('Client', '<select name="client">' + clientsO(x.client_id) + '</select>') + field('Campaign', '<select name="ch">' + chans(x.ch) + '</select>') + field('Assigned to', '<select name="who">' + opts(free().map(function (p) { return [p.id, p.name + (p.langs ? ' (' + p.langs + ')' : '')]; }), x.who, 'Nobody yet') + '</select>') + field('Deadline', inp('due', x.due, REQ + 'type="date"')) + field('Status', '<select name="state">' + opts(STATES, x.state) + '</select>') + field('Brief', area('brief', x.brief, 3, 'maxlength="5000"'), true) + field('Note for the freelancer (optional)', area('note', '', 2, 'maxlength="3000"'), true), 'Save', notes(x)); },
+  };
+  function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
-    var x = by(D.tasks, id), adm = V.role === 'admin', d = $('#dlg');
-    d.innerHTML = '<form method="dialog"><button class="x" value="close" aria-label="Close" formnovalidate>×</button></form><h2 id="dlg-t">' + esc(x.name) + '</h2><p class="meta">' + esc(by(D.clients, x.client).name) + ', ' + esc(D.channels[x.ch].en) + ', due ' + day(x.due) + (adm ? ', ' + esc(person(x.who)) : '') + '</p><h3>Brief</h3><p>' + esc(x.brief || 'No brief yet.') + '</p>' +
-      (x.log.length ? '<h3>Notes</h3><ul class="log">' + x.log.map(function (n) { return '<li><b>' + esc(n.by) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : '') +
-      '<form id="upd" data-id="' + x.id + '"><label>' + (adm ? 'Note for the freelancer' : 'Your update, in English') + '<textarea name="text" rows="3"></textarea></label><label>Status<select name="state">' + STATES.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === x.state ? ' selected' : '') + '>' + (s[0] === 'review' ? (adm ? 'To review' : 'Ready for Antoine to check') : s[1]) + '</option>'; }).filter(function (o) { return adm || o.indexOf('value="done"') < 0 || x.state === 'done'; }).join('') + '</select></label><button class="btn">' + (adm ? 'Save' : 'Send update') + '</button></form>';
-    d.showModal();
-  }
-  function newTask() {
-    var d = $('#dlg');
-    d.innerHTML = '<form method="dialog"><button class="x" value="close" aria-label="Close" formnovalidate>×</button></form><h2 id="dlg-t">New task</h2><form id="add"><label>Task<input name="name" required></label><label>Client<select name="client">' + D.clients.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></label><label>Campaign<select name="ch">' + Object.keys(D.channels).map(function (k) { return '<option value="' + k + '">' + D.channels[k].en + '</option>'; }).join('') + '</select></label><label>Assigned to<select name="who"><option value="">Nobody yet</option>' + D.people.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ' (' + esc(p.langs) + ')</option>'; }).join('') + '</select></label><label>Deadline<input type="date" name="due" value="2027-02-19" required></label><label class="full">Brief<textarea name="brief" rows="3"></textarea></label><button class="btn">Add task</button></form>';
-    d.showModal();
-  }
-  function askChange(id) {
-    var t = T[V.lang], d = $('#dlg');
-    d.innerHTML = '<h2 id="dlg-t">' + t.changeQ + '</h2><form id="chg" data-id="' + id + '"><label class="full"><span class="sr">' + t.changeQ + '</span><textarea name="text" rows="4" required></textarea></label><div class="acts"><button class="btn">' + t.send + '</button><button type="button" class="btn line" data-close>' + t.cancel + '</button></div></form>';
-    d.showModal();
+    if (S.me.role === 'admin') return WIN.task(id);
+    var x = by(S.tasks, id), info = '<p class="meta">' + esc(x.client_name) + ', ' + CH.en[x.ch] + ', due ' + day(x.due) + '</p><h3>Brief</h3><p>' + (esc(x.brief) || 'No brief yet.') + '</p>' + notes(x);
+    if (x.state === 'done') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(x.name) + '</h2>' + info; $('#dlg').showModal(); return; }
+    dialog(x.name, 'progress', id, field('Your update, in English', area('text', '', 3, 'maxlength="3000"'), true) + field('Status', '<select name="state">' + opts([['todo', 'To do'], ['doing', 'In progress'], ['review', 'Ready for Polylocal to check']], x.state) + '</select>'), 'Send', info);
   }
 
+  // ---------- events ----------
+  function draw(top) {
+    document.documentElement.lang = HTML[L()];
+    var h; if (!S) h = login(); else if (S.me.role === 'client') h = client(S.client, false); else if (S.me.role === 'freelancer') h = freelancer(); else if (V.as && by(S.clients, V.as)) h = client(by(S.clients, V.as), true); else { V.as = ''; h = admin(); }
+    $('#app').innerHTML = h; if (top) window.scrollTo(0, 0);
+    var f = $('[autofocus]', $('#app')); if (f) f.focus();
+  }
+  var tt; function toast(m) { if (!m) return; var e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 4200); }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    var s = b.dataset, c = by(D.clients, V.client);
-    if (b.id === 'reset') { fresh(); draw(true); }
-    else if (s.role) { V.role = s.role; V.tab = ''; V.from = ''; draw(true); }
-    else if (s.tab) { V.tab = s.tab; draw(true); }
-    else if (s.lang) { V.lang = s.lang; draw(); }
-    else if (s.as) { V.client = s.as; V.role = 'client'; V.tab = ''; V.from = 'admin'; draw(true); }
-    else if ('back' in s) { V.role = 'admin'; V.tab = 'clients'; V.from = ''; draw(true); }
-    else if (s.client) { V.client = s.client; V.tab = 'clients'; draw(true); }
-    else if (s.tasks) { V.fp = s.tasks; V.fc = ''; V.tab = 'tasks'; draw(true); }
-    else if (s.open) openTask(s.open);
-    else if (b.id === 'new') newTask();
+    var b = e.target.closest('button'); if (!b) return; var s = b.dataset;
+    if ('out' in s) call('logout', {}).then(function () { S = null; V.step = 'email'; V.email = ''; V.as = ''; V.tab = ''; draw(true); }, function () { toast(T[L()].e.net); });
+    else if ('other' in s) { V.step = 'email'; V.err = ''; draw(); }
     else if ('close' in s) $('#dlg').close();
-    else if (s.approve) { by(c.approvals, s.approve).state = 'ok'; draw(); toast(T[V.lang].approved); }
-    else if (s.change) askChange(s.change);
-    else if (s.resend) { by(c.approvals, s.resend).state = 'open'; draw(); toast('Sent back to the client for approval.'); }
-    else if (s.internal) { D.queue = D.queue.filter(function (q) { return q.id !== s.internal; }); draw(); toast('Kept internal. The client does not see it.'); }
+    else if ('back' in s) { V.as = ''; V.tab = 'clients'; draw(true); }
+    else if (s.lang) { V.lang = s.lang; try { localStorage.setItem('pl-lang', s.lang); } catch (x) {} if (S && S.me.role === 'client') act('lang', { lang: s.lang }, ''); else draw(); }
+    else if (s.tab) { V.tab = s.tab; draw(true); }
+    else if (s.as) { V.as = s.as; V.lang = by(S.clients, s.as).lang; V.tab = ''; draw(true); }
+    else if (s.client) { V.client = s.client; V.tab = 'clients'; draw(true); }
+    else if (s.open) openTask(s.open);
+    else if (s.dlg) WIN[s.dlg](s.id || '', s.role);
+    else if (s.del) { if (s.sure) act(s.del, s.del === 'week.delete' ? { client: V.client, week: s.id } : { id: s.id }, 'Deleted.'); else { s.sure = '1'; b.textContent = 'Sure? Click again'; b.classList.add('danger'); } }
+    else if (s.invite) { b.disabled = true; act('user.invite', { id: s.invite }, 'Invitation sent.').then(function () { b.disabled = false; }); }
+    else if (s.approve) act('approve', { id: s.approve }, T[V.lang].approved);
+    else if (s.change) { var t = T[V.lang]; $('#dlg').innerHTML = '<h2 id="dlg-t">' + t.changeQ + '</h2><form class="form" data-do="change" data-id="' + esc(s.change) + '"><label class="full"><span class="sr">' + t.changeQ + '</span>' + area('text', '', 4, 'required maxlength="3000"') + '</label><div class="acts full"><button class="btn">' + t.send + '</button>' + btn('data-close', t.cancel, 'btn line') + '</div></form>'; $('#dlg').showModal(); }
+    else if (s.again) act('ask.again', { id: s.again }, 'Sent back to the client for approval.');
+    else if (s.keep) act('note.keep', { id: s.keep }, 'Kept internal. The client does not see it.');
   });
   document.addEventListener('change', function (e) {
-    var x = e.target, s = x.dataset, c = by(D.clients, V.client);
-    if (s.assign) { by(D.tasks, s.assign).who = x.value; draw(); toast(x.value ? 'Assigned to ' + person(x.value) + '.' : 'No longer assigned.'); }
-    else if (x.id === 'me') { V.me = x.value; draw(); }
-    else if (x.id === 'fc') { V.fc = x.value; draw(); }
-    else if (x.id === 'fp') { V.fp = x.value; draw(); }
-    else if (x.id === 'cl') { V.client = x.value; draw(); }
-    else if (s.ms) { by(c.plan, s.ms).done = x.checked; save(); toast('Plan updated. The client sees it straight away.'); }
-    else if (s.due && x.value) { by(c.plan, s.due).due = x.value; save(); toast('Deadline moved to ' + day(x.value) + '.'); }
+    var x = e.target;
+    if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
+    else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
   });
   document.addEventListener('submit', function (e) {
-    var f = e.target; if (f.method === 'dialog') return;
-    e.preventDefault();
-    var v = function (n) { return f.elements[n].value.trim(); };
-    if (f.dataset.rev) {
-      var q = by(D.queue, f.dataset.rev), x = by(D.tasks, q.task), text = $('textarea', f).value.trim(); if (!text) return;
-      publish(x.client, x.ch, text); D.queue = D.queue.filter(function (y) { return y !== q; }); draw(); toast('Sent to ' + by(D.clients, x.client).name + '.');
-    } else if (f.id === 'post') { if (!v('text')) return; publish(V.client, v('ch'), v('text')); draw(); toast('Update sent.'); }
-    else if (f.id === 'upd') {
-      var k = by(D.tasks, f.dataset.id), note = v('text'); k.state = v('state');
-      if (note) { k.log.push({ by: V.role === 'admin' ? 'Antoine' : person(V.me), text: note }); if (V.role !== 'admin') D.queue.unshift({ id: 'q' + Date.now(), task: k.id, who: V.me, date: D.today, text: note }); }
-      $('#dlg').close(); draw(); toast(V.role === 'admin' ? 'Saved.' : note ? 'Sent to Antoine.' : 'Status saved.');
-    } else if (f.id === 'add') { if (!v('name')) return; D.tasks.push({ id: 't' + Date.now(), client: v('client'), ch: v('ch'), who: v('who'), due: v('due'), state: 'todo', name: v('name'), brief: v('brief'), log: [] }); $('#dlg').close(); draw(); toast('Task added.'); }
-    else if (f.id === 'chg') { if (!v('text')) return; var a = by(by(D.clients, V.client).approvals, f.dataset.id); a.state = 'change'; a.note = v('text'); $('#dlg').close(); draw(); toast(T[V.lang].asked); }
+    e.preventDefault(); var f = e.target, b = $('button.btn', f), free1 = function () { b.disabled = false; };
+    if (f.id === 'f-email') { V.email = f.elements.email.value.trim(); V.err = ''; b.disabled = true; call('login', { email: V.email, lang: V.lang }).then(function () { V.step = 'code'; draw(); }, function (x) { V.err = x.code; draw(); }); return; }
+    if (f.id === 'f-code') { V.err = ''; b.disabled = true; call('verify', { code: f.elements.code.value }).then(function () { V.step = 'email'; V.tab = ''; return load(); }, function (x) { V.err = x.code; draw(); }); return; }
+    b.disabled = true;
+    if (f.dataset.rev) { act('note.send', { id: f.dataset.rev, text: f.elements.text.value, date: today() }, 'Sent to the client.').then(free1); return; }
+    var d = {}, a = f.dataset.do; Array.prototype.forEach.call(f.elements, function (i) { if (i.name) d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
+    if (f.dataset.id && a !== 'week.save') d.id = f.dataset.id;
+    if (!('client' in d) && /^(step|update|report|week|ask)\./.test(a)) d.client = V.client;
+    act(a, d, a === 'change' ? T[V.lang].asked : a === 'progress' ? 'Sent to Polylocal.' : a === 'client.delete' ? 'Deleted.' : 'Saved.').then(free1);
   });
-  // chart tooltip
   var tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip);
   function show(e) { var g = e.target.closest && e.target.closest('.col'); if (!g) { tip.style.display = 'none'; return; } tip.textContent = ''; var b = document.createElement('b'); b.textContent = g.dataset.val; tip.append(b, ' ' + g.dataset.tip); tip.style.display = 'block'; var r = g.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = (r.top + scrollY - 38) + 'px'; }
   document.addEventListener('pointerover', show); document.addEventListener('focusin', show);
 
-  load(); draw();
+  var want = (location.hash || '').slice(1); try { V.lang = T[want] ? want : localStorage.getItem('pl-lang') || (/^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? 'tw' : /^zh/i.test(navigator.language) ? 'cn' : 'en'); } catch (x) {}
+  if (!T[V.lang]) V.lang = 'en';
+  load();
 })();

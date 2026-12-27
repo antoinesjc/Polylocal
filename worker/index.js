@@ -1,6 +1,8 @@
 // polylocal.eu Worker: the forms API, old Odoo addresses, and keeping test hosts out of search engines.
 // Everything else is served from ./site.
 
+import { portalApi, guard } from './portal.js';
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -48,10 +50,10 @@ function legacy(path) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const indexed = (env.INDEXED_HOSTS || '').split(',').map((h) => h.trim()).includes(url.hostname);
-    const response = await route(request, env, url, indexed);
+    const response = await route(request, env, url, indexed, ctx);
     if (indexed) return response;
     const out = new Response(response.body, response);
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -59,7 +61,7 @@ export default {
   },
 };
 
-async function route(request, env, url, indexed) {
+async function route(request, env, url, indexed, ctx) {
   const p = url.pathname;
   if (url.hostname === 'www.polylocal.eu') return Response.redirect(`https://polylocal.eu${p}${url.search}`, 301);
   if (p === '/robots.txt') {
@@ -71,6 +73,8 @@ async function route(request, env, url, indexed) {
     try { return p === '/api/contact' ? await contact(request, env) : await subscribe(request, env); }
     catch (e) { return json({ ok: false, error: 'Could not save. Please email contact@polylocal.eu.' }, 500); }
   }
+  if (p.startsWith('/api/portal/')) return portalApi(request, env, ctx, url);
+  if (p === '/portal') return guard(await env.ASSETS.fetch(request));
   // Odoo served /zh_TW and /zh_TW/ alike; keep /zh_TW (and /zh_CN) working without the slash
   if (p === '/zh_TW' || p === '/zh_CN') return env.ASSETS.fetch(new Request(`${url.origin}${p}/`, request));
 
