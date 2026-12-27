@@ -9,12 +9,17 @@ import { check, limits } from './checks.js';
 export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS', 'STRIPE_KEY_MANDARIN_ZEST'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8', 'STRIPE_KEY'], ['Innym Szlakiem', 'acct_1U01BWF7HJBoY405', 'STRIPE_KEY_INNYM_SZLAKIEM'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE', 'STRIPE_KEY_SAKURA_ZEST'], ['Polylocal', 'acct_1TeDrc2V8ev7ICOb', 'STRIPE_KEY_POLYLOCAL'], ['Polylocal (Luma)', 'acct_1UgLWCCicQVs8lfq', 'STRIPE_KEY_LUMA']];
 const STRIPE_VERSION = '2025-03-31.basil'; // a key of an organization needs a fixed version
 export const CATS = ['sale', 'refund', 'otherin', 'fees', 'software', 'ads', 'freelancers', 'events', 'travel', 'office', 'salary', 'tax', 'other', 'dispute', 'transfer', 'owner'];
+// Parts of the business. co = shared by all of them. Innym Szlakiem belongs to Mandarin Zest.
+export const PROJECTS = ['mz', 'pl', 'cs', 'bti', 'sz', 'co'], BRAND = { 'Mandarin Zest': 'mz', 'Innym Szlakiem': 'mz', 'Bubble Tea Island': 'bti', 'Sakura Zest': 'sz', Polylocal: 'pl', 'Polylocal (Luma)': 'pl' };
+const project = (r) => r.project || BRAND[r.account] || (['fees', 'otherin'].includes(r.cat) ? 'co' : ''); // bank fees and cashback are shared
+// Facebook and others put a new number behind their name every time.
+const shop = (who) => (/^(facebk|google|canva)/i.exec(who) || [who])[0].toLowerCase();
 const NO_CENTS = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
 const PAGES = 10, day = (t) => new Date(t * 1000).toISOString().slice(0, 10), line = (v, max, need) => text(v, max, need).replace(/\s+/g, ' ');
 const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
 const read = async (db, key) => { const r = await db.prepare('SELECT value FROM books WHERE key=?').bind(key).first(); return r ? JSON.parse(r.value) : null; };
 const write = (db, key, v) => db.prepare('INSERT INTO books (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key, JSON.stringify(v));
-const COLS = ['id', 'source', 'account', 'at', 'seq', 'date', 'kind', 'ref', 'what', 'who', 'country', 'cur', 'amount', 'fee', 'eur', 'fee_eur', 'bal', 'cat', 'nodoc'];
+const COLS = ['id', 'source', 'account', 'at', 'seq', 'date', 'kind', 'ref', 'what', 'who', 'country', 'cur', 'amount', 'fee', 'eur', 'fee_eur', 'bal', 'cat', 'nodoc', 'project'];
 // A movement that is read again keeps what the admin typed: category, document, note, country.
 const put = (db, r) => db.prepare(`INSERT INTO money (${COLS.join(',')}) VALUES (${COLS.map(() => '?').join(',')}) ON CONFLICT(id) DO UPDATE SET amount=excluded.amount,fee=excluded.fee,what=excluded.what,bal=excluded.bal,seq=excluded.seq,at=excluded.at,date=excluded.date`).bind(...COLS.map((c) => r[c] ?? (c === 'eur' || c === 'bal' ? null : ['seq', 'fee', 'fee_eur', 'nodoc'].includes(c) ? 0 : '')));
 
@@ -146,7 +151,7 @@ export async function booksState(db, env) {
   // Without a key for Wise, its money is what the last statement says.
   if (!K.wise?.balances || !env.WISE_TOKEN) { const w = accounts.at(-1), last = {}; for (const r of rows) if (r.source === 'wise' && r.bal != null && (!last[r.cur] || r.at > last[r.cur].at || (r.at === last[r.cur].at && r.seq > last[r.cur].seq))) last[r.cur] = r; w.balances = Object.values(last).map((r) => ({ cur: r.cur, type: 'STANDARD', name: `statement of ${r.date}`, value: r.bal })); }
   const per = Object.fromEntries(rates.map((r) => [r.cur, r.rate])), owned = accounts.flatMap((a) => (a.balances || []).map((b) => ({ account: a.name, ...b, eur: b.cur === 'EUR' ? b.value : per[b.cur] ? Math.round(b.value / per[b.cur]) : null })));
-  return { books: { rows: rows.map(({ seq, at, ref, ...r }) => r), set, accounts, flags, settled, owned, limits: limits(rows, today.slice(0, 4)) } };
+  return { books: { rows: rows.map(({ seq, at, ref, ...r }) => ({ ...r, project: project(r) })), set, accounts, flags, settled, owned, limits: limits(rows, today.slice(0, 4)) } };
 }
 // Statement upload. Bigger than other requests, so it has its own address; portal.js has already checked that this is the admin.
 export async function importWise(env, body) {
@@ -154,6 +159,8 @@ export async function importWise(env, body) {
   // The same company as before gets the same category as before.
   const known = Object.fromEntries((await db.prepare("SELECT who, amount>0 inn, cat FROM money WHERE source='wise' AND who<>'' AND cat<>'' ORDER BY at").all()).results.map((r) => [`${r.who}|${r.inn}`, r.cat]));
   for (const r of l) r.cat ||= known[`${r.who}|${r.amount > 0 ? 1 : 0}`] || '';
+  const part = Object.fromEntries((await db.prepare("SELECT who, amount>0 inn, project FROM money WHERE source='wise' AND who<>'' AND project<>'' ORDER BY at").all()).results.map((r) => [`${shop(r.who)}|${r.inn}`, r.project]));
+  for (const r of l) r.project = (r.who && part[`${shop(r.who)}|${r.amount > 0 ? 1 : 0}`]) || '';
   // Statements can overlap. The order within a day comes from this file, so rows of the same days line up again.
   for (let i = 0; i < l.length; i += 500) await db.batch(l.slice(i, i + 500).map((r) => put(db, r)));
   await value(env, db);
@@ -165,7 +172,7 @@ export const BOOKS = {
   async 'books.set'(db, u, b) { const v = { vat: one(b.vat, ['unknown', 'none', 'limited', 'full']), fy: one(b.fy, ['12-31', '03-31', '06-30', '09-30']), since: b.since ? date(b.since) : '' }; await write(db, 'settings', v).run(); return `VAT: ${v.vat}`; },
   async 'money.save'(db, u, b, x) {
     const cat = b.cat ? one(b.cat, CATS) : '', land = line(b.country, 2).toUpperCase(); if (land && !/^[A-Z]{2}$/.test(land)) throw new Refuse('bad_country');
-    const own = { cat, country: land, doc: link(b.doc), nodoc: b.doc ? 0 : Number(one(String(Number(b.nodoc) || 0), ['0', '1', '2'])), note: text(b.note, 2000) }, k = Object.keys(own);
+    const own = { cat, project: b.project ? one(b.project, PROJECTS) : '', country: land, doc: link(b.doc), nodoc: b.doc ? 0 : Number(one(String(Number(b.nodoc) || 0), ['0', '1', '2'])), note: text(b.note, 2000) }, k = Object.keys(own);
     if (b.id && !String(b.id).startsWith('hand:')) { // what Stripe and Wise say about a movement cannot be changed here
       const old = must(await db.prepare('SELECT id,who,cur,eur,amount,source FROM money WHERE id=?').bind(text(b.id, 200, true)).first());
       await db.prepare(`UPDATE money SET ${k.map((c) => `${c}=?`).join(',')} WHERE id=?`).bind(...Object.values(own), old.id).run();

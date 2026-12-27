@@ -1,7 +1,7 @@
 // The portal: login, client view, freelancer view and admin view.
 // The server (worker/portal.js) decides what each person receives and may change. This file only shows it.
 (function () {
-  var S = null, V = { tab: '', client: '', as: '', fc: '', fp: '', lang: 'en', sub: { projects: 'clients', books: 'overview' }, yr: '', src: '', cat: '', ids: null, note: '', leads: 'open', step: 'email', email: '', err: '' };
+  var S = null, V = { tab: '', client: '', as: '', fc: '', fp: '', lang: 'en', sub: { projects: 'clients', books: 'dash' }, pj: '', per: '12m', yr: '', src: '', cat: '', ids: null, note: '', leads: 'open', step: 'email', email: '', err: '' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
@@ -198,7 +198,7 @@
     };
     var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; }, fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
     body.projects = function () { return subs('projects', { clients: 'Clients', tasks: 'Tasks', people: 'Freelancers' }, body); };
-    body.leads = leads; body.books = function () { return subs('books', { overview: 'Overview' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
+    body.leads = leads; body.books = function () { return subs('books', { dash: 'Dashboard', overview: 'Checks' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
     return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects', leads: 'Leads', books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), news: 'Newsletter', log: 'Activity' }, body);
   }
   var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
@@ -281,7 +281,80 @@
   function years() { var y = {}; S.books.rows.forEach(function (r) { y[r.date.slice(0, 4)] = 1; }); y[today().slice(0, 4)] = 1; return Object.keys(y).sort().reverse(); }
   function yr() { if (years().indexOf(V.yr) < 0) V.yr = years()[0]; return V.yr; }
   var yearPick = function () { return '<label class="mini">Year <select id="yr">' + opts(years().map(function (y) { return [y, y]; }), yr()) + '</select></label>'; };
+  // Which part of the business a payment belongs to. The server fills it in for the accounts of Stripe.
+  var PROJ = [['mz', 'Mandarin Zest'], ['pl', 'Polylocal services'], ['cs', 'China Sayings'], ['bti', 'Bubble Tea Island'], ['sz', 'Sakura Zest'], ['co', 'Shared by the company']];
+  var PER = [['4w', 'Last 4 weeks'], ['13w', 'Last 13 weeks'], ['12m', 'Last 12 months'], ['all', 'Since the start']], CLUB = 'Club subscriptions', SUBS = /subscri|suscri|abonn|subskry|assinat|abbon|\u8a02\u95b1|\u8ba2\u9605/i, NEW = /creat|creaci|cr\u00e9ation|erstell|utworz|\u5efa\u7acb|\u521b\u5efa/i;
+  var projs = function () { return [['', 'Whole company']].concat(PROJ.filter(function (p) { return S.books.rows.some(function (r) { return r.project === p[0]; }); })); }, projName = function (k) { return (PROJ.filter(function (p) { return p[0] === k; })[0] || [0, 'The whole company'])[1]; };
+  var eu = function (c) { return (c < 0 ? '−' : '') + '€' + Math.round(Math.abs(c) / 100).toLocaleString('en-US'); }, nice = function (m) { var p = Math.pow(10, Math.floor(Math.log(m / 4) / Math.LN10)), x = m / 4 / p; return Math.max(100, (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * p); };
+  // What was sold, as far as the payment says it: orders of the online shop carry a number like S00123.
+  function stream(r) { if (r.cat === 'otherin') return 'Other income'; if (r.project === 'mz') return r.account === 'Innym Szlakiem' ? 'Innym Szlakiem' : SUBS.test(r.what) ? CLUB : /\bS\d{5}/.test(r.what) ? 'Online shop' : 'Other payments on the website'; return r.project === 'pl' ? 'Services for clients' : r.project === 'cs' ? 'China Sayings on Gumroad' : r.project ? projName(r.project) : 'No project yet'; }
   var BOOK = {
+    dash: function () {
+      var B = S.books, ps = projs(), P = ps.some(function (x) { return x[0] === V.pj; }) ? V.pj : '', per = PER.some(function (x) { return x[0] === V.per; }) ? V.per : '12m', T0 = today(), name = projName(P), used = B.rows.filter(function (r) { return r.cat !== 'transfer' && r.cat !== 'owner'; });
+      if (!used.length) return '<div class="intro"><h1>Dashboard</h1></div><p class="nil">The charts appear here once Stripe or Wise is connected.</p>';
+      var first = used[used.length - 1].date, add = function (d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }, month = function (d, n) { var x = new Date(d.slice(0, 7) + '-01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+      // Whole weeks or whole months, so that every column covers the same length. The last month is still running.
+      var bk = [], i, wk = per === '4w' ? 4 : per === '13w' ? 13 : 0;
+      if (wk) for (i = wk; i > 0; i -= 1) bk.push({ from: add(T0, 1 - 7 * i), to: add(T0, 7 - 7 * i) });
+      else for (i = per === 'all' ? month(first, 0) : month(T0, -11); i <= T0; i = month(i, 1)) bk.push({ from: i, to: add(month(i, 1), -1) });
+      var from = bk[0].from, mine = used.filter(function (r) { return !P || r.project === P; }), rows = mine.filter(function (r) { return r.date >= from && r.date <= T0; }), t = totals(rows), before = null;
+      if (wk && add(from, -7 * wk) >= first) before = totals(mine.filter(function (r) { return r.date >= add(from, -7 * wk) && r.date < from; }));
+      bk.forEach(function (b) { b.rows = rows.filter(function (r) { return r.date >= b.from && r.date <= b.to; }); b.t = totals(b.rows); b.name = wk ? day(b.from) + ' to ' + day(b.to) : new Date(b.from + 'T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + (b.to > T0 ? ', so far' : ''); b.short = wk ? day(b.from) : new Date(b.from + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short' }); });
+      var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; }, sum = function (xs, f) { return xs.reduce(function (a, r) { return a + f(r); }, 0); }, eur = function (r) { return r.eur || 0; }, isIn = function (r) { return ['sale', 'refund', 'otherin'].indexOf(r.cat) >= 0 || (!r.cat && r.amount > 0); };
+      var group = function (xs, key, val) { var g = {}; xs.forEach(function (r) { var k = key(r); g[k] = (g[k] || 0) + val(r); }); return Object.keys(g).map(function (k) { return [k, g[k]]; }).filter(function (x) { return Math.round(x[1]); }).sort(function (a, b) { return b[1] - a[1]; }); };
+      var income = rows.filter(isIn), sales = income.filter(function (r) { return r.cat === 'sale' && r.amount > 0; }), single = sales.filter(function (r) { return !/gumroad/i.test(r.what); }), gross = sum(sales, eur), refunds = -sum(income.filter(function (r) { return r.cat === 'refund'; }), eur);
+      var costs = []; rows.forEach(function (r) { if (!isIn(r)) costs.push([catName(r.cat) || 'No category yet', -eur(r)]); if (r.fee_eur) costs.push([catName('fees'), r.fee_eur]); });
+      var byCost = group(costs, function (x) { return x[0]; }, function (x) { return x[1]; }), byType = group(income, stream, eur), cost = function (k) { return (byCost.filter(function (x) { return x[0] === catName(k); })[0] || [0, 0])[1]; };
+      var byProj = ps.slice(1).map(function (p) { return { key: p[0], name: p[1], t: totals(rows.filter(function (r) { return r.project === p[0]; })), n: single.filter(function (r) { return r.project === p[0]; }).length }; }).filter(function (x) { return x.t.sales || x.t.costs; });
+      var club = rows.filter(function (r) { return r.project === 'mz' && isIn(r) && stream(r) === CLUB; }), fresh = club.filter(function (r) { return r.amount > 0 && NEW.test(r.what); }).length, again = club.filter(function (r) { return r.amount > 0 && !NEW.test(r.what); }).length;
+      var lands = group(income.filter(function (r) { return r.cat !== 'otherin' && r.country; }), function (r) { return r.country; }, eur), top = lands.slice(0, 8), rest = sum(lands.slice(8), function (x) { return x[1]; }); if (rest > 0) top.push(['Other countries', rest]);
+      var landName = function (c) { try { return c.length === 2 ? new Intl.DisplayNames(['en'], { type: 'region' }).of(c) : c; } catch (e) { return c; } };
+      var none = rows.filter(function (r) { return !r.project; });
+
+      // ---- pieces
+      var kpi = function (label, value, note) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd><small>' + note + '</small></div>'; };
+      var versus = function (now1, old, good) { if (!before) return ''; if (!old) return 'Nothing in the period before'; var d = Math.round((now1 - old) / Math.abs(old) * 100); return d === 0 ? 'Same as the period before' : '<b class="' + ((d > 0) === good ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toLocaleString('en') + '%</b> on the period before'; };
+      var list = function (xs, all, cls, label) { var m = Math.max.apply(null, xs.map(function (x) { return x[1]; }).concat([1])); return xs.length ? '<ul class="hb ' + cls + '">' + xs.map(function (x) { return '<li><span>' + esc(label ? label(x[0]) : x[0]) + '</span><b>' + eu(x[1]) + (all > 0 && x[1] > 0 ? ' <small>' + (pct(x[1], all) || '&lt;1') + '%</small>' : '') + '</b><i><u data-w="' + Math.max(0, x[1] / m * 100) + '"></u></i></li>'; }).join('') + '</ul>' : '<p class="nil">Nothing in this period.</p>'; };
+      var cols = function (keys, tips, label) { // columns over time, up from zero and down below it
+        var v = bk.map(function (b) { return keys.map(function (k) { return k[1](b); }); }), hi = Math.max.apply(null, [].concat.apply([1], v)), lo = Math.min.apply(null, [].concat.apply([0], v)), st = nice(Math.max(hi, -lo)), up = Math.ceil(hi / st) * st, dn = Math.floor(lo / st) * st, H = up - dn, ax = ''; for (var y = dn; y <= up; y += st) ax += '<span data-b="' + (y - dn) / H * 100 + '"' + (y === 0 ? ' class="zero"' : '') + '><em>' + eu(y) + '</em></span>';
+        return '<div class="tc" role="group" aria-label="' + esc(label) + '"><div class="ax">' + ax + '</div><div class="cs">' + bk.map(function (b, n) { return '<div class="col" tabindex="0" role="img" aria-label="' + esc(b.name + ': ' + tips(b)) + '" data-tip="' + esc(b.name) + '" data-val="' + esc(tips(b)) + '"><div class="pl">' + v[n].map(function (x, j) { return '<i class="' + (keys[j][0] || (x < 0 ? 'exp' : 'inc')) + (x < 0 ? ' neg' : '') + '" data-b="' + ((x < 0 ? x : 0) - dn) / H * 100 + '" data-h="' + Math.abs(x) / H * 100 + '"></i>'; }).join('') + '</div><span' + (bk.length > 8 && (bk.length - 1 - n) % 2 ? ' class="alt"' : '') + '>' + b.short + '</span></div>'; }).join('') + '</div></div>';
+      };
+      var box = function (title, sub, inner, wide) { return '<section class="dc' + (wide ? ' wide' : '') + '"><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + inner + '</section>'; };
+
+      // ---- what stands out: only sentences the numbers of this period support
+      var say = [], big = byProj.slice().sort(function (a, b) { return b.t.sales - a.t.sales; })[0], lossy = bk.filter(function (b) { return b.t.left < 0; }).length, busy = bk.filter(function (b) { return b.rows.length; }).length;
+      if (t.sales > 0) say.push(t.left >= 0 ? 'Of every €100 that came in, <b>€' + pct(t.left, t.sales) + '</b> ' + (P && P !== 'co' ? 'was left after its own costs.' : 'was left after costs.') : 'Costs were <b>' + eu(-t.left) + ' higher</b> than income.');
+      if (!P && big && t.sales > 0) say.push('<b>' + esc(big.name) + '</b> brings in ' + pct(big.t.sales, t.sales) + '% of the income' + (pct(big.t.sales, t.sales) >= 70 ? ', so the company depends on it.' : '.'));
+      if (byCost.length && t.costs > 0) say.push('The biggest cost is <b>' + esc(byCost[0][0].toLowerCase()) + '</b>: ' + eu(byCost[0][1]) + ', or ' + pct(byCost[0][1], t.costs) + '% of all costs.');
+      if (P === 'mz' && sum(club, eur) > 0) say.push('The Club brings in <b>' + pct(sum(club, eur), t.sales) + '%</b> of the income here. This is the part that renews by itself.');
+      if (P === 'mz' && !wk && bk.length > 1 && sum(club, eur) > 0) { var cl = function (b) { return sum(b.rows.filter(function (r) { return club.indexOf(r) >= 0; }), eur); }; say.push('The Club earned <b>' + eu(cl(bk[bk.length - 1])) + '</b> so far this month, and ' + eu(cl(bk[bk.length - 2])) + ' last month.'); }
+      if (busy > 3) say.push(lossy ? lossy + ' of ' + busy + (wk ? ' weeks' : ' months') + ' ended with a loss.' : 'No ' + (wk ? 'week' : 'month') + ' ended with a loss.');
+
+      // ---- money we have, and how long it lasts at the costs of the last three months
+      var have = sum(B.owned, eur), burn = totals(used.filter(function (r) { return r.date > add(T0, -91); })).costs / 3;
+      var ads = cost('ads'), fees = cost('fees'), num = function (n) { return n.toLocaleString('en'); };
+      var facts = [['Sales', single.length ? num(single.length) : '–', sales.length > single.length ? 'Without Gumroad, which pays many sales at once' : 'Number of payments'], ['Average sale', single.length ? amt(Math.round(sum(single, eur) / single.length)) : '–', 'Before refunds'], ['Refunds', gross ? (refunds / gross * 100).toFixed(1) + '%' : '–', eu(refunds) + ' given back'], ['Payment and bank fees', t.sales > 0 ? (fees / t.sales * 100).toFixed(1) + '%' : '–', eu(fees) + ' of the income'], ['Advertising', eu(ads), t.sales > 0 && ads > 0 ? (ads / t.sales * 100).toFixed(1) + '% of the income' : 'None in this period']];
+      if (P === 'mz') facts.push(['Club payments', num(fresh + again), fresh + ' new, ' + again + ' renewals']);
+      var shared = P && P !== 'co' ? totals(used.filter(function (r) { return r.project === 'co' && r.date >= from; })).costs : 0;
+
+      return '<div class="intro row"><h1>Dashboard</h1><div class="acts"><label class="mini">Period <select id="per">' + opts(PER, per) + '</select></label></div></div>' +
+        '<div class="picks" role="group" aria-label="Project">' + ps.map(function (p) { return '<button type="button" data-pj="' + p[0] + '" aria-pressed="' + (P === p[0]) + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>' +
+        '<dl class="sums">' + kpi('Income', eu(t.sales), versus(t.sales, before && before.sales, true) || 'After refunds') + kpi('Costs', eu(t.costs), versus(t.costs, before && before.costs, false) || 'Including payment fees') + kpi('Result', eu(t.left), versus(t.left, before && before.left, true) || (P && P !== 'co' ? 'Before shared costs' : 'Before tax')) +
+          (P ? kpi('Share of the company', (function () { var a = totals(used.filter(function (r) { return r.date >= from; })).sales; return a > 0 ? pct(t.sales, a) + '%' : '–'; })(), 'Of all income') : kpi('Money we have', B.owned.length ? eu(have) : '–', burn > 0 && have > 0 ? 'Covers about ' + Math.floor(have / burn) + ' months of costs' : 'Stripe and Wise')) + '</dl>' +
+        (none.length ? '<p class="note">' + (none.length === 1 ? 'One payment has' : none.length + ' payments have') + ' no project yet, so the split by project is not complete. ' + btn('data-noproj', 'Choose the projects') + '</p>' : '') +
+        (say.length ? '<section class="say"><h2>What stands out</h2><ul>' + say.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>' : '') +
+        '<div class="dash">' +
+        box('Income and costs', '<span class="key inc">Income</span><span class="key exp">Costs</span>', cols([['inc', function (b) { return b.t.sales; }], ['exp', function (b) { return b.t.costs; }]], function (b) { return 'Income ' + eu(b.t.sales) + ', costs ' + eu(b.t.costs); }, 'Income and costs over time') +
+          '<details class="tbl"><summary>Show the numbers as a table</summary><div class="scroll"><table><thead><tr><th>' + (wk ? 'Week' : 'Month') + '</th><th class="n">Income</th><th class="n">Costs</th><th class="n">Result</th></tr></thead><tbody>' + bk.slice().reverse().map(function (b) { return '<tr><td>' + b.name + '</td><td class="n">' + amt(b.t.sales) + '</td><td class="n">' + amt(b.t.costs) + '</td><td class="n">' + amt(b.t.left) + '</td></tr>'; }).join('') + '</tbody></table></div></details>', true) +
+        box('Result', 'What was left ' + (wk ? 'each week' : 'each month') + '. Below the line is a loss.', cols([['', function (b) { return b.t.left; }]], function (b) { return (b.t.left < 0 ? 'Loss ' : 'Result ') + eu(Math.abs(b.t.left)); }, 'Result over time'), true) +
+        (P === 'mz' ? box('Club income', 'Subscriptions only, new members and renewals.', cols([['inc', function (b) { return sum(b.rows.filter(function (r) { return club.indexOf(r) >= 0; }), eur); }]], function (b) { var c = b.rows.filter(function (r) { return club.indexOf(r) >= 0 && r.amount > 0; }), n = c.filter(function (r) { return NEW.test(r.what); }).length; return eu(sum(b.rows.filter(function (r) { return club.indexOf(r) >= 0; }), eur)) + ', ' + n + ' new, ' + (c.length - n) + ' renewals'; }, 'Club income over time'), true) : '') +
+        (P ? '' : box('Income by project', '', list(byProj.map(function (x) { return [x.name, x.t.sales]; }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }), t.sales, 'inc'))) +
+        (P ? box('What people pay for', '', list(byType, t.sales, 'inc')) : '') + box('Costs by category', '', list(byCost, t.costs, 'exp')) + (P ? '' : box('What people pay for', '', list(byType, t.sales, 'inc cc'), true)) +
+        (!top.length ? '' : box('Customers by country', 'Card payments through Stripe. Transfers and Gumroad do not say the country.', list(top, sum(lands, function (x) { return x[1]; }), 'inc cc', landName), true)) +
+        (P ? '' : box('Every project next to each other', 'Shared costs, such as the address, the accountant and Google, have their own line.', '<div class="scroll"><table><thead><tr><th>Project</th><th class="n">Sales</th><th class="n">Income</th><th class="n">Costs</th><th class="n">Result</th></tr></thead><tbody>' + byProj.sort(function (a, b) { return b.t.left - a.t.left; }).map(function (x) { return '<tr><td>' + btn('data-pj="' + x.key + '"', esc(x.name)) + '</td><td class="n">' + (x.n ? num(x.n) : '–') + '</td><td class="n">' + amt(x.t.sales) + '</td><td class="n">' + amt(x.t.costs) + '</td><td class="n">' + amt(x.t.left) + '</td></tr>'; }).join('') + '<tr class="sum"><td>Whole company</td><td class="n">' + num(single.length) + '</td><td class="n">' + amt(t.sales) + '</td><td class="n">' + amt(t.costs) + '</td><td class="n">' + amt(t.left) + '</td></tr></tbody></table></div>', true)) +
+        box('Other numbers to watch', '', '<dl class="facts">' + facts.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd><small>' + x[2] + '</small></div>'; }).join('') + '</dl>', true) + '</div>' +
+        '<p class="nil">' + (shared > 0 ? esc(name) + ' is shown with its own costs only. The company also had ' + eu(shared) + ' of shared costs in this period. ' : '') + 'Money counts on the day it moves. Transfers between our own accounts and money to or from owners are left out. The Wise part is as recent as the last statement you uploaded.</p>';
+    },
     overview: function () {
       var B = S.books, y = yr(), rows = B.rows.filter(function (r) { return r.date.slice(0, 4) === y; }), t = totals(rows), have = B.owned.reduce(function (a, b) { return a + (b.eur || 0); }, 0), M = {};
       rows.forEach(function (r) { (M[r.date.slice(0, 7)] = M[r.date.slice(0, 7)] || []).push(r); });
@@ -313,7 +386,7 @@
       return '<div class="intro row"><h1>Movements</h1><div class="acts">' + (V.ids ? '' : yearPick() + '<label class="mini">Account <select id="src">' + opts(Object.keys(src).sort().map(function (k) { return [k, k]; }), V.src, 'All') + '</select></label><label class="mini">Category <select id="cat">' + opts([['none', 'No category']].concat(CATS), V.cat, 'All') + '</select></label>') + (B.rows.length ? btn('data-year', 'Download ' + y + ' for the accountant', 'btn line') : '') + btn('data-dlg="money"', 'Add by hand', 'btn') + '</div></div>' +
         (V.ids ? '<p class="lead"><span>' + esc(V.note) + '</span>' + btn('data-all', 'Show all movements') + '</p>' : '') +
         (xs.length ? '<div class="scroll"><table><thead><tr><th>Date</th><th>What</th><th>Category</th><th class="n">Amount</th><th class="n">In euros</th><th>Document</th></tr></thead><tbody>' + xs.slice(0, n).map(function (r) {
-          return '<tr><td>' + day(r.date) + '</td><td class="wrap">' + btn('data-dlg="money" data-id="' + esc(r.id) + '"', r.who || r.what || catName(r.cat) || 'Payment') + '<small>' + esc([r.account, r.who ? r.what : '', r.country].filter(Boolean).join(', ')) + '</small></td><td>' + (r.cat ? esc(catName(r.cat)) : tag('warn', 'Choose')) + '</td><td class="n">' + amt(r.amount, r.cur) + '</td><td class="n">' + (r.eur == null ? '' : amt(r.eur)) + '</td><td>' + (r.doc ? ext(r.doc, 'Open') : r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : '') + '</td></tr>';
+          return '<tr><td>' + day(r.date) + '</td><td class="wrap">' + btn('data-dlg="money" data-id="' + esc(r.id) + '"', r.who || r.what || catName(r.cat) || 'Payment') + '<small>' + esc([r.account, r.project ? projName(r.project) : '', r.who ? r.what : '', r.country].filter(Boolean).join(', ')) + '</small></td><td>' + (r.cat ? esc(catName(r.cat)) : tag('warn', 'Choose')) + '</td><td class="n">' + amt(r.amount, r.cur) + '</td><td class="n">' + (r.eur == null ? '' : amt(r.eur)) + '</td><td>' + (r.doc ? ext(r.doc, 'Open') : r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>' + (xs.length > n ? '<p>' + btn('data-more="moves"', 'Show all ' + xs.length) + '</p>' : '') : '<p class="nil">No movements here.</p>');
     },
     connect: function () {
@@ -329,9 +402,9 @@
     },
   };
   WIN.fine = function (id) { var f = S.books.flags.filter(function (x) { return x.key === id; })[0]; dialog('Mark as fine', 'flag.ok', id, field('Why is this fine? The accountant can read it later.', area('note', '', 3, REQ + 'maxlength="1000"'), true), 'Mark as fine', '<p><b>' + esc(f.title) + '</b></p>'); };
-  WIN.money = function (id) { var r = id ? by(S.books.rows, id) : { source: 'hand', date: today(), what: '', who: '', cur: 'EUR', amount: '', eur: null, cat: '', country: '', doc: '', nodoc: 0, note: '' }, hand = r.source === 'hand', num = function (c) { return c === '' || c == null ? '' : (Math.abs(c) / 100).toFixed(2); };
+  WIN.money = function (id) { var r = id ? by(S.books.rows, id) : { source: 'hand', date: today(), what: '', who: '', cur: 'EUR', amount: '', eur: null, cat: '', project: '', country: '', doc: '', nodoc: 0, note: '' }, hand = r.source === 'hand', num = function (c) { return c === '' || c == null ? '' : (Math.abs(c) / 100).toFixed(2); };
     dialog(id ? r.who || r.what || 'Payment' : 'Add a movement by hand', 'money.save', id, (hand ? field('What was it?', inp('what', r.what, REQ + 'maxlength="300"')) + field('Company or person', inp('who', r.who, 'maxlength="160"')) + field('Direction', '<select name="way">' + opts([['out', 'Money out'], ['in', 'Money in']], r.amount > 0 ? 'in' : 'out') + '</select>') + field('Date', inp('date', r.date, REQ + 'type="date"')) + field('Amount', inp('amount', num(r.amount), REQ + 'inputmode="decimal"')) + field('Currency', inp('cur', r.cur, REQ + 'maxlength="3" pattern="[A-Za-z]{3}"')) : '') +
-      field('Category', '<select name="cat">' + opts(CATS, r.cat, 'Choose') + '</select>') + field('Country code of the customer or supplier', inp('country', r.country, 'maxlength="2" placeholder="TW"')) + (hand || r.cur !== 'EUR' ? field('Value in euros, if not in euros', inp('eur', r.cur === 'EUR' ? '' : num(r.eur), 'inputmode="decimal"'), true) : '') + field('Link to the invoice or receipt, for example in Google Drive', inp('doc', r.doc, 'type="url" placeholder="https://"'), true) + field('If there is no link', '<select name="nodoc">' + opts([['0', 'Still missing'], ['1', 'No document needed'], ['2', 'Cannot be found']], String(r.nodoc || 0)) + '</select>', true) + field('Note for the accountant', area('note', r.note, 2, 'maxlength="2000"'), true), 'Save',
+      field('Category', '<select name="cat">' + opts(CATS, r.cat, 'Choose') + '</select>') + field('Project', '<select name="project">' + opts(PROJ, r.project, 'Choose') + '</select>') + field('Country code of the customer or supplier', inp('country', r.country, 'maxlength="2" placeholder="TW"')) + (hand || r.cur !== 'EUR' ? field('Value in euros, if not in euros', inp('eur', r.cur === 'EUR' ? '' : num(r.eur), 'inputmode="decimal"'), true) : '') + field('Link to the invoice or receipt, for example in Google Drive', inp('doc', r.doc, 'type="url" placeholder="https://"'), true) + field('If there is no link', '<select name="nodoc">' + opts([['0', 'Still missing'], ['1', 'No document needed'], ['2', 'Cannot be found']], String(r.nodoc || 0)) + '</select>', true) + field('Note for the accountant', area('note', r.note, 2, 'maxlength="2000"'), true), 'Save',
       hand ? id ? '' : '<p class="meta">For cash, or something paid with a private card. Stripe and Wise payments come in by themselves.</p>' : '<dl class="qa">' + [['Date', day(r.date)], ['Account', r.account], ['Amount', amt(r.amount, r.cur)], ['Fee kept by Stripe', r.fee ? amt(r.fee, r.cur) : ''], ['Description', r.what]].filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>');
     if (id && hand) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-del="money.delete" data-id="' + esc(id) + '"', 'Delete', 'link danger')); };
   function upload(x) { // one file after the other
@@ -344,7 +417,7 @@
     a.href = u; a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
   }
   function yearCsv() { var y = yr(), c = function (n) { return n == null ? '' : (n / 100).toFixed(2); };
-    save('polylocal-books-' + y + '.csv', [['Date', 'Account', 'Company or person', 'Description', 'Category', 'Country', 'Currency', 'Amount', 'Fee', 'Amount in EUR', 'Fee in EUR', 'Document', 'Note', 'Reference']].concat(S.books.rows.filter(function (r) { return r.date.slice(0, 4) === y; }).reverse().map(function (r) { return [r.date, r.account, r.who, r.what, catName(r.cat), r.country, r.cur, c(r.amount), c(r.fee), c(r.eur), c(r.fee_eur), r.doc || (r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : ''), r.note, r.id]; }))); }
+    save('polylocal-books-' + y + '.csv', [['Date', 'Account', 'Company or person', 'Description', 'Category', 'Project', 'Country', 'Currency', 'Amount', 'Fee', 'Amount in EUR', 'Fee in EUR', 'Document', 'Note', 'Reference']].concat(S.books.rows.filter(function (r) { return r.date.slice(0, 4) === y; }).reverse().map(function (r) { return [r.date, r.account, r.who, r.what, catName(r.cat), r.project ? projName(r.project) : '', r.country, r.cur, c(r.amount), c(r.fee), c(r.eur), c(r.fee_eur), r.doc || (r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : ''), r.note, r.id]; }))); }
   function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
     if (S.me.role === 'admin') return WIN.task(id);
@@ -354,10 +427,12 @@
   }
 
   // ---------- events ----------
+  // The page allows no style in the HTML, so the lengths of the bars are set here.
+  function size(x) { [['b', 'bottom'], ['h', 'height'], ['w', 'width']].forEach(function (k) { x.querySelectorAll('[data-' + k[0] + ']').forEach(function (e) { e.style[k[1]] = e.getAttribute('data-' + k[0]) + '%'; }); }); }
   function draw(top) {
     document.documentElement.lang = HTML[L()];
     var h; if (!S) h = login(); else if (S.me.role === 'client') h = client(S.client, false); else if (S.me.role === 'freelancer') h = freelancer(); else if (V.as && by(S.clients, V.as)) h = client(by(S.clients, V.as), true); else { V.as = ''; h = admin(); }
-    $('#app').innerHTML = h; if (top) window.scrollTo(0, 0);
+    $('#app').innerHTML = h; size($('#app')); if (top) window.scrollTo(0, 0);
     var f = $('[autofocus]', $('#app')); if (f) f.focus();
   }
   var tt; function toast(m) { if (!m) return; var e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 4200); }
@@ -371,6 +446,8 @@
     else if (s.tab) { V.tab = s.tab; V.ids = null; draw(true); }
     else if (s.sub) { V.sub[V.tab] = s.sub; V.ids = null; draw(true); }
     else if (s.show) { var fl = S.books.flags.filter(function (f) { return f.key === s.show; })[0]; V.ids = fl.rows; V.note = fl.title; V.sub.books = 'moves'; draw(true); }
+    else if ('pj' in s) { V.pj = s.pj; draw(b.closest('table')); }
+    else if ('noproj' in s) { V.ids = S.books.rows.filter(function (r) { return !r.project && r.cat !== 'transfer' && r.cat !== 'owner'; }).map(function (r) { return r.id; }); V.note = 'Payments without a project'; V.sub.books = 'moves'; draw(true); }
     else if ('all' in s) { V.ids = null; draw(); }
     else if (s.leadof) act('lead.from', { from: s.leadof, id: s.id }, 'Added to your leads.');
     else if (s.leadset) { V.leads = s.leadset; draw(); }
@@ -396,7 +473,7 @@
   });
   document.addEventListener('change', function (e) {
     var x = e.target;
-    if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x);
+    if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x);
     else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
     else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
