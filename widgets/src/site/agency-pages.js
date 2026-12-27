@@ -2,7 +2,7 @@
 // Text: agency-pages-text.js. Styles: agency-pages.css.
 import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
-import { GUIDE_TEXT, GUIDES } from './agency-guides-text.js';
+import { GUIDES, guide } from './agency-guides.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
@@ -63,7 +63,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   }
 
   // ---- insights and guides
-  const guides = GUIDE_TEXT[lang]; // the first one is shown large on Insights
+  const guides = GUIDES.map((slug) => guide(slug, lang, to)); // the first one is shown large on Insights
   const card = (g, i) => `<a class="x-guide" href="${to(`/insight/${GUIDES[i]}`)}"><img src="${img(g.img)}" alt="" loading="lazy"><span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.min} ${esc(U.minutes)}</small></span></a>`;
   {
     const t = T.insight; const m = T.mz;
@@ -72,8 +72,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
 <section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${cut('sessions', 'vocab')}</div></section>${band}`);
   }
   guides.forEach((g, i) => {
-    const body = g.b.map(([k, a, b]) => (k === 'h' ? `<h2>${esc(a)}</h2>` : k === 'u' ? `<ul class="ticks">${li(a)}</ul>` : k === 'l' ? `<p><a href="${esc(b[0] === '/' ? to(b) : b)}"${b[0] === '/' ? '' : ' rel="noopener"'}>${esc(a)}</a></p>` : `<p>${esc(a)}</p>`)).join('');
-    add(`/insight/${GUIDES[i]}`, [`${g.t} | Polylocal`, g.d], g.img, `<article class="x-article"><header class="wrap"><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(g.t)}</h1><p class="x-lead">${esc(g.d)}</p><p class="x-meta">${esc(U.updated)}, ${g.min} ${esc(U.minutes)}</p></header><img class="x-cover" src="${img(g.img)}" alt=""><div class="x-prose">${body}</div></article>
+    add(`/insight/${GUIDES[i]}`, [`${g.t} | Polylocal`, g.d], g.img, `<article class="x-article"><header class="wrap"><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(g.t)}</h1><p class="x-lead">${esc(g.d)}</p><p class="x-meta">${esc(U.updated)}, ${g.min} ${esc(U.minutes)}</p></header><img class="x-cover" src="${img(g.img)}" alt=""><div class="x-prose x-long">${g.html}</div></article>
 <section class="x-sec x-tint"><div class="wrap"><div class="x-guides two">${[1, 2].map((n) => (i + n) % guides.length).map((k) => card(guides[k], k)).join('')}</div></div></section>${band}`);
   });
 

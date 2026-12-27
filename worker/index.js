@@ -14,8 +14,8 @@ const json = (body, status = 200) =>
 // Old blog posts that were rewritten, by the number at the end of their address
 const POSTS = {
   3: '/events/asia-europe-talks', 4: '/events/eu-single-market', 38: '/events/evening-with-founduz',
-  5: '/insight/get-more-out-of-a-trade-fair', 8: '/insight/how-business-differs-across-europe', 9: '/insight/how-business-differs-across-europe', 10: '/insight/how-business-differs-across-europe',
-  26: '/insight/is-english-enough-in-europe', 31: '/insight/find-the-person-who-decides',
+  5: '/insight/linkedin-or-trade-fairs', 8: '/insight/business-culture-across-europe', 9: '/insight/business-culture-across-europe', 10: '/insight/business-culture-across-europe',
+  26: '/insight/why-local-languages-matter', 31: '/insight/find-b2b-customers-in-europe',
 };
 
 function legacy(path) {
@@ -27,6 +27,8 @@ function legacy(path) {
   const post = path.match(/^\/blog\/[^/]+\/.*-(\d+)$/);
   if (post && POSTS[post[1]]) return POSTS[post[1]];
   if (path === '/blog' || path.startsWith('/blog/')) return '/insight';
+  const renamed = { 'get-more-out-of-a-trade-fair': 5, 'how-business-differs-across-europe': 9, 'is-english-enough-in-europe': 26, 'find-the-person-who-decides': 31 }[path.replace('/insight/', '')];
+  if (renamed) return POSTS[renamed];
   if (path === '/insights' || path.startsWith('/insight/')) return '/insight'; // also guides that were removed
   if (path === '/contact' || path === '/contact-us') return '/contactus';
   if (path === '/about') return '/about-us';

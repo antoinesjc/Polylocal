@@ -285,3 +285,9 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 @media (min-width:1100px){.x-duo{margin-left:-110px;margin-right:-110px;gap:24px}}
 /* Insights: the first guide is shown large */
 @media (min-width:821px){.x-guides.lead1 .x-guide:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;align-items:center;margin-bottom:20px}.lead1 .x-guide:first-child img{aspect-ratio:16/9}.lead1 .x-guide:first-child>span{padding:0}.lead1 .x-guide:first-child b{font-size:clamp(28px,2.8vw,40px);line-height:1.15;letter-spacing:-.03em}:host([data-lang="zh"]) .lead1 .x-guide:first-child b{letter-spacing:0;line-height:1.3}}
+/* long articles */
+.x-long h2{line-height:1.25}.x-long p.x-src{margin-top:12px;font-size:17px}.x-long p.x-src a{font-weight:600}.x-long .ticks+p,.x-long .x-table+p{margin-top:22px}
+.x-long blockquote{margin:30px 0;padding:2px 0 2px 24px;border-left:4px solid var(--clay)}.x-long blockquote p{font:700 24px/1.45 var(--display);color:var(--ink);letter-spacing:-.01em}:host([data-lang="zh"]) .x-long blockquote p{font-size:22px;letter-spacing:0;line-height:1.6}
+.x-table{margin:28px 0}.x-table table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}.x-table th,.x-table td{padding:14px 18px 14px 0;text-align:left;vertical-align:top;border-top:1px solid #C9D6DC}.x-table thead th{border-top:0;color:var(--muted);font-weight:600}.x-table tbody th{font-weight:800;font-family:var(--display);color:var(--ink)}
+@media (min-width:1100px){.x-table{margin-left:-110px;margin-right:-110px}}
+@media (max-width:720px){.x-table thead{display:none}.x-table tr{display:block;padding:18px 0;border-top:1px solid #C9D6DC}.x-table th,.x-table td{display:block;padding:0;border:0}.x-table tbody th{font-size:19px;margin-bottom:8px}.x-table td{margin-top:8px}.x-table td::before{content:attr(data-l);display:block;color:var(--muted);font-size:14px}}
