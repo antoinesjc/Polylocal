@@ -108,11 +108,17 @@ export function agencyHeader(lang, path, href, langsHere = ['en', 'zh-TW', 'zh-C
 </div></header>`;
 }
 
+// Social links as icons. Instagram is in Traditional Chinese, so only that version of the site links to it.
+const social = (lang) => [
+  ['LinkedIn', 'https://www.linkedin.com/company/polylocal', '<path fill="currentColor" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1.3 7.6v9h3v-9zM6.8 5.1a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM10.200 9.600v9h3v-4.700c0-1.300.6-2 1.700-2s1.600.8 1.600 2.100v4.600h3v-5.200c0-2.600-1.400-4-3.400-4-1.400 0-2.400.6-3 1.500V9.600z"/>'],
+  ...(lang === 'zh-TW' ? [['Instagram', 'https://www.instagram.com/polylocal.tw/', '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.200"/></g><circle cx="17.200" cy="6.800" r="1.300" fill="currentColor"/>']] : []),
+].map(([n, u, i]) => `<a href="${u}" rel="noopener" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg></a>`).join('');
+
 export function agencyFooter(lang, href) {
   const t = AGENCY[lang].footer; const P = PAGES[lang]; const S = AGENCY[lang].services.items;
   const a = (p, l) => `<li><a href="${href(p, lang)}">${esc(l)}</a></li>`;
   return `<footer class="ag-foot"><div class="ag-foot-in">
-  <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a><br><a href="https://www.linkedin.com/company/polylocal" rel="noopener">LinkedIn</a></p></div>
+  <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a></p><p class="ag-social">${social(lang)}</p></div>
   <nav aria-label="${esc(P.nav[1][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
   <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a></li></ul></nav>
   <form class="ag-news" data-form="subscribe" novalidate><h2>${esc(t.news.title)}</h2><p>${esc(t.news.text)}</p>

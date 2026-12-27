@@ -37,3 +37,7 @@ body{background:#fff}
 /* button in the phone menu */
 .ag-head .pl-menu-panel a.pl-cta,.pl-page .pl-menu-panel a.pl-cta,header .pl-menu-panel a.pl-cta{color:#fff!important}
 @media (max-width:400px){.ag-news{padding:24px 20px 20px}.ag-news-row{flex-wrap:wrap}.ag-news button{width:100%}.ag-news input[type=email]{flex-basis:100%}}
+.ag-foot .ag-foot-a p.ag-social{display:flex;gap:2px;margin:8px 0 0 -11px}
+.ag-foot .ag-social a{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:#17222A}
+.ag-social svg{width:26px;height:26px;display:block}
+.ag-foot .ag-social a:hover{background:#E4ECF0;color:#3E6C82}
