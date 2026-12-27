@@ -143,6 +143,8 @@ export async function booksState(db, env) {
   const show = (s) => ({ at: s?.at || 0, good: s?.good || 0, error: s?.error || '', more: !!s?.cursor, balances: s?.balances || null });
   const accounts = [...STRIPE.map(([name, account, secret]) => ({ name, kind: 'stripe', account, secret, on: !!env[secret], ...show(K[`stripe:${name}`]) })), { name: 'Wise', kind: 'wise', on: !!env.WISE_TOKEN, ...show(K.wise) }];
   const flags = check({ rows, set, sync: { accounts, wise: env.WISE_TOKEN ? K.wise : null }, today, settled });
+  // Without a key for Wise, its money is what the last statement says.
+  if (!K.wise?.balances || !env.WISE_TOKEN) { const w = accounts.at(-1), last = {}; for (const r of rows) if (r.source === 'wise' && r.bal != null && (!last[r.cur] || r.at > last[r.cur].at || (r.at === last[r.cur].at && r.seq > last[r.cur].seq))) last[r.cur] = r; w.balances = Object.values(last).map((r) => ({ cur: r.cur, type: 'STANDARD', name: `statement of ${r.date}`, value: r.bal })); }
   const per = Object.fromEntries(rates.map((r) => [r.cur, r.rate])), owned = accounts.flatMap((a) => (a.balances || []).map((b) => ({ account: a.name, ...b, eur: b.cur === 'EUR' ? b.value : per[b.cur] ? Math.round(b.value / per[b.cur]) : null })));
   return { books: { rows: rows.map(({ seq, at, ref, ...r }) => r), set, accounts, flags, settled, owned, limits: limits(rows, today.slice(0, 4)) } };
 }
