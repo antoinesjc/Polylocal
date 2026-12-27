@@ -11,12 +11,21 @@ const json = (body, status = 200) =>
 
 // Old Odoo addresses that have no page of their own on the new site (English path, without /zh_TW).
 // Only used when no file matches, so the case studies and event pages keep their own addresses.
+// Old blog posts that were rewritten, by the number at the end of their address
+const POSTS = {
+  3: '/events/asia-europe-talks', 4: '/events/eu-single-market', 38: '/events/evening-with-founduz',
+  5: '/insight/get-more-out-of-a-trade-fair', 8: '/insight/which-european-market-first', 9: '/insight/how-business-differs-across-europe', 10: '/insight/how-business-differs-across-europe',
+  26: '/insight/is-english-enough-in-europe', 31: '/insight/find-the-person-who-decides',
+};
+
 function legacy(path) {
   // Pages of the site before December 2026
   if (['/digital-marketing', '/b2b-lead-generation', '/pricing'].includes(path)) return '/services';
   if (path === '/services/cold-email') return '/services/email-marketing';
   if (path === '/services/linkedin-outreach') return '/services/linkedin-optimization';
   // Blog listings, tags and older posts that were not carried over all land on Insights
+  const post = path.match(/^\/blog\/[^/]+\/.*-(\d+)$/);
+  if (post && POSTS[post[1]]) return POSTS[post[1]];
   if (path === '/blog' || path.startsWith('/blog/')) return '/insight';
   if (path === '/insights') return '/insight';
   if (path === '/contact' || path === '/contact-us') return '/contactus';

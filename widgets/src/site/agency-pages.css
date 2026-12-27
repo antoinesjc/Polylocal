@@ -283,3 +283,5 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 .x-past~.x-sec .x-guides.two{margin-top:36px}
 @media (max-width:560px){.x-duo{grid-template-columns:1fr}.x-when4{gap:16px 36px}}
 @media (min-width:1100px){.x-duo{margin-left:-110px;margin-right:-110px;gap:24px}}
+/* Insights: the first guide is shown large */
+@media (min-width:821px){.x-guides.lead1 .x-guide:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;align-items:center;margin-bottom:20px}.lead1 .x-guide:first-child img{aspect-ratio:16/9}.lead1 .x-guide:first-child>span{padding:0}.lead1 .x-guide:first-child b{font-size:clamp(28px,2.8vw,40px);line-height:1.15;letter-spacing:-.03em}:host([data-lang="zh"]) .lead1 .x-guide:first-child b{letter-spacing:0;line-height:1.3}}

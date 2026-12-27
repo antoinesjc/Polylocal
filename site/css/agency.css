@@ -594,3 +594,5 @@ html[lang^="zh"] .pl-agency .x-case h2{font-size:18px}
 .pl-agency .x-past~.x-sec .x-guides.two{margin-top:36px}
 @media (max-width:560px){.pl-agency .x-duo{grid-template-columns:1fr}.pl-agency .x-when4{gap:16px 36px}}
 @media (min-width:1100px){.pl-agency .x-duo{margin-left:-110px;margin-right:-110px;gap:24px}}
+/* Insights: the first guide is shown large */
+@media (min-width:821px){.pl-agency .x-guides.lead1 .x-guide:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;align-items:center;margin-bottom:20px}.pl-agency .lead1 .x-guide:first-child img{aspect-ratio:16/9}.pl-agency .lead1 .x-guide:first-child>span{padding:0}.pl-agency .lead1 .x-guide:first-child b{font-size:clamp(28px,2.8vw,40px);line-height:1.15;letter-spacing:-.03em}html[lang^="zh"] .pl-agency .lead1 .x-guide:first-child b{letter-spacing:0;line-height:1.3}}

@@ -31,9 +31,10 @@ const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN' };
 const AGENCY_LANGS = ['en', 'zh-TW', 'zh-CN'];
 const langsOf = (path) => (Object.values(ARTICLES).some((a) => a.id !== 'mandarin-zest' && a.url === path) ? LANGS : AGENCY_LANGS);
 
-// Older articles (still widgets): they stay online for search engines, but nothing links to them.
+// Older articles (still widgets): Formosa Network and Taiwan Expo stay online for search engines, but nothing links to them.
+// The three event recaps were replaced by /events/<slug>; their old addresses redirect there (worker/index.js).
 const PAGES = [
-  ...Object.values(ARTICLES).filter((a) => !['redai', 'mandarin-zest'].includes(a.id)).map((a) => ({ path: a.url, widget: 'polylocal-article', attrs: `article="${a.id}"`, article: a })),
+  ...Object.values(ARTICLES).filter((a) => !['redai', 'mandarin-zest', 'first-event', 'europe-market', 'founduz-networking'].includes(a.id)).map((a) => ({ path: a.url, widget: 'polylocal-article', attrs: `article="${a.id}"`, article: a })),
 ];
 
 // Same as src/shared/lang.js (which needs a browser to load).

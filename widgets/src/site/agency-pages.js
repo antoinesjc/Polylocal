@@ -1,7 +1,8 @@
 // Inner pages of the agency site. Each entry: path, and for each language title, description, image and body.
 // Text: agency-pages-text.js. Styles: agency-pages.css.
 import { AGENCY } from './agency-text.js';
-import { PAGES, SLUGS, GUIDES } from './agency-pages-text.js';
+import { PAGES, SLUGS, GUIDES as FIRST } from './agency-pages-text.js';
+import { MORE, MORE_SLUGS } from './agency-guides-text.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
@@ -10,6 +11,8 @@ import { mapSvg, flowMap, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (n) => `/assets/agency/${n}.jpg`;
+// The trade fair guide comes first and is shown large on Insights.
+const GUIDES = [MORE_SLUGS[0], ...FIRST, ...MORE_SLUGS.slice(1)];
 export const MZ_PATH = '/blog/case-studies-11/case-study-building-a-digital-education-brand-from-scratch-mandarin-zest-29';
 
 export function agencyPages(lang, href) {
@@ -62,17 +65,18 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   }
 
   // ---- insights and guides
+  const guides = [MORE[lang][0], ...T.guides, ...MORE[lang].slice(1)];
   const card = (g, i) => `<a class="x-guide" href="${to(`/insight/${GUIDES[i]}`)}"><img src="${img(g.img)}" alt="" loading="lazy"><span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.min} ${esc(U.minutes)}</small></span></a>`;
   {
     const t = T.insight; const m = T.mz;
     add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="insights" width="1120" height="640" aria-hidden="true"></canvas></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides">${T.guides.map(card).join('')}</div></div></section>
+<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides lead1">${guides.map(card).join('')}</div></div></section>
 <section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${cut('sessions', 'vocab')}</div></section>${band}`);
   }
-  T.guides.forEach((g, i) => {
-    const body = g.b.map(([k, a, b]) => (k === 'h' ? `<h2>${esc(a)}</h2>` : k === 'u' ? `<ul class="ticks">${li(a)}</ul>` : k === 'l' ? `<p><a href="${esc(b)}" rel="noopener">${esc(a)}</a></p>` : `<p>${esc(a)}</p>`)).join('');
+  guides.forEach((g, i) => {
+    const body = g.b.map(([k, a, b]) => (k === 'h' ? `<h2>${esc(a)}</h2>` : k === 'u' ? `<ul class="ticks">${li(a)}</ul>` : k === 'l' ? `<p><a href="${esc(b[0] === '/' ? to(b) : b)}"${b[0] === '/' ? '' : ' rel="noopener"'}>${esc(a)}</a></p>` : `<p>${esc(a)}</p>`)).join('');
     add(`/insight/${GUIDES[i]}`, [`${g.t} | Polylocal`, g.d], g.img, `<article class="x-article"><header class="wrap"><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(g.t)}</h1><p class="x-lead">${esc(g.d)}</p><p class="x-meta">${esc(U.updated)}, ${g.min} ${esc(U.minutes)}</p></header><img class="x-cover" src="${img(g.img)}" alt=""><div class="x-prose">${body}</div></article>
-<section class="x-sec x-tint"><div class="wrap"><div class="x-guides two">${T.guides.map((x, k) => (k === i ? '' : card(x, k))).join('')}</div></div></section>${band}`);
+<section class="x-sec x-tint"><div class="wrap"><div class="x-guides two">${[1, 2].map((n) => (i + n) % guides.length).map((k) => card(guides[k], k)).join('')}</div></div></section>${band}`);
   });
 
   // ---- case study: Mandarin Zest. Never call it Polylocal's own brand (Antoine, 27 Dec 2026)
