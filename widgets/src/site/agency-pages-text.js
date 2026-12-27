@@ -58,7 +58,7 @@ export const PAGES = {
       h1: 'Good companies get lost between Asia and Europe. That gap is our job.',
       lead: 'What convinces a buyer in Taipei or Shanghai can sound strange in Lyon or Munich, and the other way round. We work on both sides, so your message arrives the way you meant it.',
       howT: 'How we work', how: [['One contact for you', 'You talk to one person, in Mandarin or English. You never have to manage five suppliers.'], ['Native writers for each market', 'We work with freelancers who write in their own language and know their country. We brief them and check their work.'], ['You always know what is happening', 'Every client gets a login with the plan, the deadlines, the progress and the results.'], ['No promises we can’t keep', 'We tell you when a channel is wrong for you, and what a market will realistically take.']],
-      ownT: 'We do this for our own brand too', own: 'Mandarin Zest is our own project: more than 80,000 people learn Chinese with it. We test ideas there first, with our own money.', ownL: 'See how we built it',
+      ownT: 'What this looks like in practice', own: 'More than 80,000 people learn Chinese with Mandarin Zest. We grew their social media, set up their email marketing, and designed their website, app and membership.', ownL: 'Read the case study',
       portalT: 'Your campaign, in one place', portal: 'No more searching through emails for the latest status. Log in to see what is done, what is next and what needs your approval, in English, 繁體 or 简体.', portalL: 'Try the demo', press: 'Featured in',
     },
     contact: {
@@ -69,8 +69,8 @@ export const PAGES = {
       faq: [['Is the audit really free?', 'Yes. You decide afterwards if you want to go further.'], ['What does it cost to work with you?', 'It depends on the channels and the number of markets. After the audit you get a written proposal with the price, so you know the cost before you decide.'], ['Which countries do you cover?', 'All of Europe. We suggest starting with one country and doing it well.'], ['Do we have to speak English?', 'No. You can work with us entirely in Chinese, in traditional or simplified characters.']],
     },
     insight: {
-      seo: ['Insights: selling to Europe from Asia | Polylocal', 'Short, practical guides for Asian companies that want to sell in Europe, and a look at our own work.'],
-      h1: 'What we wish more companies knew before they start in Europe.', lead: 'Short guides, written from practice. No theory, no fifty-page reports.', guides: 'Guides', caseT: 'Our own work',
+      seo: ['Insights: selling to Europe from Asia | Polylocal', 'Short, practical guides for Asian companies that want to sell in Europe, and a case study.'],
+      h1: 'What we wish more companies knew before they start in Europe.', lead: 'Short guides, written from practice. No theory, no fifty-page reports.', guides: 'Guides', caseT: 'Case study',
     },
     guides: [
       { t: 'Which European market should you start with?', d: '“Europe” is not a market. Four questions to choose the first country.', img: 'amsterdam', min: 3, b: [
@@ -88,7 +88,7 @@ export const PAGES = {
         ['h', 'France: possible, with conditions'], ['p', 'In France you may write to professionals without asking first, if the message has to do with their job. You have to say who you are, and make it easy to refuse further messages.'], ['l', 'Read the guidance of the French privacy authority', LAW.fr],
         ['h', 'Good habits everywhere'], ['u', ['Write to people who have a reason to care, not to everybody', 'Say who you are and where you found their address', 'Offer a simple way to say no, and respect it', 'Keep a record of where each contact comes from', 'Check the rules of each country before the first email']],
         ['p', 'We checked these sources in December 2026. This is general information, not legal advice. Rules change, so ask a lawyer before a large campaign.'] ] },
-      { t: 'What buyers check before they answer you', d: 'Your message was fine. Then they looked you up. A list to go through today.', img: 'buyer', min: 2, b: [
+      { t: 'What buyers check before they answer you', d: 'Your message was fine. Then they looked you up. A list to go through today.', img: 'parts', min: 2, b: [
         ['p', 'A buyer who receives a message from an unknown company in Asia does the same thing almost every time: they look you up. In a few minutes they decide if you are worth an answer.'],
         ['h', 'Your website'], ['u', ['Is it in a language they read well?', 'Can they see within a few seconds what you make, and for whom?', 'Is there a name, a phone number and an address?', 'Does it look maintained, or is the latest news from 2021?']],
         ['h', 'Your proof'], ['u', ['Certificates they can download, not just logos', 'Real photos of the factory and the product', 'Customers or projects they may know']],
@@ -97,10 +97,10 @@ export const PAGES = {
         ['p', 'Ask someone outside your company to look you up and tell you what they see. If they hesitate, your buyers do too. Fix that before you send the next hundred messages.'] ] },
     ],
     mz: {
-      seo: ['Case study: Mandarin Zest, from an idea to 80,000 learners | Polylocal', 'How we built our own education brand in one year, from identity and content to a shop, a community and an app.'],
-      h1: 'Mandarin Zest: from an idea to 80,000 learners in one year', lead: 'Mandarin Zest is our own brand. We had no name, no audience and no shop. This is what we did, and what your company can take from it.',
-      nums: [['80,000+', 'learners on Instagram, Discord and Substack'], ['6×', 'Instagram growth, from 10,000 to more than 60,000 followers'], ['4', 'product lines in our own shop']],
-      parts: [['The problem', 'People who learn Chinese drown in content, but little of it is structured and even less comes from people who reached fluency themselves. The idea was clear. Everything around it was missing.'], ['One clear position', 'We chose one promise and one tone of voice, and kept to them everywhere: honest, practical, no tricks.'], ['Content that leads somewhere', 'Instagram brings people in. The newsletter and the Discord community keep them. The shop sells textbooks, grammar guides and challenges.'], ['A reason to come back', 'The Mandarin Zest Club offers live speaking sessions every week. We designed an app for it: members book sessions, read their notes and collect points.']],
+      seo: ['Case study: how Mandarin Zest grew to 80,000 learners | Polylocal', 'We grew their social media, set up their email marketing, and designed their website, app and membership structure.'],
+      h1: 'How Mandarin Zest grew to 80,000 learners in one year', lead: 'Mandarin Zest teaches Chinese online. We grew their social media, set up their email marketing, and designed their website, their app and the structure of their membership.',
+      nums: [['80,000+', 'learners on Instagram, Discord and Substack'], ['6×', 'Instagram growth, from 10,000 to more than 60,000 followers'], ['1', 'membership with weekly live sessions and its own app']],
+      parts: [['Social media', 'People who learn Chinese drown in content, and little of it is structured. We chose one promise and one tone of voice, honest and practical, and kept to them in every post.'], ['Email marketing', 'A follower can disappear when an algorithm changes. We set up a newsletter so that people who like a post have a reason to leave their address, and hear from Mandarin Zest every time it matters.'], ['Website', 'We designed the site around one question: what should a visitor do next? Each page leads to the newsletter, the learning materials or the membership.'], ['App and membership', 'We worked out what members pay for and why they stay: live speaking sessions every week. Then we designed the app around it. Members book sessions, read their notes and collect points.']],
       takeT: 'What your company can take from it', take: ['Attention is only worth something if it leads to a next step', 'Email and community stay with you when an algorithm changes', 'One clear message in one market beats five vague ones in five'],
     },
     nf: ['This page has moved, or never existed.', 'Start from the homepage or look at our services.', 'Homepage'],
@@ -131,7 +131,7 @@ export const PAGES = {
         fit: ['你的成交通常從一次談話開始', '你的買家在辦公室工作，也使用 LinkedIn'], not: '你的買家是小型店家或工坊。搜尋與廣告更容易接觸到他們。',
         faq: [['你們會用我們的名義發訊息嗎？', '會，在你同意之下使用你的帳號。每一則範本發出前，你都會先看過。'], ['需要付費帳號嗎？', '負責發送邀請的人通常需要。開始之前我們會先說明。'], ['多久會有回覆？', '有些人幾天內就回。第一批會議，請預留幾週時間。']] },
       { seo: ['歐洲開發信：合乎規定、用當地語言 | Polylocal', '用買家的語言寫簡短的信，從準備好的網域寄出，只寄到法規允許的市場。'],
-        h1: '大多數開發信都石沉大海。\u200b我們寫的是有機會被回覆的那種。', lead: '冗長的公司介紹、附件，第一句就推銷，結果都是被刪掉。我們寄得少、寫得短，只寄給有理由在意的人。',
+        h1: '大多數開發信都石沉大海。\u200b我們寫的是有機會\u200b被回覆的那種。', lead: '冗長的公司介紹、附件，第一句就推銷，結果都是被刪掉。我們寄得少、寫得短，只寄給有理由在意的人。',
         steps: [['確認規定', '每個國家不同。我們會告訴你哪裡可以寄、哪裡不行。'], ['準備', '設定並預熱獨立的寄件網域，保護你的主要信箱。'], ['撰寫與寄送', '每個市場三到四封短信，使用當地語言。'], ['轉交', '有興趣的回覆，當個工作天就交給你的業務。']],
         needs: ['買家名單，你的或我們整理的都可以', '同意我們設定寄件網域', '能迅速回覆買家的人'],
         fit: ['你的產品用三句話就能說清楚', '目標國家允許寄信給商務聯絡人'], not: '你只想做德國市場。當地法律要求先取得同意，所以要先靠搜尋、廣告與謹慎的個人接觸。',
@@ -153,7 +153,7 @@ export const PAGES = {
       seo: ['關於 Polylocal | 在亞洲與歐洲之間', '位於台北與布魯塞爾之間的數位行銷公司，協助亞洲企業在歐洲打開知名度。'],
       h1: '好公司常常迷失在亞洲與歐洲之間。\u200b我們就站在中間。', lead: '在台北或上海有說服力的話，到了里昂或慕尼黑可能聽起來很奇怪，反過來也一樣。我們同時了解兩端，讓你的訊息準確傳達。',
       howT: '我們的工作方式', how: [['一個窗口', '你只需要跟一個人溝通，用中文或英文都可以，不必管理五家供應商。'], ['各地母語寫手', '我們與以母語寫作、熟悉自己國家的自由工作者合作，由我們說明需求並檢查成果。'], ['隨時掌握進度', '每位客戶都有登入帳號，可以查看計畫、期限、進度與成果。'], ['不說做不到的事', '管道不適合你，我們會直說。市場的真實難度，我們也會先告訴你。']],
-      ownT: '自己的品牌，我們也這樣做', own: 'Mandarin Zest 是我們的自有品牌，超過八萬人透過它學中文。新的做法，我們會先花自己的錢在這裡測試。', ownL: '看看我們怎麼做到',
+      ownT: '實際做起來是這樣', own: '超過八萬人透過 Mandarin Zest 學中文。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。', ownL: '閱讀案例',
       portalT: '你的行銷活動，集中在一個地方', portal: '不必再翻找郵件確認最新進度。登入後就能看到已完成的工作、下一步，以及需要你確認的事項，提供英文、繁體與简体。', portalL: '試用展示版', press: '媒體報導',
     },
     contact: {
@@ -164,8 +164,8 @@ export const PAGES = {
       faq: [['健檢真的免費嗎？', '是的。看完結果後，再決定要不要繼續。'], ['合作費用是多少？', '取決於管道與市場數量。健檢後你會收到附上價格的書面提案，決定之前就知道費用。'], ['你們服務哪些國家？', '整個歐洲。我們建議先把一個國家做好。'], ['一定要用英文嗎？', '不用。全程都可以用中文合作，繁體或簡體都行。']],
     },
     insight: {
-      seo: ['觀點：從亞洲賣到歐洲 | Polylocal', '寫給想進入歐洲市場的亞洲企業，簡短實用的指南，以及我們自己的作品。'],
-      h1: '進軍歐洲之前，\u200b我們希望更多公司知道的事。', lead: '簡短的指南，來自實務經驗。不談空泛理論，也沒有五十頁的報告。', guides: '指南', caseT: '我們自己的作品',
+      seo: ['觀點：從亞洲賣到歐洲 | Polylocal', '寫給想進入歐洲市場的亞洲企業，簡短實用的指南，以及實際案例。'],
+      h1: '進軍歐洲之前，\u200b我們希望更多公司\u200b知道的事。', lead: '簡短的指南，來自實務經驗。不談空泛理論，也沒有五十頁的報告。', guides: '指南', caseT: '案例',
     },
     guides: [
       { t: '進軍歐洲，該從哪個國家開始？', d: '「歐洲」不是一個市場。用四個問題選出第一個國家。', img: 'amsterdam', min: 3, b: [
@@ -183,7 +183,7 @@ export const PAGES = {
         ['h', '法國：可以，但有條件'], ['p', '在法國，只要內容與對方的工作有關，可以不先徵求同意就寫信給專業人士。但必須表明身分，並讓對方能輕鬆拒絕後續來信。'], ['l', '閱讀法國個資主管機關的說明（法文）', LAW.fr],
         ['h', '到哪裡都適用的好習慣'], ['u', ['只寫給有理由在意的人，而不是所有人', '說明你是誰，以及從哪裡取得地址', '提供簡單的拒絕方式，並且尊重對方的決定', '記錄每個聯絡人的來源', '寄出第一封信之前，先查清楚該國規定']],
         ['p', '以上資料來源查核於 2026 年 12 月。本文為一般資訊，並非法律意見。規定可能改變，大規模寄送前請先諮詢律師。'] ] },
-      { t: '買家回覆你之前，會先查什麼？', d: '你的訊息沒問題，然後他們去查了你。這份清單，今天就能檢查。', img: 'buyer', min: 2, b: [
+      { t: '買家回覆你之前，會先查什麼？', d: '你的訊息沒問題，然後他們去查了你。這份清單，今天就能檢查。', img: 'parts', min: 2, b: [
         ['p', '收到一家陌生亞洲公司的訊息時，買家幾乎都會做同一件事：上網查你。短短幾分鐘，就決定值不值得回覆。'],
         ['h', '你的網站'], ['u', ['是不是他們讀得順的語言？', '幾秒內能不能看懂你做什麼、為誰而做？', '有沒有聯絡人姓名、電話與地址？', '看起來有在維護，還是最新消息停在 2021 年？']],
         ['h', '你的證明'], ['u', ['可以下載的證書，而不只是標誌', '工廠與產品的真實照片', '他們可能認識的客戶或專案']],
@@ -192,10 +192,10 @@ export const PAGES = {
         ['p', '請一位公司以外的人查查你，告訴你他看到什麼。如果他猶豫，你的買家也會。先修正這些，再寄出下一百封訊息。'] ] },
     ],
     mz: {
-      seo: ['案例：Mandarin Zest，從構想到八萬名學習者 | Polylocal', '我們如何在一年內打造自己的教育品牌，從識別、內容到商店、社群與 App。'],
-      h1: 'Mandarin Zest：一年內，\u200b從構想到八萬名學習者', lead: 'Mandarin Zest 是我們的自有品牌。一開始沒有名字、沒有受眾，也沒有商店。以下是我們做了什麼，以及你的公司可以參考的地方。',
-      nums: [['80,000+', '名學習者，分布於 Instagram、Discord 與 Substack'], ['6×', 'Instagram 成長，從一萬到六萬多名追蹤者'], ['4', '條產品線，在自己的商店販售']],
-      parts: [['問題', '學中文的人被大量內容淹沒，但有系統的很少，由真正學到流利的人寫的更少。構想很清楚，其他的什麼都沒有。'], ['一個清楚的定位', '我們選定一個承諾、一種語氣，並在每個地方保持一致：誠實、實用、不玩花招。'], ['有下一步的內容', 'Instagram 帶來人潮，電子報與 Discord 社群把人留下，商店則販售教材、文法指南與挑戰課程。'], ['讓人想回來的理由', 'Mandarin Zest Club 每週有真人口說課。我們為它設計了 App，會員可以報名、看筆記、累積點數。']],
+      seo: ['案例：Mandarin Zest 如何累積八萬名學習者 | Polylocal', '我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。'],
+      h1: 'Mandarin Zest \u200b如何在一年內\u200b累積八萬名學習者', lead: 'Mandarin Zest 是線上中文學習品牌。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。',
+      nums: [['80,000+', '名學習者，分布於 Instagram、Discord 與 Substack'], ['6×', 'Instagram 成長，從一萬到六萬多名追蹤者'], ['1', '套會員制度，每週真人口說課，並有專屬 App']],
+      parts: [['社群媒體', '學中文的人被大量內容淹沒，有系統的卻很少。我們選定一個承諾、一種語氣，誠實而實用，並在每篇貼文保持一致。'], ['電子報行銷', '演算法一改，追蹤者就可能看不到你。我們建立了電子報，讓喜歡貼文的人願意留下信箱，之後也能持續收到消息。'], ['網站', '整個網站圍繞一個問題設計：訪客下一步該做什麼？每一頁都通往電子報、教材或會員方案。'], ['App 與會員制度', '我們先釐清會員為什麼付費、為什麼留下：每週的真人口說課。接著以此設計 App，會員可以報名、看筆記、累積點數。']],
       takeT: '你的公司可以參考', take: ['有下一步，注意力才有價值', '演算法改變時，電子報與社群仍然屬於你', '在一個市場說清楚一件事，勝過在五個市場說得模糊'],
     },
     nf: ['這個頁面已經搬家，\u200b或從未存在。', '你可以回到首頁，或看看我們的服務。', '回到首頁'],
@@ -227,7 +227,7 @@ PAGES['zh-CN'] = {
         fit: ['你的成交通常从一次谈话开始', '你的买家在办公室工作，也使用 LinkedIn'], not: '你的买家是小型店铺或作坊。搜索和广告更容易触达他们。',
         faq: [['你们会以我们的名义发消息吗？', '会，在你同意的前提下使用你的账号。每条模板发出前，你都会先看过。'], ['需要付费账号吗？', '负责发送邀请的人通常需要。开始之前我们会先说明。'], ['多久会有回复？', '有些人几天内就回。第一批会议，请预留几周时间。']] },
       { seo: ['欧洲开发信：合规、用当地语言 | Polylocal', '用买家的语言写简短的邮件，从准备好的域名发出，只发到法规允许的市场。'],
-        h1: '大多数开发信都石沉大海。\u200b我们写的是有机会被回复的那种。', lead: '冗长的公司介绍、附件，第一句就推销，结果都是被删掉。我们发得少、写得短，只发给有理由在意的人。',
+        h1: '大多数开发信都石沉大海。\u200b我们写的是有机会\u200b被回复的那种。', lead: '冗长的公司介绍、附件，第一句就推销，结果都是被删掉。我们发得少、写得短，只发给有理由在意的人。',
         steps: [['确认规定', '每个国家不同。我们会告诉你哪里可以发、哪里不行。'], ['准备', '设置并预热独立的发件域名，保护你的主邮箱。'], ['撰写与发送', '每个市场三到四封短邮件，使用当地语言。'], ['转交', '有意向的回复，当个工作日就交给你的业务团队。']],
         needs: ['买家名单，你的或我们整理的都可以', '同意我们设置发件域名', '能迅速回复买家的人'],
         fit: ['你的产品用三句话就能说清楚', '目标国家允许给商务联系人发邮件'], not: '你只想做德国市场。当地法律要求先征得同意，所以要先靠搜索、广告和谨慎的个人接触。',
@@ -249,7 +249,7 @@ PAGES['zh-CN'] = {
       seo: ['关于 Polylocal | 在亚洲与欧洲之间', '位于台北与布鲁塞尔之间的数字营销公司，帮助亚洲企业在欧洲打开知名度。'],
       h1: '好公司常常迷失在亚洲与欧洲之间。\u200b我们就站在中间。', lead: '在台北或上海有说服力的话，到了里昂或慕尼黑可能听起来很奇怪，反过来也一样。我们同时了解两端，让你的信息准确传达。',
       howT: '我们的工作方式', how: [['一个对接人', '你只需要跟一个人沟通，用中文或英语都可以，不必管理五家供应商。'], ['各地母语写手', '我们与以母语写作、熟悉自己国家的自由职业者合作，由我们说明需求并检查成果。'], ['随时掌握进度', '每位客户都有登录账号，可以查看计划、期限、进度和成果。'], ['不说做不到的事', '渠道不适合你，我们会直说。市场的真实难度，我们也会先告诉你。']],
-      ownT: '自己的品牌，我们也这样做', own: 'Mandarin Zest 是我们的自有品牌，超过八万人通过它学中文。新的做法，我们会先花自己的钱在这里测试。', ownL: '看看我们怎么做到（案例）',
+      ownT: '实际做起来是这样', own: '超过八万人通过 Mandarin Zest 学中文。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。', ownL: '阅读案例',
       portalT: '你的营销活动，集中在一个地方', portal: '不必再翻找邮件确认最新进度。登录后就能看到已完成的工作、下一步，以及需要你确认的事项，提供英语、繁體和简体。', portalL: '试用演示版', press: '媒体报道',
     },
     contact: {
@@ -260,8 +260,8 @@ PAGES['zh-CN'] = {
       faq: [['诊断真的免费吗？', '是的。看完结果后，再决定要不要继续。'], ['合作费用是多少？', '取决于渠道和市场数量。诊断后你会收到附上价格的书面方案，决定之前就知道费用。'], ['你们服务哪些国家？', '整个欧洲。我们建议先把一个国家做好。'], ['一定要用英语吗？', '不用。全程都可以用中文合作，繁体或简体都行。']],
     },
     insight: {
-      seo: ['观点：从亚洲卖到欧洲 | Polylocal', '写给想进入欧洲市场的亚洲企业，简短实用的指南，以及我们自己的作品。'],
-      h1: '进军欧洲之前，\u200b我们希望更多公司知道的事。', lead: '简短的指南，来自实务经验。不谈空泛理论，也没有五十页的报告。', guides: '指南', caseT: '我们自己的作品',
+      seo: ['观点：从亚洲卖到欧洲 | Polylocal', '写给想进入欧洲市场的亚洲企业，简短实用的指南，以及实际案例。'],
+      h1: '进军欧洲之前，\u200b我们希望更多公司\u200b知道的事。', lead: '简短的指南，来自实务经验。不谈空泛理论，也没有五十页的报告。', guides: '指南', caseT: '案例',
     },
     guides: [
       { t: '进军欧洲，该从哪个国家开始？', d: '“欧洲”不是一个市场。用四个问题选出第一个国家。', img: 'amsterdam', min: 3, b: [
@@ -279,7 +279,7 @@ PAGES['zh-CN'] = {
         ['h', '法国：可以，但有条件'], ['p', '在法国，只要内容与对方的工作有关，可以不先征求同意就写信给专业人士。但必须表明身份，并让对方能轻松拒绝后续邮件。'], ['l', '阅读法国隐私主管机构的说明（法语）', LAW.fr],
         ['h', '到哪里都适用的好习惯'], ['u', ['只写给有理由在意的人，而不是所有人', '说明你是谁，以及从哪里取得地址', '提供简单的拒绝方式，并且尊重对方的决定', '记录每个联系人的来源', '发出第一封邮件之前，先查清楚该国规定']],
         ['p', '以上资料来源核查于 2026 年 12 月。本文为一般信息，并非法律意见。规定可能改变，大规模发送前请先咨询律师。'] ] },
-      { t: '买家回复你之前，会先查什么？', d: '你的消息没问题，然后他们去查了你。这份清单，今天就能检查。', img: 'buyer', min: 2, b: [
+      { t: '买家回复你之前，会先查什么？', d: '你的消息没问题，然后他们去查了你。这份清单，今天就能检查。', img: 'parts', min: 2, b: [
         ['p', '收到一家陌生亚洲公司的消息时，买家几乎都会做同一件事：上网查你。短短几分钟，就决定值不值得回复。'],
         ['h', '你的网站'], ['u', ['是不是他们读得顺的语言？', '几秒内能不能看懂你做什么、为谁而做？', '有没有联系人姓名、电话和地址？', '看起来有在维护，还是最新动态停在 2021 年？']],
         ['h', '你的证明'], ['u', ['可以下载的证书，而不只是标志', '工厂和产品的真实照片', '他们可能认识的客户或项目']],
@@ -288,10 +288,10 @@ PAGES['zh-CN'] = {
         ['p', '请一位公司以外的人查查你，告诉你他看到什么。如果他犹豫，你的买家也会。先修正这些，再发出下一百条消息。'] ] },
     ],
     mz: {
-      seo: ['案例：Mandarin Zest，从想法到八万名学习者 | Polylocal', '我们如何在一年内打造自己的教育品牌，从形象、内容到网店、社群和 App。'],
-      h1: 'Mandarin Zest：一年内，\u200b从想法到八万名学习者', lead: 'Mandarin Zest 是我们的自有品牌。一开始没有名字、没有受众，也没有网店。以下是我们做了什么，以及你的公司可以参考的地方。',
-      nums: [['80,000+', '名学习者，分布于 Instagram、Discord 和 Substack'], ['6×', 'Instagram 增长，从一万到六万多名粉丝'], ['4', '条产品线，在自己的网店销售']],
-      parts: [['问题', '学中文的人被大量内容淹没，但有系统的很少，由真正学到流利的人写的更少。想法很清楚，其他的什么都没有。'], ['一个清楚的定位', '我们选定一个承诺、一种语气，并在每个地方保持一致：诚实、实用、不玩花招。'], ['有下一步的内容', 'Instagram 带来流量，邮件和 Discord 社群把人留下，网店则销售教材、语法指南和挑战课程。'], ['让人想回来的理由', 'Mandarin Zest Club 每周有真人口语课。我们为它设计了 App，会员可以报名、看笔记、积累积分。']],
+      seo: ['案例：Mandarin Zest 如何积累八万名学习者 | Polylocal', '我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。'],
+      h1: 'Mandarin Zest \u200b如何在一年内\u200b积累八万名学习者', lead: 'Mandarin Zest 是在线中文学习品牌。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。',
+      nums: [['80,000+', '名学习者，分布于 Instagram、Discord 和 Substack'], ['6×', 'Instagram 增长，从一万到六万多名粉丝'], ['1', '套会员体系，每周真人口语课，并有专属 App']],
+      parts: [['社交媒体', '学中文的人被大量内容淹没，有系统的却很少。我们选定一个承诺、一种语气，诚实而实用，并在每篇帖子里保持一致。'], ['邮件营销', '算法一改，粉丝就可能看不到你。我们搭建了邮件通讯，让喜欢帖子的人愿意留下邮箱，之后也能持续收到消息。'], ['网站', '整个网站围绕一个问题设计：访客下一步该做什么？每一页都通往邮件订阅、教材或会员方案。'], ['App 和会员体系', '我们先理清会员为什么付费、为什么留下：每周的真人口语课。然后以此设计 App，会员可以报名、看笔记、积累积分。']],
       takeT: '你的公司可以参考', take: ['有下一步，注意力才有价值', '算法改变时，邮件和社群仍然属于你', '在一个市场说清楚一件事，胜过在五个市场说得模糊'],
     },
     nf: ['这个页面已经搬家，\u200b或从未存在。', '你可以回到首页，或看看我们的服务。', '回到首页'],

@@ -1,14 +1,18 @@
 {
- "buyer": "https://images.unsplash.com/photo-1622127739239-1905bbaa21b8",
+ "valencia": "https://images.unsplash.com/photo-1630707099816-f089c0315e5d",
  "warehouse": "https://images.unsplash.com/photo-1586528116022-aeda1613c63d",
  "port": "https://images.unsplash.com/photo-1578575437130-527eed3abbec",
- "call": "https://images.unsplash.com/photo-1616587226960-4a03badbe8bf",
- "typing": "https://images.unsplash.com/photo-1515378960530-7c0da6231fb1",
- "desk": "https://images.unsplash.com/photo-1487611459768-bd414656ea10",
  "amsterdam": "https://images.unsplash.com/photo-1534351590666-13e3e96b5017",
  "berlin": "https://images.unsplash.com/photo-1560969184-10fe8719e047",
  "stockholm": "https://images.unsplash.com/photo-1508189860359-777d945909ef",
  "taipei": "https://images.unsplash.com/photo-1598935898639-81586f7d2129",
  "round-brussels": "https://images.unsplash.com/photo-1779215637873-4c5750e5fd6e",
- "round-taipei": "https://images.unsplash.com/photo-1598935898639-81586f7d2129"
+ "round-taipei": "https://images.unsplash.com/photo-1598935898639-81586f7d2129",
+ "hamburg": "https://images.unsplash.com/photo-1592517207964-dfdf8ad96016",
+ "munich": "https://images.unsplash.com/photo-1630872767553-058ab69d0fe2",
+ "lyon": "https://images.unsplash.com/photo-1504802329566-a10ef33fada1",
+ "parts": "https://images.unsplash.com/photo-1769147339214-076740872485",
+ "milling": "https://images.unsplash.com/photo-1602664876866-d3b33b77756b",
+ "speicher": "https://images.unsplash.com/photo-1526455585196-c3b036b0d723",
+ "housing": "https://images.unsplash.com/photo-1624841970647-87dce8628d72"
 }

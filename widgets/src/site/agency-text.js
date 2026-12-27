@@ -40,9 +40,9 @@ export const AGENCY = {
       note: 'A typical plan. Yours depends on your product, your market and what the audit shows.',
     },
     results: {
-      title: 'We took our own brand to 80,000 learners in one year',
-      body: ['Mandarin Zest teaches Chinese online. We built everything around it: the brand, the social media, the email list, the shop and an app for members.', 'It now reaches more than 80,000 learners, and its Instagram following grew sixfold. We use the same methods to make your company known in Europe.'],
-      link: ['Read the Mandarin Zest case study', CASE], alt: 'Two screens of the Mandarin Zest Club app',
+      title: 'How we grew Mandarin Zest to 80,000 learners in one year',
+      body: ['Mandarin Zest teaches Chinese online. We grew their social media, set up their email marketing, and designed their website, their app and the structure of their paid membership.', 'They now reach more than 80,000 learners, and their Instagram following grew sixfold. We use the same methods to make your company known in Europe.'],
+      link: ['Read the Mandarin Zest case study', CASE], alt: 'Two parts of the Mandarin Zest Club app',
     },
     team: {
       say: ['You say it in Mandarin.', 'They read it in {x}.'],
@@ -96,8 +96,8 @@ export const AGENCY = {
       note: '以上為一般情況，實際規劃會依你的產品、市場與健檢結果調整。',
     },
     results: {
-      title: '我們的自有品牌，一年內\u200b累積八萬名學習者',
-      body: ['Mandarin Zest 是我們的線上中文學習品牌。從品牌、社群媒體、電子報、網路商店到會員 App，全部由我們打造。', '如今學習者超過八萬人，Instagram 追蹤人數成長六倍。我們用同樣的方法，讓歐洲市場認識你的公司。'],
+      title: '一年內，我們帶 Mandarin Zest \u200b累積八萬名學習者',
+      body: ['Mandarin Zest 是線上中文學習品牌。我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與付費會員制度。', '如今學習者超過八萬人，Instagram 追蹤人數成長六倍。我們用同樣的方法，讓歐洲市場認識你的公司。'],
       link: ['閱讀 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的兩個畫面',
     },
     team: {
@@ -152,8 +152,8 @@ export const AGENCY = {
       note: '以上为一般情况，实际方案会根据你的产品、市场和诊断结果调整。',
     },
     results: {
-      title: '我们的自有品牌，一年内\u200b积累八万名学习者',
-      body: ['Mandarin Zest 是我们的在线中文学习品牌。从品牌、社交媒体、邮件营销、网店到会员 App，全部由我们打造。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
+      title: '一年内，我们带 Mandarin Zest \u200b积累八万名学习者',
+      body: ['Mandarin Zest 是在线中文学习品牌。我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和付费会员体系。', '如今学习者超过八万人，Instagram 粉丝增长六倍。我们用同样的方法，让欧洲市场认识你的公司。'],
       link: ['阅读 Mandarin Zest 案例', CASE], alt: 'Mandarin Zest Club App 的两个界面',
     },
     team: {

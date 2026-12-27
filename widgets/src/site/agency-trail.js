@@ -121,8 +121,8 @@
       to(x2, yc + lean + c, 0, 1);
     }
 
-    var B = secs.map(box), n = 0;
-    function flat(s) { return s.matches('.x-split,.x-strip'); }
+    var B = secs.map(box), n = 0, way0 = location.pathname.length; // a different curl on each page
+    function flat(s) { return s.matches('.x-split'); }
     function gap(i) { // free space between section i and the next one
       var s = secs[i], next = secs[i + 1];
       var up = flat(s) || s.querySelector('.x-pair') ? 0 : pad(s.lastElementChild, 'Bottom');
@@ -145,10 +145,21 @@
       var c0 = box(secs[0].querySelector('.x-cover'));
       put(W + 60, c0.b - 30); dx = -1; dy = 0; to(side.r, c0.b + 110, 0, 1);
     } else {
-      var g0 = gap(0), y1 = B[0].b - g0.up * (secs[0].matches('.hero') ? 0.85 : 0.5) + (g0.up ? 0 : 24), y2 = B[0].b + (g0.dn ? g0.dn * 0.6 : -g0.up * 0.3), c1 = Math.min(110, W * 0.2, g0.room * 0.6);
-      put(-60, y1); dx = 1; dy = 0;
-      swing(side.r - c1, y2, Math.min(small ? 18 : 62, g0.room * 0.23), g0.room > 150 && !small ? [[0.7, Math.min(74, g0.room * 0.33)]] : []);
-      to(side.r, y2 + c1, 0, 1);
+      var g0 = gap(0), svc = /\bc([1-5])\b/.exec(secs[0].className), way = secs[0].matches('.hero') ? 0 : svc ? (svc[1] % 2 ? 1 : 4) : secs[0].matches('.x-about') ? 0 : secs[0].matches('.x-mz') ? 3 : secs[0].matches('.x-plain') ? 2 : 1;
+      if (way === 0) { // across the space under the title, with a curl
+        var y1 = B[0].b - g0.up * (secs[0].matches('.hero') ? 0.85 : 0.5) + (g0.up ? 0 : 24), y2 = B[0].b + (g0.dn ? g0.dn * 0.6 : -g0.up * 0.3), c1 = Math.min(110, W * 0.2, g0.room * 0.6);
+        put(-60, y1); dx = 1; dy = 0;
+        swing(side.r - c1, y2, Math.min(small ? 18 : 62, g0.room * 0.23), g0.room > 150 && !small ? [[0.7, Math.min(74, g0.room * 0.33)]] : []);
+        to(side.r, y2 + c1, 0, 1);
+      } else if (way === 3) { // from the right, into the left margin
+        var y3 = B[0].b + g0.dn * 0.45, c3 = Math.min(90, W * 0.2);
+        put(W + 60, y3 - 10); dx = -1; dy = 0; swing(side.l + c3, y3 + 6, Math.min(small ? 12 : 26, g0.dn * 0.2), []); to(side.l, y3 + c3, 0, 1);
+      } else if (way === 4) { // from the left, above the next title, into the right margin
+        var y4 = B[0].b + g0.dn * 0.4, c4 = Math.min(90, W * 0.2);
+        put(-60, y4 - 6); dx = 1; dy = 0; swing(side.r - c4, y4, Math.min(small ? 12 : 24, g0.dn * 0.18), []); to(side.r, y4 + c4, 0, 1);
+      } else { // from the top, down one of the margins
+        put(way === 1 ? side.r : side.l, -80); dx = 0; dy = 1; down(B[0].b);
+      }
     }
     for (var i = 0; i < secs.length; i += 1) {
       var s = secs[i], orbits = s.querySelectorAll('[data-orbit]'), rows = s.querySelectorAll('.x-row');
@@ -164,7 +175,7 @@
         } else { to(b.x, b.y - rb, 1, 0); to(b.x + rb, b.y, 0, 1); soft = WIDE; to(side.r, b.b + 90, 0, 1); }
         soft = WIDE;
       }
-      for (var j = 1; j < rows.length; j += 1) { var q = box(rows[j]), w = q.t - box(rows[j - 1]).b; cross(x > W / 2 ? side.l : side.r, q.t - w / 2, w, []); }
+      for (var j = 3; j < 4 && j < rows.length; j += 1) { var q = box(rows[j]), w = q.t - box(rows[j - 1]).b; cross(x > W / 2 ? side.l : side.r, q.t - w / 2, w, []); }
       if (i === secs.length - 1) { down(H - 70); break; }
       if (!i && !s.matches('.x-article')) continue;
       var g = gap(i), next = secs[i + 1];
@@ -177,6 +188,7 @@
       if (next.matches('.x-band')) { // last stop: the button
         var z = box(next.querySelector('.b'));
         if (small) { if (x < W / 2) cross(side.r, g.y, g.room, []); down(z.t - 84); to(z.x, z.t - 36, -1, 0); }
+        else if (z.l < W * 0.4) { if (x < W / 2) cross(side.r, B[i + 1].t + 36, 90, []); down(z.y - 70); to(z.r + 44, z.y, -1, 0); } // button under the text: arrive from the right
         else {
           var top = B[i + 1].t + 44, dir = z.x > x ? 1 : -1, far = Math.abs(z.x - x) > 400;
           down(top - 80); to(x + dir * (far ? 90 : 40), top, dir, 0);
@@ -186,7 +198,8 @@
         break;
       }
       if (next.querySelector('[data-orbit]') && x > W / 2) continue;
-      if (g.room >= 84) { cross(x > W / 2 ? side.l : side.r, g.y, g.room, curls(g.room, n)); n += 1; }
+      if (s.querySelector('.plan-foot')) continue; // the legend sits there
+      if (g.room >= (small ? 84 : 150)) { n += 1; if (n % 2 === 0) continue; cross(x > W / 2 ? side.l : side.r, g.y, g.room, curls(g.room, (n - 1) / 2 + way0)); }
     }
     return Q;
   }
