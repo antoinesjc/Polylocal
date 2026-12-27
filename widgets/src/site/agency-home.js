@@ -1,5 +1,6 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour of the service squares: agency-client.js.
+import { mzShow } from './agency-case.js';
 import { auditForm } from './agency-audit.js';
 import { homeDash } from './agency-new.js';
 import { AGENCY } from './agency-text.js';
@@ -64,7 +65,7 @@ export function agencyHome(lang, href) {
 
   const R = t.results;
   const results = `<section class="results" id="results"><div class="wrap r-grid">
-  <figure class="mz-cut"><img src="/assets/photos/mz-club-sessions.jpg" alt="${esc(R.alt)}" loading="lazy"><img src="/assets/photos/mz-club-vocab.jpg" alt="" loading="lazy"></figure>
+  ${mzShow(lang, true)}
   <div class="r-copy"><h2>${esc(R.title)}</h2>${R.body.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="more" href="${esc(R.link[1].startsWith('/zh_') ? R.link[1] : href(R.link[1], lang))}">${esc(R.link[0])}</a></div>
 </div></section>`;
 

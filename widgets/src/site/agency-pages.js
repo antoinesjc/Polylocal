@@ -2,6 +2,7 @@
 // Text: agency-pages-text.js. Styles: agency-pages.css.
 import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
+import { mzCase, mzShow } from './agency-case.js';
 import { GUIDES, guide } from './agency-guides.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
@@ -21,7 +22,6 @@ export function agencyPages(lang, href) {
   const faq = (xs) => `<div class="x-faq">${xs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
   const band = `<section class="x-band"><div class="wrap"><div><h2>${esc(U.band[0])}</h2><p>${esc(U.band[1])}</p></div><a class="b b-ink" href="${to('/contactus')}">${esc(U.cta)}</a></div></section>`;
   const link = (i) => `<li><a class="c${i + 1}" href="${to(`/services/${SLUGS[i]}`)}">${esc(items[i][0])}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></li>`;
-  const cut = (...n) => `<div class="mz-cut">${n.map((x) => `<img src="/assets/photos/mz-club-${x}.jpg" alt="" loading="lazy">`).join('')}</div>`;
   const out = [];
   const add = (path, seo, image, body) => out.push({ path, title: seo[0], description: seo[1], image, body });
 
@@ -49,7 +49,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
     const t = T.about;
     add('/about-us', t.seo, 'taipei', `<section class="x-hero ink x-plain x-about"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div>${flowMap()}</div></section>
 <section class="x-sec"><div class="wrap x-exp"><div><h2>${esc(NEW[lang].aboutT)}</h2><a class="x-more" href="${to('/how-we-work')}">${esc(NEW[lang].aboutL)}</a></div><div>${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div></div></section>
-<section class="x-case x-proof"><div class="wrap"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="b" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div>${cut('sessions', 'vocab')}</div></section>
+<section class="x-case x-proof"><div class="wrap"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="b" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div>${mzShow(lang, true)}</div></section>
 <section class="x-pressbar"><div class="wrap x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></section>${band}`);
   }
 
@@ -69,7 +69,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
     const t = T.insight; const m = T.mz;
     add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="insights" width="1120" height="640" aria-hidden="true"></canvas></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides lead1">${guides.map(card).join('')}</div></div></section>
-<section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${cut('sessions', 'vocab')}</div></section>${band}`);
+<section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${mzShow(lang, true)}</div></section>${band}`);
   }
   const F = AGENCY[lang].footer.news, A = T.insight.side; // the two boxes next to an article
   guides.forEach((g, i) => {
@@ -80,9 +80,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
   // ---- case study: Mandarin Zest. Never call it Polylocal's own brand (Antoine, 27 Dec 2026)
   {
     const t = T.mz;
-    add(MZ_PATH, t.seo, 'amsterdam', `<section class="x-hero x-mz"><div class="wrap"><div><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div>${cut('sessions', 'vocab')}</div></section>
-<section class="x-sec"><div class="wrap"><dl class="x-nums">${t.nums.map(([a, b]) => `<div><dt>${esc(b)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl><div class="x-parts">${t.parts.map(([a, b]) => `<div><h2>${esc(a)}</h2><p>${esc(b)}</p></div>`).join('')}</div></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.takeT)}</h2><ul class="x-take">${li(t.take)}</ul></div></section>${band}`);
+    add(MZ_PATH, t.seo, 'amsterdam', mzCase(lang, t, { crumb: `<p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p>`, band }));
   }
   return out;
 }
