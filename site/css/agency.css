@@ -455,12 +455,14 @@ html[lang^="zh"] .pl-agency .x-case h2{font-size:18px}
 .pl-agency .e-row{display:grid;grid-template-columns:1.25fr 1fr 1.3fr;gap:14px;padding:12px 18px;border-top:1px solid #E6ECEF;line-height:1.4}
 .pl-agency .e-row b{display:block;font-weight:700}.pl-agency .e-head{border:0;padding:10px 18px;font-size:14px;color:#52636C}
 .pl-agency .e-row.on{background:#17222A;color:#fff;border-color:#17222A}.pl-agency .e-row.on small{color:#C9D7DE}
-.pl-agency .e-chat{padding:20px;display:grid;gap:14px}
-.pl-agency .ex .e-who{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid #E6ECEF;line-height:1.35}
+.pl-agency .ex .e-who{display:flex;gap:12px;align-items:center;line-height:1.35}
 .pl-agency .e-face{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 18px/1 var(--display)}
-.pl-agency .e-msg{padding:12px 16px 14px;border-radius:14px 14px 14px 3px;background:#F0E0DD;width:86%}
-.pl-agency .e-msg.me{justify-self:end;background:#DCE9F0;border-radius:14px 14px 3px 14px}
-.pl-agency .e-msg small{margin-bottom:3px}
+/* before and after of a LinkedIn profile */
+.pl-agency .e-was{padding:12px 18px 14px;width:72%;background:#EDF1F3;color:#52636C}.pl-agency .e-was>small{margin-bottom:8px}.pl-agency .e-was .e-face{width:36px;height:36px;font-size:16px}
+.pl-agency .e-now{margin-top:14px}.pl-agency .e-now>img{display:block;width:100%;height:104px;object-fit:cover}
+.pl-agency .e-now>div{position:relative;padding:14px 20px 20px 104px}.pl-agency .e-now .e-face{position:absolute;left:20px;top:-26px;width:68px;height:68px;font-size:28px;border:4px solid #fff}
+.pl-agency .e-now>div>b{display:block;font:800 20px/1.3 var(--display)}.pl-agency .ex .e-now p{margin-top:6px}.pl-agency .ex .e-now p:not(:first-of-type){margin-left:-84px;margin-top:12px}
+.pl-agency .e-tags{display:flex;flex-wrap:wrap;gap:8px}.pl-agency .e-tags span{background:#DCE9F0;border-radius:5px;padding:4px 10px;font-size:14px}
 .pl-agency .e-mail{padding:18px 20px 20px;display:grid;gap:10px}.pl-agency .ex .e-top{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #E6ECEF;font-size:16px}.pl-agency .e-top small{flex:none}
 .pl-agency .e-mail.re{margin:14px 0 0 9%;border-left:5px solid #9A5C54}
 .pl-agency .e-search{padding:20px 22px 22px}
@@ -491,7 +493,6 @@ html[lang^="zh"] .pl-agency .x-case h2{font-size:18px}
   .pl-agency .x-ex{padding:18px 16px 18px;margin:0 -4px}
   .pl-agency .x-row:nth-of-type(even) .x-ex{order:0}
   .pl-agency .e-row{grid-template-columns:1fr 1.1fr;gap:4px 12px;padding:11px 14px}.pl-agency .e-row>span:nth-child(3){grid-column:1/-1}.pl-agency .e-head{display:none}.pl-agency .ex .e-file{padding:12px 14px}
-  .pl-agency .e-chat{padding:16px 14px}.pl-agency .e-msg{width:94%}
   .pl-agency .e-ads{grid-template-columns:1fr}.pl-agency .e-ad{margin:0 12% 0 0}.pl-agency .e-page{margin:-30px 0 0 14%;z-index:1;box-shadow:0 0 0 5px var(--bg)}
   .pl-agency .x-links{gap:12px}.pl-agency .x-links a{min-height:72px;font-size:16px;padding:14px}
   .pl-agency .mz-cut{padding:36px 0}.pl-agency .mz-cut img{width:86%}

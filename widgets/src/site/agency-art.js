@@ -13,12 +13,10 @@ const list = () => {
   return svg(`${box(80, 26, 320, 254)}${row(56, 84, 56, 34)}${row(96, 64, 62, 34)}${row(196, 92, 48, 34)}${row(236, 70, 60, 34)}
     <g class="m-pick">${box(52, 118, 376, 56, INK, 12)}${buyer(86, 146)}${bar(116, 141, 104, '#fff', 11)}${bar(244, 141, 76, SKY, 11)}<g class="m-pop"><circle cx="394" cy="146" r="15" fill="${SKY}"/>${tick(394, 146, INK)}</g></g>`);
 };
-// A profile the buyer checks, then the conversation.
-const chat = () => svg(`${box(24, 40, 168, 200)}<path d="M24 50a10 10 0 0 1 10-10h148a10 10 0 0 1 10 10v46H24z" fill="${SKY}"/><rect x="42" y="72" width="48" height="48" rx="10" fill="${INK}" stroke="#fff" stroke-width="4"/>
-    ${bar(42, 136, 100, INK, 11)}${bar(42, 158, 128)}${bar(42, 176, 110)}${box(42, 200, 84, 24, DEEP, 12)}
-    <g class="m-say1">${box(262, 34, 194, 62, SKY, 16)}${bar(282, 52, 142, INK)}${bar(282, 70, 96, INK)}</g>
-    <g class="m-say2">${buyer(228, 142)}${box(254, 112, 150, 60, '#fff', 16)}${bar(274, 130, 108, DEEP)}${bar(274, 148, 72, DEEP)}</g>
-    <g class="m-say3">${box(262, 188, 194, 62, SKY, 16)}<rect x="282" y="204" width="30" height="30" rx="6" fill="#fff"/><path d="M282 212h30" stroke="${CLAY}" stroke-width="5"/>${tick(297, 224, INK, 3)}${bar(326, 206, 104, INK)}${bar(326, 223, 70, INK)}</g>`);
+// A profile the buyer looks up: line by line it becomes complete.
+const profile = () => svg(`${box(96, 24, 288, 236)}<path d="M96 34a10 10 0 0 1 10-10h268a10 10 0 0 1 10 10v54H96z" fill="${SKY}"/><rect x="118" y="60" width="62" height="62" rx="12" fill="${INK}" stroke="#fff" stroke-width="5"/>${bar(196, 104, 118, INK, 12)}
+    ${[[150, 150], [184, 118], [218, 134]].map(([y, w], i) => `<g class="m-say${i + 1}"><circle cx="134" cy="${y}" r="12" fill="${DEEP}"/>${tick(134, y, '#fff', 3)}${bar(158, y - 5, w, DEEP, 10)}</g>`).join('')}
+    <g class="m-pop"><circle cx="392" cy="196" r="34" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M417 221l24 24" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${buyer(392, 196, 17)}</g>`);
 // Three emails in a row; the third one gets an answer.
 const mail = () => {
   const env = (x, y, w, h, o) => `<g opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#fff"/><path d="M${x + 6} ${y + 8}l${w / 2 - 6} ${h * 0.46} ${w / 2 - 6} ${-h * 0.46}" fill="none" stroke="${CLAY}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
@@ -42,4 +40,4 @@ const ads = () => svg(`${box(28, 30, 220, 214)}<circle cx="46" cy="46" r="4" fil
     ${box(296, 58, 156, 186, INK)}${box(312, 76, 124, 56, SKY, 6)}${bar(312, 148, 100, '#fff', 10)}${bar(312, 168, 124, '#6C838E')}${bar(312, 184, 90, '#6C838E')}${box(312, 206, 72, 22, CLAY, 11)}</g>
     <path class="m-cursor" d="M196 172l34 13-14 6 9 14-8 5-9-14-9 11z" fill="${INK}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`);
 
-export const serviceArt = (label) => [list(), chat(), mail(), search(label), ads()];
+export const serviceArt = (label) => [list(), profile(), mail(), search(label), ads()];

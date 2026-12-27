@@ -20,7 +20,7 @@ export const AGENCY = {
       gets: 'What you get', you: 'You',
       items: [
         ['Buyer lists', 'We find the companies that could buy from you, and the person in each one who makes the decision.', ['Companies filtered by country, industry and size', 'Names, job titles and checked contact details', 'A spreadsheet that is yours to keep']],
-        ['LinkedIn outreach', 'Buyers look you up before they answer. We fix what they see, then start the conversation.', ['Company page and sales profiles rewritten', 'Invitations and follow-ups in the buyer’s language', 'Posts aimed at the people who decide']],
+        ['LinkedIn optimization', 'Buyers look you up before they answer. We make sure they find a company worth calling.', ['Company page and sales profiles rewritten', 'Banner, photos and product list redesigned', 'Posts aimed at the people who decide']],
         ['Cold email', 'Short, personal emails sent from a properly prepared domain. Interested replies go straight to your sales team.', ['Domain set-up and warm-up', 'Email sequences written for each market', 'Replies sorted and passed on'], 'Some countries, such as Germany, require consent before a marketing email. There, we open with other channels.'],
         ['SEO', 'We get you found for the words European buyers use, which are rarely the ones in your catalogue.', ['Keyword and competitor research per market', 'Technical fixes on your website', 'Pages and articles written for each market, in its language']],
         ['Paid ads', 'Ads on search and social media in the markets you choose, leading to pages your buyers can read.', ['Channel, audience and budget plan', 'Ads and landing pages in the local language', 'Enquiries tracked, campaigns adjusted']],
@@ -28,11 +28,11 @@ export const AGENCY = {
     },
     plan: {
       title: 'What the first three months look like',
-      body: 'Outreach and ads start the first conversations. SEO begins at the same time, because it takes longest to pay off.',
+      body: 'Cold email and ads start the first conversations. SEO begins at the same time, because it takes longest to pay off.',
       months: ['Month 1', 'Month 2', 'Month 3'], week: 'Weeks {a} to {b}', prep: 'Preparing', run: 'Running',
       rows: [
         ['Buyer list', [[1, 2, 'Market audit', 0], [3, 4, 'First list', 0], [5, 12, 'List refined with what we learn', 1]]],
-        ['LinkedIn', [[2, 3, 'Profiles', 0], [4, 12, 'Conversations with buyers', 1]]],
+        ['LinkedIn', [[2, 3, 'Profiles', 0], [4, 12, 'Posts and monthly adjustments', 1]]],
         ['Cold email', [[2, 5, 'Domain warm-up', 0], [6, 12, 'Sending and follow-up', 1]]],
         ['Paid ads', [[3, 4, 'Landing page', 0], [5, 12, 'Ads live and adjusted', 1]]],
         ['SEO', [[2, 4, 'Keyword research', 0], [5, 12, 'New pages and articles', 1]]],
@@ -62,7 +62,7 @@ export const AGENCY = {
   },
 
   'zh-TW': {
-    seo: ['Polylocal | 協助亞洲企業開拓歐洲市場的數位行銷公司', '買家名單、LinkedIn 開發、開發信、SEO 與廣告投放，用歐洲買家的母語，為你帶來詢問與商務會議。'],
+    seo: ['Polylocal | 協助亞洲企業開拓歐洲市場的數位行銷公司', '買家名單、LinkedIn 優化、開發信、SEO 與廣告投放，用歐洲買家的母語，為你帶來詢問與商務會議。'],
     nav: { label: '主選單', menu: '選單', home: 'Polylocal 首頁', skip: '跳到主要內容', langs: '語言', links: [['服務項目', '#services'], ['前三個月', '#plan'], ['成果', '#results'], ['團隊', '#team']], cta: '免費市場健檢' },
     hero: {
       title: '下一個買家在歐洲，我們讓他們找到你。',
@@ -76,7 +76,7 @@ export const AGENCY = {
       gets: '你會得到', you: '你',
       items: [
         ['買家名單', '找出可能向你採購的公司，以及每家公司裡真正做決定的人。', ['依國家、產業與規模篩選的公司', '姓名、職稱與查證過的聯絡方式', '整理好的試算表，完全歸你所有']],
-        ['LinkedIn 開發', '買家回覆之前，一定會先查你是誰。我們先把門面整理好，再主動開口。', ['重寫公司專頁與業務個人檔案', '用買家的語言發送邀請並持續跟進', '寫給決策者看的貼文']],
+        ['LinkedIn 優化', '買家回覆之前，一定會先查你是誰。我們讓他們看到一家值得聯絡的公司。', ['重寫公司專頁與業務個人檔案', '重新設計橫幅、照片與產品介紹', '寫給決策者看的貼文']],
         ['開發信', '簡短、有針對性，從準備妥當的網域寄出。有興趣的回覆，直接轉給你的業務。', ['網域設定與預熱', '為每個市場撰寫的系列信件', '回信分類與轉交'], '德國等國家規定，行銷郵件須事先取得同意。在這些市場，我們會先從其他管道開始。'],
         ['SEO', '歐洲買家搜尋的字，往往不是你型錄上的字。我們讓你出現在他們真正搜尋的結果裡。', ['各市場的關鍵字與競爭對手研究', '網站技術問題修正', '為每個市場、以當地語言撰寫的頁面與文章']],
         ['廣告投放', '在你選定的市場投放搜尋與社群廣告，並導向買家看得懂的頁面。', ['管道、受眾與預算規劃', '當地語言的廣告與到達頁面', '追蹤詢問成效，持續調整']],
@@ -84,11 +84,11 @@ export const AGENCY = {
     },
     plan: {
       title: '合作的前三個月',
-      body: '主動開發與廣告先帶來第一批對話。SEO 見效最慢，所以同步起跑。',
+      body: '開發信與廣告先帶來第一批對話。SEO 見效最慢，所以同步起跑。',
       months: ['第 1 個月', '第 2 個月', '第 3 個月'], week: '第 {a} 至 {b} 週', prep: '準備', run: '執行',
       rows: [
         ['買家名單', [[1, 2, '市場健檢', 0], [3, 4, '第一版名單', 0], [5, 12, '依實際回應持續優化名單', 1]]],
-        ['LinkedIn', [[2, 3, '整理檔案', 0], [4, 12, '與買家對話', 1]]],
+        ['LinkedIn', [[2, 3, '整理檔案', 0], [4, 12, '貼文與每月調整', 1]]],
         ['開發信', [[2, 5, '網域預熱', 0], [6, 12, '寄送與跟進', 1]]],
         ['廣告投放', [[3, 4, '到達頁面', 0], [5, 12, '廣告上線並持續調整', 1]]],
         ['SEO', [[2, 4, '關鍵字研究', 0], [5, 12, '新頁面與文章', 1]]],
@@ -118,7 +118,7 @@ export const AGENCY = {
   },
 
   'zh-CN': {
-    seo: ['Polylocal | 帮助亚洲企业开拓欧洲市场的数字营销公司', '买家名单、LinkedIn 开发、开发信、谷歌 SEO 与广告投放，用欧洲买家的母语，为你带来询盘和商务会议。'],
+    seo: ['Polylocal | 帮助亚洲企业开拓欧洲市场的数字营销公司', '买家名单、LinkedIn 优化、开发信、谷歌 SEO 与广告投放，用欧洲买家的母语，为你带来询盘和商务会议。'],
     nav: { label: '主菜单', menu: '菜单', home: 'Polylocal 首页', skip: '跳到主要内容', langs: '语言', links: [['服务内容', '#services'], ['前三个月', '#plan'], ['成果', '#results'], ['团队', '#team']], cta: '免费市场诊断' },
     hero: {
       title: '下一个买家在欧洲，我们让他们找到你。',
@@ -132,7 +132,7 @@ export const AGENCY = {
       gets: '你会得到', you: '你',
       items: [
         ['买家名单', '找出可能向你采购的公司，以及每家公司里真正拍板的人。', ['按国家、行业和规模筛选的公司', '姓名、职位和核实过的联系方式', '整理好的表格，完全归你所有']],
-        ['LinkedIn 开发', '买家回复之前，一定会先查你是谁。我们先把主页做好，再主动开口。', ['重写公司主页和业务员个人主页', '用买家的语言发送邀请并持续跟进', '写给决策人看的帖子']],
+        ['LinkedIn 优化', '买家回复之前，一定会先查你是谁。我们让他们看到一家值得联系的公司。', ['重写公司主页和业务员个人主页', '重新设计横幅、照片和产品介绍', '写给决策人看的帖子']],
         ['开发信', '简短、有针对性，从准备妥当的域名发出。有意向的回复，直接转给你的业务团队。', ['域名设置与预热', '为每个市场撰写的系列邮件', '回复分类与转交'], '德国等国家规定，营销邮件须事先征得同意。在这些市场，我们会先从其他渠道入手。'],
         ['谷歌 SEO', '欧洲买家搜索的词，往往不是你产品目录上的词。我们让你出现在他们真正搜索的结果里。', ['各市场的关键词与竞争对手研究', '独立站技术问题修复', '为每个市场、以当地语言撰写的页面和文章']],
         ['广告投放', '在你选定的市场投放搜索和社交媒体广告，并引导到买家看得懂的页面。', ['渠道、受众与预算规划', '当地语言的广告和落地页', '跟踪询盘效果，持续优化']],
@@ -140,11 +140,11 @@ export const AGENCY = {
     },
     plan: {
       title: '合作的前三个月',
-      body: '主动开发和广告先带来第一批对话。SEO 见效最慢，所以同步启动。',
+      body: '开发信和广告先带来第一批对话。SEO 见效最慢，所以同步启动。',
       months: ['第 1 个月', '第 2 个月', '第 3 个月'], week: '第 {a} 至 {b} 周', prep: '准备', run: '执行',
       rows: [
         ['买家名单', [[1, 2, '市场诊断', 0], [3, 4, '第一版名单', 0], [5, 12, '根据实际反馈持续优化名单', 1]]],
-        ['LinkedIn', [[2, 3, '优化主页', 0], [4, 12, '与买家对话', 1]]],
+        ['LinkedIn', [[2, 3, '优化主页', 0], [4, 12, '帖子与每月调整', 1]]],
         ['开发信', [[2, 5, '域名预热', 0], [6, 12, '发送与跟进', 1]]],
         ['广告投放', [[3, 4, '落地页', 0], [5, 12, '广告上线并持续优化', 1]]],
         ['谷歌 SEO', [[2, 4, '关键词研究', 0], [5, 12, '新页面和文章', 1]]],
