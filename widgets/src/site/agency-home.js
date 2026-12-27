@@ -29,6 +29,12 @@ export function mapSvg(H) {
   </svg>`;
 }
 
+// The same land without cities, for the About page. The messages are drawn on the canvas (agency-dots.js).
+export const flowMap = () => `<div class="x-world" aria-hidden="true"><svg viewBox="0 0 ${MAP.width} ${MAP.height}">
+    <defs><radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(700 300) scale(640 400)"><stop offset=".35" stop-color="#465D68"/><stop offset="1" stop-color="#465D68" stop-opacity="0"/></radialGradient></defs>
+    <path class="dots" stroke="url(#fade)" d="${MAP.dots.land}"/><path class="dots eu" d="${MAP.dots.europe}"/><path class="dots asia" d="${MAP.dots.asia}"/><circle class="x-sgp" cx="${MAP.cities.singapore[0]}" cy="${MAP.cities.singapore[1]}" r="5"/>
+  </svg><canvas data-flow width="1800" height="${MAP.height * 1.5}"></canvas></div>`;
+
 export function agencyHome(lang, href) {
   const t = AGENCY[lang];
   const H = t.hero;

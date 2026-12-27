@@ -163,7 +163,7 @@
     function flat(s) { return s.matches('.x-split'); }
     function gap(i) { // free space between section i and the next one
       var s = secs[i], next = secs[i + 1];
-      var up = flat(s) || s.querySelector('.x-pair') ? 0 : pad(s.lastElementChild, 'Bottom');
+      var up = flat(s) ? 0 : pad(s.lastElementChild, 'Bottom');
       if (s.matches('.x-article')) up = pad(s.querySelector('.x-prose'), 'Bottom');
       if (s.matches('.x-portal,.x-case,.x-mz')) up = 0;
       if (s.matches('.results')) up = small ? 70 : 100;
@@ -183,11 +183,11 @@
       var c0 = box(secs[0].querySelector('.x-cover'));
       put(W + 60, c0.b - 30); dx = -1; dy = 0; to(side.r, c0.b + 110, 0, 1);
     } else {
-      var g0 = gap(0), svc = /\bc([1-5])\b/.exec(secs[0].className), way = secs[0].matches('.hero') ? 0 : svc ? (svc[1] % 2 ? 1 : 4) : secs[0].matches('.x-about') ? 0 : secs[0].matches('.x-mz') ? 3 : secs[0].matches('.x-plain') ? 2 : 1;
+      var g0 = gap(0), svc = /\bc([1-5])\b/.exec(secs[0].className), way = secs[0].matches('.hero') ? 0 : svc ? (svc[1] % 2 ? 1 : 4) : secs[0].matches('.x-mz') ? 3 : secs[0].matches('.x-plain') ? 2 : 1;
       if (way === 0) { // across the space under the title, with a curl
         var y1 = B[0].b - g0.up * (secs[0].matches('.hero') ? 0.85 : 0.5) + (g0.up ? 0 : 24), y2 = B[0].b + (g0.dn ? g0.dn * 0.6 : -g0.up * 0.3), c1 = Math.min(110, W * 0.2, g0.room * 0.6);
         // Keep clear of the last thing in the opening section (buttons, map): the highest point of the wave stays below it.
-        var amp0 = Math.min(small ? 18 : 62, g0.room * 0.23), low = Math.max.apply(null, Array.prototype.map.call(secs[0].querySelectorAll('.actions a,p,h1,.x-pair'), function (e) { return box(e).b; }));
+        var amp0 = Math.min(small ? 18 : 62, g0.room * 0.23), low = Math.max.apply(null, Array.prototype.map.call(secs[0].querySelectorAll('.actions a,p,h1'), function (e) { return box(e).b; }));
         y1 = Math.max(y1, low + (small ? 22 : 44) + amp0 * 1.1); y2 = Math.max(y2, y1);
         put(-60, y1); dx = 1; dy = 0;
         swing(side.r - c1, y2, amp0, g0.room > 150 && !small ? [[0.7, Math.min(74, g0.room * 0.33)]] : []);

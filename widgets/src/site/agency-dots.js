@@ -1,5 +1,6 @@
 // Small dot animations in the page headers, in the style of the map on the homepage: a field of grey dots in which a
-// picture lights up. One picture per page: services, how (dashboard), events (calendar), insights (light bulb), about (bridge).
+// picture lights up. One picture per page: services, how (dashboard), events (calendar), insights (light bulb).
+// The About page has a map instead: see the second part of this file.
 // A picture is a function of a point (u, v) and the time in seconds. It gives back [colour, strength from 0 to 1] or nothing.
 // It pauses when it is off screen, and stands still for people who asked for less motion.
 (function () {
@@ -60,21 +61,6 @@
       if (Math.abs(x) < 3.6 && (Math.abs(v - 25) < 0.5 || Math.abs(v - 27) < 0.5)) return [SKY, 0.9];
       if (v < 21 && r > 11.2 && r < 17.5) { var a = Math.atan2(y, x) / (Math.PI / 6), off = Math.abs(a - Math.round(a)) * r * (Math.PI / 6); if (off < 0.62) { var w = lit * ease(1 - Math.abs(r - 11.5 - 5.5 * ((c * 0.7) % 1)) / 2.6); return w > 0.03 ? [WHITE, w] : null; } }
     },
-    // A bridge built from both sides. Once it is closed, someone crosses it.
-    about: function (u, v, t) {
-      var c = t % 9, built = 28 * ease(c / 3.2) * (1 - ease((c - 8.3) / 0.7)), from = Math.min(u, 56 - u), wave = 26.5 + 0.7 * Math.sin(u * 0.55 + t * 1.6);
-      if ((u < 6.5 || u > 49.5) && v > 18.6 && v < 30) return [u < 28 ? SKY : CLAY, 0.8];
-      if (from <= built) {
-        var tone = u < 28 ? SKY : CLAY, go = (c - 3.6) / 4.2 * 52 + 2;
-        if (go > 2 && go < 54 && Math.hypot(u - go, v - 16.2) < 1.5) return [WHITE, 1];
-        if (Math.abs(v - 19) < 0.95) return [tone, 1];
-        var T = u < 28 ? 15 : 41; if (Math.abs(u - T) < 0.8 && v > 4.5 && v < 26) return [tone, 1];
-        var top = u > 15 && u < 41 ? 5 + 11.5 * (1 - Math.pow((u - 28) / 13, 2)) : 5 + 13 * (15 - from) / 13;
-        if (from > 2 && Math.abs(v - top) < 0.62) return [tone, 0.95];
-        if (from > 3 && Math.round(u) % 3 === 0 && v > top && v < 18) return [tone, 0.45];
-      }
-      if (Math.abs(v - wave) < 0.5 || Math.abs(v - wave - 2.4) < 0.5) return [SKY, 0.4];
-    },
   };
 
   all.forEach(function (cv) {
@@ -97,4 +83,52 @@
     paint();
     new IntersectionObserver(function (es) { cancelAnimationFrame(raf); if (es[es.length - 1].isIntersecting) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(cv);
   });
+})();
+
+// About page: messages travel over the dotted map, from Greater China and Singapore to Europe. They leave in clay, arrive in
+// blue, and the dots around the place of arrival light up. The land itself is an SVG under the canvas (same data as the homepage map).
+(function () {
+  var cv = document.querySelector('canvas[data-flow]'); if (!cv) return;
+  var g = cv.getContext('2d'), k = cv.width / 1200, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CLAY = [217, 160, 151], SKY = [129, 174, 196], WHITE = [255, 255, 255];
+  function mix(a, b, m) { return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m]; }
+  function dots(sel) { // the dots of one region, read back from the SVG path
+    var o = [], x = 0, y = 0, re = /M([\d.]+) ([\d.]+)h0|m([\d.]+) 0h0/g, d = document.querySelector(sel).getAttribute('d'), m;
+    while ((m = re.exec(d))) { if (m[1]) { x = +m[1]; y = +m[2]; } else x += +m[3]; o.push([x, y]); }
+    return o;
+  }
+  var EU = dots('.x-world .eu'), AS = dots('.x-world .asia');
+  function at(lon, lat) { return [168.5 + 7.323 * (lon - 4.35), 181.4 + 9.156 * (50.85 - lat)]; }
+  var FROM = [at(121.5, 25), at(121.4, 31.2), at(103.8, 1.4), at(114, 22.8), at(116.4, 39.9)];
+  var TO = [at(4.35, 50.85), at(-3.7, 40.4), at(9.2, 45.5), at(13.4, 52.5), at(17, 59.5), at(2.3, 47.5)];
+  // [from, to, start, how high the arc is]
+  var TRIP = 4.2, LOOP = 9.6, RUNS = [[0, 0, 0, 0.3], [1, 3, 1.3, 0.2], [2, 1, 2.5, 0.12], [3, 2, 3.8, 0.24], [4, 4, 5, 0.16], [0, 5, 6.2, 0.36], [2, 2, 7.4, 0.2], [1, 0, 8.5, 0.26]].map(function (r) {
+    var a = FROM[r[0]], b = TO[r[1]], L = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    return { a: a, b: b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - L * r[3]], s: r[2], n: Math.round(L * (1 + r[3]) / 10) };
+  });
+  function pos(r, p) { var q = 1 - p; return [q * q * r.a[0] + 2 * q * p * r.c[0] + p * p * r.b[0], q * q * r.a[1] + 2 * q * p * r.c[1] + p * p * r.b[1]]; }
+  function dot(x, y, R, c, a) { if (a < 0.02) return; g.fillStyle = 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a.toFixed(2) + ')'; g.beginPath(); g.arc(x * k, y * k, R * k, 0, 6.2832); g.fill(); }
+  function ring(list, c, age, far, col) { // a wave through the dots of the map
+    if (age < 0 || age > 1.8) return; var r = age / 1.8 * far, f = 1 - age / 1.8;
+    list.forEach(function (d) { var h = Math.hypot(d[0] - c[0], d[1] - c[1]), w = Math.max(0, 1 - Math.abs(h - r) / 20) * f; if (w > 0.04) dot(d[0], d[1], 2.6 + 2.6 * w, col, Math.min(1, w * 1.3)); });
+  }
+  function paint(t) {
+    g.clearRect(0, 0, cv.width, cv.height);
+    RUNS.forEach(function (r) {
+      for (var i = 1; i < r.n; i += 1) { var q = pos(r, i / r.n); dot(q[0], q[1], 1.7, mix(CLAY, SKY, i / r.n), 0.42); }
+    });
+    RUNS.forEach(function (r) {
+      var age = ((t - r.s) % LOOP + LOOP) % LOOP, p = Math.min(1, age / TRIP), e = p * p * (3 - 2 * p);
+      ring(AS, r.a, age, 46, WHITE); ring(EU, r.b, age - TRIP + 0.25, 92, WHITE);
+      if (age > TRIP + 0.7) return;
+      for (var j = 13; j >= 0; j -= 1) { // the message: a short train of dots, largest in front
+        var h = e * r.n - j * 1.15 + (age > TRIP ? (age - TRIP) * 20 : 0), u = h / r.n; if (u < 0 || u > 1) continue;
+        var z = pos(r, u); dot(z[0], z[1], 7.6 - j * 0.4, mix(mix(CLAY, SKY, u), WHITE, j ? 0.25 : 0.8), 1 - j / 15);
+      }
+    });
+  }
+  if (still || !window.IntersectionObserver) { paint(6.4); return; }
+  var t = 6.4, last = 0, raf = 0; paint(t);
+  function step(now) { raf = requestAnimationFrame(step); if (now - last < 24) return; t += Math.min(0.1, (now - last) / 1000); last = now; paint(t); }
+  new IntersectionObserver(function (es) { cancelAnimationFrame(raf); if (es[es.length - 1].isIntersecting) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(cv);
 })();
