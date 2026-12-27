@@ -25,6 +25,8 @@ Companies that don’t adapt to these differences often face misunderstandings, 
 # Seven business culture groups in the EU
 To make things simpler, the member states can be placed in seven broad groups. Each group shares a history, institutions and habits that influence how business is done. Every country keeps its own nuances, and so does every person you will meet.
 
+!fig groups
+
 | Region | Countries | Typical traits | What it means in practice |
 | Nordic | Denmark, Sweden, Finland | Flat hierarchies, consensus, high trust | Many people are involved in decisions, communication is direct and open |
 | Germanic and Benelux | Germany, Austria, Netherlands, Belgium, Luxembourg | Focus on process, rules and quality | Detailed planning, structured meetings, strong compliance |
@@ -54,12 +56,16 @@ Meetings are usually structured, punctual and led by an agenda. Decisions are ra
 
 Trust is built by showing competence, being consistent and keeping to agreed standards. Be ready to provide detailed proposals, clear timelines and solid proof of compliance and quality.
 
+!img speicher | The old warehouse district in Hamburg
+
 # 3. France
 French business culture combines strong institutions with a tradition of centralised decisions. Authority often sits with senior management, and formal structures remain influential, above all in large companies and in industries close to the public sector.
 
 Communication tends to be formal at the beginning of a relationship, and intellectual rigour is highly valued. Meetings often include debate, critical questions and detailed analysis. Titles, education and professional status can carry real weight.
 
 International companies need patience and good preparation. Well-structured arguments, a logical presentation and respect for hierarchy are essential. Personal relationships matter, but professionalism and credibility are the main foundations of trust.
+
+!img paris | View over Paris towards the business district
 
 # 4. Southern Europe and the Mediterranean
 In Spain, Italy, Portugal, Greece, Cyprus and Malta, business puts a strong emphasis on personal relationships and trust. Formal processes exist, but deals often move through networks built over time, and meeting face to face plays a crucial role.
@@ -68,12 +74,16 @@ Time is generally seen as more flexible than in northern Europe, and schedules m
 
 Companies that invest time in relationships, show cultural sensitivity and commit for the long term tend to do better. Rushing a negotiation, or talking only about contract terms, can limit your success.
 
+!img valencia | Harbour near Valencia
+
 # 5. Central Europe
 Poland, Czechia, Slovakia and Hungary combine strong technical expertise with growing international links. Business culture here balances hierarchical decisions with pragmatic problem solving.
 
 Organisations often have clear lines of authority, but managers value efficiency and practical results. English keeps improving, above all among younger professionals. Local language and cultural knowledge remain important.
 
 Credibility, reliability and local partnerships are the keys to success. If you understand how approval works inside the company and build trust with the people who decide, you can enter the market much faster.
+
+!img prague | Charles Bridge in Prague at dawn
 
 # 6. Eastern and south-eastern Europe
 Romania, Bulgaria, Croatia and Slovenia offer attractive opportunities, with competitive costs and available talent. They also ask for careful navigation. Administration can be more formal, and trust in institutions varies.
@@ -88,6 +98,8 @@ Estonia, Latvia and Lithuania are widely known for their digital maturity and ef
 Business communication is generally direct, pragmatic and focused on results. Hierarchies are less visible than in many other parts of the region, and decisions tend to be relatively fast.
 
 Companies that offer technology, software or remote services often find a receptive market here. A clear value proposition and efficient execution are appreciated.
+
+!img tallinn | The rooftops of Tallinn
 
 # What to take away
 The European Union gives you access to a large and integrated market, but cultural differences remain one of the most underestimated challenges for international companies. Following the rules is not enough. You also need to understand the people.

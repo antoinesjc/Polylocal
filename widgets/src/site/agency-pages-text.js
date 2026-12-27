@@ -71,7 +71,7 @@ export const PAGES = {
     },
     insight: {
       seo: ['Insights: selling to Europe from Asia | Polylocal', 'Short, practical guides for Asian companies that want to sell in Europe, and a case study.'],
-      h1: 'What we wish more companies knew before they start in Europe.', lead: 'Guides written from practice, for companies that want to sell in Europe.', guides: 'Guides', caseT: 'Case study',
+      h1: 'What we wish more companies knew before they start in Europe.', lead: 'Guides written from practice, for companies that want to sell in Europe.', side: { t: 'Is Europe ready for your product?', d: 'Tell us what you sell. We look at one market and send you a short report, free of charge.' }, guides: 'Guides', caseT: 'Case study',
     },
     mz: {
       seo: ['Case study: how Mandarin Zest grew to 80,000 learners | Polylocal', 'We grew their social media, set up their email marketing, and designed their website, app and membership structure.'],
@@ -148,7 +148,7 @@ export const PAGES = {
     },
     insight: {
       seo: ['觀點：從亞洲賣到歐洲 | Polylocal', '寫給想進入歐洲市場的亞洲企業，簡短實用的指南，以及實際案例。'],
-      h1: '進軍歐洲之前，\u200b我們希望更多公司\u200b知道的事。', lead: '來自實務經驗的指南，寫給想進入歐洲市場的企業。', guides: '指南', caseT: '案例',
+      h1: '進軍歐洲之前，\u200b我們希望更多公司\u200b知道的事。', lead: '來自實務經驗的指南，寫給想進入歐洲市場的企業。', side: { t: '你的產品適合歐洲嗎？', d: '告訴我們你賣什麼。我們會研究一個市場，並免費提供一份簡短的報告。' }, guides: '指南', caseT: '案例',
     },
     mz: {
       seo: ['案例：Mandarin Zest 如何累積八萬名學習者 | Polylocal', '我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。'],
@@ -226,7 +226,7 @@ PAGES['zh-CN'] = {
     },
     insight: {
       seo: ['观点：从亚洲卖到欧洲 | Polylocal', '写给想进入欧洲市场的亚洲企业，简短实用的指南，以及实际案例。'],
-      h1: '进军欧洲之前，\u200b我们希望更多公司\u200b知道的事。', lead: '来自实践经验的指南，写给想进入欧洲市场的企业。', guides: '指南', caseT: '案例',
+      h1: '进军欧洲之前，\u200b我们希望更多公司\u200b知道的事。', lead: '来自实践经验的指南，写给想进入欧洲市场的企业。', side: { t: '你的产品适合欧洲吗？', d: '告诉我们你卖什么。我们会研究一个市场，并免费提供一份简短的报告。' }, guides: '指南', caseT: '案例',
     },
     mz: {
       seo: ['案例：Mandarin Zest 如何积累八万名学习者 | Polylocal', '我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。'],

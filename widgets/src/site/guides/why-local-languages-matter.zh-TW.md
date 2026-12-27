@@ -19,6 +19,8 @@ img: lyon
 許多人都這麼想，但數字並非如此。根據歐盟執委會 2024 年公布的調查，會說英文這門外語的歐洲人約占 47%，還不到一半。
 [查看調查結果（英文）](https://education.ec.europa.eu/news/europeans-strive-toward-multilingualism-and-value-language-diversity-according-to-latest-eurobarometer)
 
+!fig half
+
 英文是國際商務的共同語言，卻不一定是在當地真正建立信任的語言。例如：
 - 商業談判中的細節容易被簡化
 - 專業術語容易產生理解落差
@@ -50,10 +52,16 @@ img: lyon
 - 與地方企業及供應鏈的合作
 - 產品的安全資訊與使用說明
 
+!fig english
+
+[查看完整的 EF 排名（英文）](https://www.ef.com/wwen/epi/)
+
 有時候，這也是法律的要求。歐盟新的機械法規自 2027 年 1 月 20 日起適用，使用說明必須讓使用者容易理解。
 [閱讀機械法規摘要（英文）](https://osha.europa.eu/en/legislation/directive/regulation-20231230eu-machinery)
 
 若企業希望真正建立長期的市場布局，當地語言是不可忽視的重要工具。
+
+!img shopsign | 法文招牌「cordonnerie」，意思是修鞋店
 
 # 三種語言，如何幫助企業更快進入市場
 中文、英文與當地語言的協作，不只是增加翻譯能力，而是提升整體的拓展效率。
@@ -68,6 +76,8 @@ img: lyon
 **降低營運風險。** 透過當地語言理解法規、行政流程與市場資訊，有助於降低誤判與合規風險。
 
 **提高執行效率。** 市場研究、商務媒合、合作洽談與專案推進，都能更加順暢。
+
+!fig three
 
 # 速度，也是建立信任的一部分
 許多企業認為，只要產品夠好，就能取得客戶信任。但對剛進入市場的企業而言，客戶對品牌還沒有任何認識。因此，每一次回覆的速度，都代表著企業的形象。

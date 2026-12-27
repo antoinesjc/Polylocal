@@ -19,6 +19,8 @@ img: lyon
 许多人都这么想，但数字并非如此。根据欧盟委员会 2024 年公布的调查，会说英语这门外语的欧洲人约占 47%，还不到一半。
 [查看调查结果（英语）](https://education.ec.europa.eu/news/europeans-strive-toward-multilingualism-and-value-language-diversity-according-to-latest-eurobarometer)
 
+!fig half
+
 英语是国际商务的共同语言，却不一定是在当地真正建立信任的语言。例如：
 - 商业谈判中的细节容易被简化
 - 专业术语容易产生理解落差
@@ -50,10 +52,16 @@ img: lyon
 - 与地方企业及供应链的合作
 - 产品的安全信息与使用说明
 
+!fig english
+
+[查看完整的 EF 排名（英语）](https://www.ef.com/wwen/epi/)
+
 有时候，这也是法律的要求。欧盟新的机械法规自 2027 年 1 月 20 日起适用，使用说明必须让使用者容易理解。
 [阅读机械法规摘要（英语）](https://osha.europa.eu/en/legislation/directive/regulation-20231230eu-machinery)
 
 若企业希望真正建立长期的市场布局，当地语言是不可忽视的重要工具。
+
+!img shopsign | 法语招牌“cordonnerie”，意思是修鞋店
 
 # 三种语言，如何帮助企业更快进入市场
 中文、英语与当地语言的协作，不只是增加翻译能力，而是提升整体的拓展效率。
@@ -68,6 +76,8 @@ img: lyon
 **降低运营风险。** 通过当地语言理解法规、行政流程与市场信息，有助于降低误判与合规风险。
 
 **提高执行效率。** 市场研究、商务对接、合作洽谈与项目推进，都能更加顺畅。
+
+!fig three
 
 # 速度，也是建立信任的一部分
 许多企业认为，只要产品够好，就能取得客户信任。但对刚进入市场的企业而言，客户对品牌还没有任何认识。因此，每一次回复的速度，都代表著企业的形象。

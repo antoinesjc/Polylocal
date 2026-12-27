@@ -1,8 +1,10 @@
 // The articles on Insights. Each one is a text file in guides/<slug>.<language>.md, close to what Antoine published on the old
 // blog in 2026: same structure and length, light edits only (Asian companies, Europe in general, no em dashes, sources added).
 // Antoine wants no articles that are not based on something he wrote (27 Dec 2026).
-// Format: "# " heading, "- " list, "> " quote, "| a | b |" table (first row is the header), "[text](address)" alone on a line, **bold**.
+// Format: "# " heading, "- " list, "> " quote, "| a | b |" table (first row is the header), "[text](address)" alone on a line, **bold**,
+// "!fig name" an animated infographic (agency-figures.js), "!img file | description" a photo.
 import { readFileSync } from 'node:fs';
+import { figure } from './agency-figures.js';
 
 export const GUIDES = ['linkedin-or-trade-fairs', 'business-culture-across-europe', 'why-local-languages-matter', 'find-b2b-customers-in-europe'];
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,6 +18,8 @@ export function guide(slug, lang, to) {
   const group = (mark) => { const g = []; while (lines[i]?.startsWith(mark)) { g.push(lines[i].slice(mark.length).trim()); i += 1; } i -= 1; return g; };
   for (; i < lines.length; i += 1) {
     const x = lines[i]; if (!x) continue;
+    if (x.startsWith('!fig ')) { out.push(figure(x.slice(5), lang)); continue; }
+    if (x.startsWith('!img ')) { const [f, alt] = x.slice(5).split('|').map((v) => v.trim()); out.push(`<img class="x-pic" src="/assets/agency/${f}.jpg" alt="${esc(alt)}" loading="lazy">`); continue; }
     if (!x.startsWith('[')) words += ` ${x}`;
     const link = x.match(/^\[(.+)\]\((.+)\)$/);
     if (x.startsWith('# ')) out.push(`<h2>${esc(x.slice(2))}</h2>`);

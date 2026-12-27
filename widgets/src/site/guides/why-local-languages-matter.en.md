@@ -19,6 +19,8 @@ Expanding across borders takes more than English. You need to understand the bus
 Many people think so, but the numbers say otherwise. According to a 2024 survey by the European Commission, 47% of Europeans speak English as a foreign language. That is less than half.
 [See the survey](https://education.ec.europa.eu/news/europeans-strive-toward-multilingualism-and-value-language-diversity-according-to-latest-eurobarometer)
 
+!fig half
+
 English is the shared language of international business. It is not always the language in which trust is built. For example:
 - Details get simplified in negotiations
 - Technical terms are easily misunderstood
@@ -50,10 +52,16 @@ English keeps improving across Europe, but everyday business still relies heavil
 - Working with local companies and suppliers
 - Safety information and instructions for your product
 
+!fig english
+
+[See the full EF ranking](https://www.ef.com/wwen/epi/)
+
 Sometimes the law asks for it. New EU rules for machinery apply from 20 January 2027, and instructions must be easy to understand for the people who use the machine.
 [Read a summary of the machinery rules](https://osha.europa.eu/en/legislation/directive/regulation-20231230eu-machinery)
 
 If you want to build a long-term position in a market, the local language is a tool you can’t overlook.
+
+!img shopsign | A French shop sign that says cordonnerie, shoe repair
 
 # How three languages help you enter a market faster
 Combining your own language, English and the local language does more than add translation. It makes the whole expansion more efficient.
@@ -68,6 +76,8 @@ Combining your own language, English and the local language does more than add t
 **Lower risk.** Reading rules, procedures and market information in the original language helps you avoid misjudgements and compliance problems.
 
 **Smoother execution.** Market research, finding partners, negotiations and projects all move forward more easily.
+
+!fig three
 
 # Speed is part of trust
 Many companies believe that a good enough product will win the customer’s trust. But when you are new in a market, customers know nothing about your brand. Every reply, and how fast it comes, shapes the image they have of you.

@@ -22,6 +22,8 @@ Skip this step and every other step gets more expensive. You end up writing to c
 
 Across borders, this step also includes a question that most guides skip: does the product need to be adapted to sell in Europe? Strong products can stall for months because the pitch, the price structure or even the payment terms weren’t adjusted for the market. This is closer to marketing and positioning than to sales, and it happens before the first message goes out.
 
+!fig filter
+
 # Where the list of companies comes from
 Once you know who you are looking for, the names usually come from a mix of sources:
 - **Registers and directories:** company registers, industry associations and chambers of commerce. The EU also has one search that covers the business registers of its countries, with basic information for free.
@@ -33,6 +35,8 @@ Once you know who you are looking for, the names usually come from a mix of sour
 
 None of these sources is better than the others. The right mix depends on your sector. Industrial and hardware buyers often respond well to introductions and to contact at trade fairs, while software buyers are often easier to reach online. Knowing which channel to use in which market is honestly half the job.
 
+!img parts | Machined metal parts on technical drawings
+
 # Qualify without wasting anyone’s time
 Once you have names, the next question is whether they are worth pursuing right now. The classic framework still holds up: budget, authority, need and timing. It forces a useful discipline. Don’t pitch until you understand whether this person can buy, wants to buy, and has a reason to buy soon.
 
@@ -41,6 +45,8 @@ In practice, authority is the one that trips people up most. The person who repl
 
 How those people reach a decision also changes from one country to the next, more than most people outside Europe assume.
 [Read our guide to business culture in Europe](/insight/business-culture-across-europe)
+
+!fig eleven
 
 # The first conversation matters more than the script
 It’s tempting to spend a lot of time perfecting a script. In our experience, the structure matters less than most guides claim. What matters is:

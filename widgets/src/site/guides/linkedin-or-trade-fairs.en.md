@@ -18,6 +18,8 @@ At one fair, a company can present its products, meet many potential customers i
 
 The results, however, depend heavily on the quality of a few short conversations at the stand. That is also where the limits of this model begin.
 
+!img fairhall | A busy trade fair hall seen from above
+
 # The cost of a fair, and how short it is
 A fair gives you direct contact, but it is not cheap. Besides the stand itself, there are costs that are easy to overlook: design and construction, transport, travel, hotels and staff.
 
@@ -42,6 +44,8 @@ Research points in the same direction. In a 2025 survey of more than 4,000 buyer
 
 This also means that a company without a clear and professional presence on LinkedIn can be ruled out at the first step, even if its product is competitive.
 
+!fig sixty
+
 # How LinkedIn keeps creating opportunities
 The biggest strength of LinkedIn is that it does not give you one moment of exposure. It lets you build trust and visibility over time. With steady work, a company can gradually become present in the European market, for example by:
 - Connecting with customers and with the people you meet at fairs
@@ -61,6 +65,8 @@ From a strategic point of view, the difference is quite clear.
 | Best for | Making a first connection quickly | Building relationships and a brand |
 
 Put simply, trade fairs are strong in the moment and LinkedIn is strong in the long run. The most effective strategy is usually not to choose one, but to understand the role each plays at a different stage.
+
+!fig time
 
 # Why many companies neglect LinkedIn
 From what we see, most Asian companies are willing to use LinkedIn. They just don’t know how to use it well.

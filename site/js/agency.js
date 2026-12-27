@@ -298,6 +298,37 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
   new IntersectionObserver(function (es) { cancelAnimationFrame(raf); if (es[es.length - 1].isIntersecting) { last = performance.now(); raf = requestAnimationFrame(step); } }).observe(cv);
 })();
 
+// Starts the infographics in the articles when they come into view (agency-figures.js).
+(function () {
+  var figs = document.querySelectorAll('[data-fig]'); if (!figs.length || !window.IntersectionObserver) return;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  figs.forEach(function (f) {
+    var kind = f.getAttribute('data-fig'), timer = 0, stopped = false;
+    var tabs = [].slice.call(f.querySelectorAll('button[data-g]')), steps = [].slice.call(f.querySelectorAll('.fig-steps li')), n = 0;
+    function region(k) {
+      tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g') === k)); });
+      f.querySelectorAll('path.g').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-g') === k); });
+      n = tabs.findIndex(function (b) { return b.getAttribute('data-g') === k; });
+    }
+    function step(k) { n = k; steps.forEach(function (li, i) { li.className = i === k ? 'on' : i < k ? 'was' : ''; }); f.querySelectorAll('circle[data-o]').forEach(function (c) { c.classList.toggle('off', +c.getAttribute('data-o') <= k); }); f.classList.toggle('end', k === 5); }
+    if (kind === 'groups') {
+      region('nordic');
+      tabs.forEach(function (b) { b.addEventListener('click', function () { stopped = true; clearInterval(timer); region(b.getAttribute('data-g')); }); });
+    }
+    if (still) return;
+    if (kind === 'filter') step(0);
+    f.classList.add('wait');
+    new IntersectionObserver(function (es) {
+      clearInterval(timer);
+      if (!es[es.length - 1].isIntersecting) return;
+      f.classList.add('go');
+      if (stopped) return;
+      if (kind === 'groups') timer = setInterval(function () { region(tabs[(n + 1) % tabs.length].getAttribute('data-g')); }, 2200);
+      if (kind === 'filter') { var hold = 0; timer = setInterval(function () { if (n === 5 && hold < 3) { hold += 1; return; } hold = 0; step((n + 1) % 6); }, 1300); }
+    }, { threshold: 0.35 }).observe(f);
+  });
+})();
+
 // The travelling line: one line that flows down the page as the visitor scrolls, as in the Polylocal posts.
 // It is drawn above the section backgrounds and behind the content. It comes in from the edge of the page,
 // wanders down the side margins, swings across in waves and loops through the empty space between sections,
@@ -480,8 +511,14 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
 
     // It flows in from outside the page.
     if (secs[0].matches('.x-article')) {
-      var c0 = box(secs[0].querySelector('.x-cover'));
-      put(W + 60, c0.b - 30); dx = -1; dy = 0; to(side.r, c0.b + 110, 0, 1);
+      var c0 = box(secs[0].querySelector('.x-cover')), pr = box(secs[0].querySelector('.x-prose'));
+      if (secs[0].matches('.x-guided')) { // articles: big waves in the free lane on the left, the boxes stand on the right
+        var pl = pr.l + (parseFloat(getComputedStyle(secs[0].querySelector('.x-prose')).paddingLeft) || 0), lane = W >= 1100, mid = lane ? pl * 0.46 : side.l, amp = lane ? pl * 0.36 - 22 : 0, y5 = c0.b + (lane ? 210 : 90), end = pr.b - 150, len = end - y5, k5 = Math.max(1, Math.round(len / 560));
+        put(-60, c0.b + 46); dx = 1; dy = 0; to(mid, y5, 0, 1);
+        for (var q5 = 1, N5 = Math.ceil(len / 10); q5 <= N5; q5 += 1) { var t5 = q5 / N5, e5 = Math.min(1, t5 * k5 * 1.6, (1 - t5) * k5 * 1.6); put(mid + amp * e5 * (Math.sin(2 * Math.PI * k5 * t5) * (0.86 + 0.14 * Math.sin(t5 * 9)) + 0.14 * Math.sin(2 * Math.PI * k5 * 0.62 * t5 + 0.8)), y5 + len * t5); }
+        dx = 0; dy = 1;
+      } else {
+      put(W + 60, c0.b - 30); dx = -1; dy = 0; to(side.r, c0.b + 110, 0, 1); }
     } else {
       var g0 = gap(0), svc = /\bc([1-5])\b/.exec(secs[0].className), way = secs[0].matches('.hero') ? 0 : svc ? (svc[1] % 2 ? 1 : 4) : secs[0].matches('.x-mz') ? 3 : secs[0].matches('.x-plain') ? 2 : 1;
       if (way === 0) { // across the space under the title, with a curl
