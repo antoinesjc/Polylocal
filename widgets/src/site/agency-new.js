@@ -28,6 +28,10 @@ export function trainingExtra(lang, to) {
 <section class="x-ask" id="ask"><div class="wrap"><div><h2>${esc(f.title)}</h2><p>${esc(f.intro)}</p><a class="x-more" href="${to('/events')}">${esc(t.dates)}</a></div>${form('training', lang, to('/privacy-policy'))}</div></section>`;
 }
 
+// Partners: name, website, logo file, its size, and the colour behind it. To add one, add a line here and its logo in widgets/assets/logos.
+const PARTNERS = [['Founduz', 'https://www.founduz.com/', 'partner-founduz.png', 831, 136, 'dark'], ['Bubble Tea Island', 'https://www.bubbleteaisland.com/', 'partner-bubble-tea-island.png', 640, 272, 'light']];
+export const partners = (lang) => `<section class="x-sec x-partners"><div class="wrap"><div><h2>${esc(NEW[lang].partT)}</h2><p>${esc(NEW[lang].partP)}</p></div><ul>${PARTNERS.map(([n, url, img, w, h, c]) => `<li><a class="${c}" href="${url}" target="_blank" rel="noopener"><img src="/assets/logos/${img}" alt="${n}" width="${w}" height="${h}" loading="lazy"></a></li>`).join('')}</ul></div></section>`;
+
 export function newPages(lang, to, band, faq, add) {
   const N = NEW[lang];
   {
@@ -52,6 +56,6 @@ export function newPages(lang, to, band, faq, add) {
     add('/events', t.seo, 'event-talks', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="events" width="1120" height="640" aria-hidden="true"></canvas></div></section>
 <section class="x-sec"><div class="wrap"><h2>${esc(t.nextT)}</h2><div class="x-events" data-events data-t="${esc(JSON.stringify(t.t))}" data-fail="${esc(t.fail)}"><p class="x-wait" aria-live="polite">…</p></div><div class="x-none" hidden><p>${esc(t.none)}</p><a class="b b-ink" href="#news">${esc(t.noneL)}</a></div><template>${form('reserve', lang, to('/privacy-policy'))}</template></div></section>
 <section class="x-office"><div class="wrap"><div><h2>${esc(t.officeT)}</h2><p>${esc(t.office)}</p></div><a class="b b-ink" href="${to('/services/training')}">${esc(t.officeL)}</a></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.pastT)}</h2><div class="x-guides">${t.past.map(card).join('')}</div></div></section>${band}`);
+<section class="x-sec"><div class="wrap"><h2>${esc(t.pastT)}</h2><div class="x-guides">${t.past.map(card).join('')}</div></div></section>${partners(lang)}${band}`);
   }
 }

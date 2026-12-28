@@ -7,7 +7,7 @@ import { GUIDES, guide } from './agency-guides.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
-import { newPages, trainingExtra } from './agency-new.js';
+import { newPages, partners, trainingExtra } from './agency-new.js';
 import { mapSvg, flowMap, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,6 +50,7 @@ ${i === 5 ? trainingExtra(lang, to) : ''}<section class="x-split"><img src="${im
     add('/about-us', t.seo, 'taipei', `<section class="x-hero ink x-plain x-about"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div>${flowMap()}</div></section>
 <section class="x-sec"><div class="wrap x-exp"><div><h2>${esc(NEW[lang].aboutT)}</h2><a class="x-more" href="${to('/how-we-work')}">${esc(NEW[lang].aboutL)}</a></div><div>${t.how.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div></div></section>
 <section class="x-case x-proof"><div class="wrap"><div><h2>${esc(t.ownT)}</h2><p>${esc(t.own)}</p><a class="b" href="${to(MZ_PATH)}">${esc(t.ownL)}</a></div>${mzShow(lang, true)}</div></section>
+${partners(lang)}
 <section class="x-pressbar"><div class="wrap x-press"><p>${esc(t.press)}</p><img src="/assets/logos/the-diplomat.png" alt="The Diplomat" style="height:24px"><img src="/assets/logos/meet-startups.png" alt="Meet Startups 創業小聚" style="height:46px"></div></section>${band}`);
   }
 
