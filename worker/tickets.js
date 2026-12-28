@@ -18,6 +18,14 @@ export function price(v, cur) { // "1,500" or "12.50" as cents; empty is free
   if (!/^\d{1,6}(\.\d{1,2})?$/.test(s) || (cur === 'TWD' && !/^\d+(\.0+)?$/.test(s))) throw new Refuse('bad_amount');
   const a = Math.round(Number(s) * 100); if (a < (cur === 'TWD' ? 3000 : 100)) throw new Refuse('too_cheap'); return a; // Stripe refuses very small payments
 }
+// Says in words what is wrong with the three secrets, without any part of them. Empty when all is well.
+export function problem(env) {
+  const kind = (v) => ({ sk: 'a full secret key', rk: 'a key with limited permissions', pk: 'the publishable key', whsec: 'a signing secret', mk: 'the ID of a key, not the key itself', we: 'the ID of the webhook, not its signing secret' }[/^(sk|rk|pk|whsec|mk|we)_/.exec(v)?.[1]] || 'something else'), out = [];
+  const v = Object.fromEntries(['KEY', 'PUBLIC', 'WEBHOOK'].map((k) => [k, (env[`STRIPE_TICKETS_${k}`] || '').trim()]));
+  for (const [k, start, name] of [['KEY', 'rk_', 'the key “Polylocal tickets”'], ['PUBLIC', 'pk_', 'the publishable key'], ['WEBHOOK', 'whsec_', 'the signing secret of the webhook']]) if (!v[k]) out.push(`STRIPE_TICKETS_${k} is empty.`); else if (!v[k].startsWith(start)) out.push(`STRIPE_TICKETS_${k} contains ${kind(v[k])}. It should be ${name}, which starts with ${start}`); else if (/\*|…|\.\.\.|\s/.test(v[k])) out.push(`STRIPE_TICKETS_${k} is not complete. Copy it again in full.`);
+  if (!out.length && !keys(env)) out.push('One key is for tests and the other for real payments. Both must be live keys.');
+  return out.join(' ');
+}
 const keys = (env) => { const k = (env.STRIPE_TICKETS_KEY || '').trim(), p = (env.STRIPE_TICKETS_PUBLIC || '').trim(), m = /^rk_(live|test)_/.exec(k)?.[1]; return m && p.startsWith(`pk_${m}_`) ? { k, p } : null; };
 export const ready = (env) => !!keys(env) && /^whsec_/.test((env.STRIPE_TICKETS_WEBHOOK || '').trim());
 

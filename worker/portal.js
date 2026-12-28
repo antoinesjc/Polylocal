@@ -150,7 +150,7 @@ async function state(env, user) {
   ])).map((r) => r.results);
   const of = (list, c) => list.filter((x) => x.client_id === c.id);
   return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db)), ...(await leadsState(db)), ...(await booksState(db, env)) };
+    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db, env)), ...(await leadsState(db)), ...(await booksState(db, env)) };
 }
 
 // ---------- what each role can change ----------

@@ -1,6 +1,6 @@
 // Buying tickets. Local only, on an empty database: node tests/tickets.mjs /tmp/dev.log
 // Plays Stripe on port 8795. .dev.vars needs TICKETS_URL=http://localhost:8795, STRIPE_TICKETS_KEY=rk_test_abc, STRIPE_TICKETS_PUBLIC=pk_test_abc, STRIPE_TICKETS_WEBHOOK=whsec_test.
-import { readFileSync } from 'node:fs'; import { createServer } from 'node:http'; import { createHmac } from 'node:crypto'; import { execSync } from 'node:child_process';
+import { problem } from '../worker/tickets.js'; import { readFileSync } from 'node:fs'; import { createServer } from 'node:http'; import { createHmac } from 'node:crypto'; import { execSync } from 'node:child_process';
 const B = 'http://localhost:8799', LOG = process.argv[2]; let bad = 0, n = 0;
 const ok = (name, pass, info = '') => { n += 1; if (!pass) { bad += 1; console.log('FAIL', name, JSON.stringify(info)); } };
 const S = {}, asked = []; let down = false, refunds = {};
@@ -55,4 +55,5 @@ down = true; r = await buy('six@t.co'); ok('Stripe down', r.s === 503 && (await 
 forget(); let last = 0; for (let i = 0; i < 13; i += 1) last = (await buy('seven@t.co')).s; ok('not endlessly', last === 429, last);
 sql("UPDATE orders SET state='expired' WHERE state='held'"); ok('then the event can go', (await act('a', 'event.delete', { id: E.id })).s === 200 && sql(`SELECT count(*) n FROM orders WHERE event_id='${E.id}'`)[0].n === 0);
 ok('strange questions', (await fetch(`${B}/api/ticket/state?order=x`)).status === 400 && (await fetch(`${B}/api/stripe`)).status === 405);
+const env = (k, p, w) => ({ STRIPE_TICKETS_KEY: k, STRIPE_TICKETS_PUBLIC: p, STRIPE_TICKETS_WEBHOOK: w }); ok('good keys', problem(env('rk_live_a', ' pk_live_b\n', 'whsec_c')) === ''); ok('says what is wrong, not the key', /KEY contains a full secret key/.test(problem(env('sk_live_SECRET', 'pk_live_b', 'whsec_c'))) && !/SECRET/.test(problem(env('sk_live_SECRET', 'pk_live_b', 'whsec_c')).replace('STRIPE', '')) && /WEBHOOK is empty/.test(problem(env('rk_live_a', 'pk_live_b', ''))) && /tests/.test(problem(env('rk_live_a', 'pk_test_b', 'whsec_c'))));
 srv.close(); console.log(`${n - bad}/${n} checks passed`); process.exit(bad ? 1 : 0);

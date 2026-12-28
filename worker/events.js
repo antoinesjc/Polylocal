@@ -1,6 +1,6 @@
 // Events and workshops: the list on /events, seats people reserve there, and requests for a training at a company's office.
 import { LANGS, now, uid, reply, Refuse, text, id, one, date, count, link, mail } from './lib.js';
-import { CURS, REFUNDS, price, ready } from './tickets.js';
+import { CURS, REFUNDS, price, ready, problem } from './tickets.js';
 
 export const TAG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
 export const TOPICS = { found: 'SEO and AI search', linkedin: 'LinkedIn for export sales teams', email: 'Newsletters and email marketing', buyers: 'Understanding European buyers', own: 'Something else' };
@@ -80,11 +80,11 @@ export async function savePoster(db, b) { // always a JPEG that the portal has m
 }
 
 // ---------- admin ----------
-export async function eventsState(db) {
+export async function eventsState(db, env) {
   const [events, seats, trainings, orders] = (await db.batch([
     db.prepare('SELECT * FROM events ORDER BY date DESC LIMIT 200'), db.prepare('SELECT id,event_id,created,lang,name,company,email FROM seats ORDER BY created LIMIT 5000'), db.prepare('SELECT * FROM trainings ORDER BY created DESC LIMIT 300'), db.prepare("SELECT id,event_id,name,email,amount,cur,state,paid FROM orders WHERE state IN ('paid','refunded') ORDER BY paid LIMIT 5000"),
   ])).map((r) => r.results);
-  return { events: events.map((e) => ({ ...e, people: seats.filter((s) => s.event_id === e.id), orders: orders.filter((o) => o.event_id === e.id) })), trainings: trainings.map((t) => ({ ...t, topic: TOPICS[t.topic] || t.topic, speak: SPEAK[t.speak] || '' })) };
+  return { tickets: problem(env), events: events.map((e) => ({ ...e, people: seats.filter((s) => s.event_id === e.id), orders: orders.filter((o) => o.event_id === e.id) })), trainings: trainings.map((t) => ({ ...t, topic: TOPICS[t.topic] || t.topic, speak: SPEAK[t.speak] || '' })) };
 }
 const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
 const clock = (v) => { if (!v) return ''; if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw new Refuse('invalid'); return v; };
