@@ -13,6 +13,7 @@ import { EVENTS, eventsState, savePoster } from './events.js';
 import { LEADS, leadsState } from './leads.js';
 import { BOOKS, booksState, importWise } from './books.js';
 import { fetchEvent } from './page.js';
+import { TICKETS } from './tickets.js';
 import { WEB, webState } from './web.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
@@ -258,7 +259,7 @@ const ADMIN = {
 };
 // Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
 const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ, ...WEB }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {
@@ -307,7 +308,7 @@ export async function portalApi(request, env, ctx, url) {
     const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
     const table = CAN[user.role];
     if (typeof body.action !== 'string' || !table || !Object.hasOwn(table, body.action)) throw new Refuse('forbidden', 403);
-    const x = { env, origin: url.origin, warn: '' };
+    const x = { env, origin: url.origin, send, warn: '' };
     const detail = await table[body.action](env.PORTAL, user, body, x);
     if (detail !== null) await logRow(env.PORTAL, user, body.action, detail, ip).run();
     return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page, event: x.event });

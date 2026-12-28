@@ -6,6 +6,7 @@ import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
 import { syncBooks } from './books.js';
+import { buy, ticket, hook } from './tickets.js';
 import { countVisit, syncWeb } from './web.js';
 
 const json = (body, status = 200) =>
@@ -90,7 +91,9 @@ async function route(request, env, url, indexed, ctx) {
   if (p === '/googleb40fbdb08e4d23fe.html') return new Response('google-site-verification: googleb40fbdb08e4d23fe.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
   if (p.startsWith('/api/poster/') && request.method === 'GET') return showPoster(env, url);
   if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
-  const form = { '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
+  if (p === '/api/stripe') return hook(request, env, ctx, url, send);
+  if (p === '/api/ticket/state') return ticket(request, env, ctx, url, send);
+  const form = { '/api/ticket': buy, '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
   if (form || p === '/api/subscribe') {
     if (request.method !== 'POST') return json({ ok: false, error: 'Use POST' }, 405);
     try { return form ? await form(request, env, ctx, url, send) : await subscribe(request, env, url); }

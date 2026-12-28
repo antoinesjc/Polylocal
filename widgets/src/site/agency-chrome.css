@@ -70,3 +70,4 @@ body{background:#fff}
 @media (max-width:380px){.ag-head .pl-logo img{width:96px;height:24px}.ag-head .wrap{padding-left:14px;padding-right:14px}}
 @media (max-width:345px){.ag-head .pl-menu summary{font-size:0;gap:0}}
 @media (max-width:345px){.pl-agency .hero h1{font-size:32px}}
+html.x-still{overflow:hidden}

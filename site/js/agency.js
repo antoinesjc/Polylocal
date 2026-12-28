@@ -138,29 +138,69 @@ document.addEventListener('submit', function (e) {
   var d = { lang: document.documentElement.lang, event: f.getAttribute('data-event') || undefined };
   f.querySelectorAll('input,select,textarea').forEach(function (i) { d[i.name] = i.value; });
   btn.disabled = true;
+  if (f.getAttribute('data-enq') === 'ticket') { f.dispatchEvent(new CustomEvent('ticket', { bubbles: true, detail: { d: d, btn: btn, out: out, msg: msg } })); return; }
   fetch('/api/' + f.getAttribute('data-enq'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) {
     if (!r.ok) throw r.status;
     f.textContent = ''; f.classList.add('sent'); var p = document.createElement('p'); p.className = 'x-ok'; p.tabIndex = -1; p.textContent = msg.done; f.appendChild(p); p.focus();
   }).catch(function (s) { btn.disabled = false; out.textContent = s === 409 ? msg.full : s === 429 ? msg.slow : msg.fail; });
 });
+// Buying a ticket: a window with three steps (who, pay, done). The form for the card comes from Stripe and is loaded only when someone gets to it.
+var cash = function (p) { return ({ TWD: 'NT$', EUR: '€', USD: 'US$' }[p.cur] || p.cur + ' ') + (p.amount / 100).toLocaleString('en-US', { minimumFractionDigits: p.amount % 100 ? 2 : 0, maximumFractionDigits: 2 }); };
+var payFor = (function () {
+  var box = document.querySelector('dialog.x-pay'); if (!box) return function () {};
+  var P = JSON.parse(box.getAttribute('data-p')), $ = function (s) { return box.querySelector(s); }, blank = $('.x-step').innerHTML, view = null, order = '', ev = null, lib = null, turn = 0;
+  function stripe() { // always from Stripe itself, as its rules ask
+    lib = lib || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'https://js.stripe.com/basil/stripe.js'; s.onload = function () { ok(window.Stripe); }; s.onerror = function () { lib = null; s.remove(); no(new Error('stripe')); }; document.head.appendChild(s); });
+    return lib;
+  }
+  function clear() { if (view) { view.destroy(); view = null; } $('.x-stripe').textContent = ''; $('.x-stripe').hidden = true; $('.x-end').textContent = ''; }
+  function end(title, text) { clear(); var e = $('.x-end'); if (title) { var h = document.createElement('h3'); h.textContent = title; e.appendChild(h); } var p = document.createElement('p'); p.textContent = text; e.appendChild(p); $('.x-sum').hidden = $('.x-rule').hidden = true; e.focus(); }
+  function release() { if (!order) return; fetch('/api/ticket/state', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order: order }) }).catch(function () {}); order = ''; }
+  function paid(key, tries) { // Stripe says it is done; the ticket is there as soon as our server has checked it
+    fetch('/api/ticket/state?order=' + key, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (j) {
+      if (j.state === 'paid') end(P.ok, P.okP); else if (tries) setTimeout(function () { paid(key, tries - 1); }, 1500); else end('', P.late);
+    });
+  }
+  box.addEventListener('ticket', function (e) {
+    var x = e.detail, my = turn, fail = function (t) { x.btn.disabled = false; x.out.textContent = t; };
+    x.d.event = ev.id; x.out.textContent = P.wait;
+    Promise.all([stripe(), fetch('/api/ticket', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(x.d) }).then(function (r) { if (!r.ok) throw r.status; return r.json(); })]).then(function (a) {
+      order = a[1].order; if (my !== turn) { release(); return; } // closed in the meantime
+      return a[0](a[1].key).initEmbeddedCheckout({ clientSecret: a[1].secret, onComplete: function () { var k = order; order = ''; end('', P.busy); paid(k, 12); } }).then(function (c) {
+        if (my !== turn) { c.destroy(); return; }
+        view = c; $('.x-step').hidden = true; $('.x-stripe').hidden = false; c.mount($('.x-stripe')); box.scrollTop = 0;
+      });
+    }).catch(function (s) { release(); if (my === turn) fail(s === 409 ? x.msg.full : s === 410 ? P.have : s === 429 ? x.msg.slow : s === 503 ? P.closed : x.msg.fail); });
+  });
+  $('.x-shut').addEventListener('click', function () { box.close(); });
+  box.addEventListener('close', function () { turn += 1; clear(); release(); document.documentElement.classList.remove('x-still'); });
+  return function (v, facts) {
+    clear(); ev = v; turn += 1; $('.x-step').innerHTML = blank; $('.x-step').hidden = $('.x-sum').hidden = $('.x-rule').hidden = false;
+    $('h2').textContent = v.title; $('.x-facts').textContent = facts.filter(Boolean).join(document.documentElement.lang === 'en' ? ', ' : '，'); $('.x-sum').textContent = cash(v.ticket); $('.x-rule').textContent = P.rule[v.ticket.refund] + ' ' + P.seller;
+    box.showModal(); document.documentElement.classList.add('x-still');
+    if (v.ticket.open) $('input[name="name"]').focus(); else { $('.x-step').hidden = true; end('', P.closed); }
+  };
+})();
 // Next dates on the events page.
 document.querySelectorAll('[data-events]').forEach(function (box) {
   var t = JSON.parse(box.getAttribute('data-t')), lang = document.documentElement.lang, tpl = box.parentNode.querySelector('template');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  fetch('/api/events?lang=' + encodeURIComponent(lang)).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+  var one = new URLSearchParams(location.search).get('event') || ''; // an event that only people with the link can see
+  fetch('/api/events?lang=' + encodeURIComponent(lang) + (one ? '&event=' + encodeURIComponent(one) : '')).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
     box.textContent = '';
     if (!j.events.length) { box.hidden = true; box.parentNode.querySelector('.x-none').hidden = false; return; }
     j.events.forEach(function (v) {
       var a = el('article', 'x-ev'), when = el('div', 'x-when'), mid = el('div'), side = el('div'), day = new Date(v.date + 'T12:00:00'), hours = v.starts + (v.starts && v.ends ? '–' + v.ends : '');
       when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', lang === 'en' ? day.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + day.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : day.toLocaleDateString(lang, { month: 'long', year: 'numeric', weekday: 'long' })));
       mid.appendChild(el('span', 'x-kind', t[v.kind])); mid.appendChild(el('h3', '', v.title));
-      mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
+      mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.ticket ? cash(v.ticket) : v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
       if (v.text) { // the first paragraph, and the rest on request
         var cut = v.text.indexOf('\n\n'), rest = v.text.length > 400 && cut > 0 ? v.text.slice(cut + 2) : ''; mid.appendChild(el('p', '', rest ? v.text.slice(0, cut) : v.text));
         if (rest) { var d = el('details', 'x-more'); d.appendChild(el('summary', '', t.more)); d.appendChild(el('p', '', rest)); mid.appendChild(d); }
       }
       if (v.poster) { var im = el('img', 'x-poster'); im.alt = t.alt + v.title; im.loading = 'lazy'; im.src = '/api/poster/' + v.id + '?v=' + v.poster; a.classList.add('has-p'); a.appendChild(im); }
       if (v.full) side.appendChild(el('p', 'x-full', t.full));
+      else if (v.ticket) { var k = el('button', 'b b-ink', t.buy); k.type = 'button'; k.setAttribute('aria-haspopup', 'dialog'); k.addEventListener('click', function () { payFor(v, [day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), hours, v.place]); }); side.appendChild(k); }
       else if (v.link) { var x = el('a', 'b b-ink', t.out); x.href = v.link; x.rel = 'noopener'; x.target = '_blank'; side.appendChild(x); }
       else {
         var b = el('button', 'b b-ink', t.go); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); side.appendChild(b);
