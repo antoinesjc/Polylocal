@@ -13,7 +13,7 @@ export const NEW = {
       faqT: 'About the dashboard', faq: [['Do we have to install anything?', 'No. It opens in the browser, on a computer or a phone.'], ['How do we log in?', 'With your email address. We send you a six-digit code each time, so there is no password to remember or lose.'], ['Who can see our data?', 'Only the people you name and our team. Other clients never see it.'], ['Can several colleagues use it?', 'Yes. Each of them gets their own login.']],
     },
     home: { title: 'You never have to ask where things stand', body: 'Every client gets a login to our own dashboard. You see what is done, what comes next, what needs your approval and what the campaign brings in.', link: 'See how we work', alt: 'The client dashboard with campaign progress and latest updates' },
-    partT: 'Our partners', partP: 'Organisations we work with and host events with.',
+    partT: 'Our partners',
     aboutT: 'What you can expect from us', aboutL: 'See how we work',
     events: {
       seo: ['Events and workshops | Polylocal', 'Workshops and evenings for companies that want to sell in Europe. See the next dates and reserve a place.'],
@@ -44,7 +44,7 @@ export const NEW = {
       faqT: '關於平台', faq: [['需要安裝軟體嗎？', '不用。用電腦或手機的瀏覽器就能開啟。'], ['怎麼登入？', '用你的電子郵件。每次登入時，我們會寄給你六位數驗證碼，不必記密碼。'], ['誰看得到我們的資料？', '只有你指定的人和我們的團隊。其他客戶看不到。'], ['可以多位同事一起使用嗎？', '可以，每個人都有自己的帳號。']],
     },
     home: { title: '進度如何，\u200b你隨時都看得到', body: '每位客戶都有帳號，可以登入我們自建的專案平台。已完成什麼、接下來做什麼、哪些等你確認、帶來多少成果，一目了然。', link: '看看我們的合作方式', alt: '客戶平台，顯示行銷活動進度與最新消息' },
-    partT: '合作夥伴', partP: '與我們合作、一起舉辦活動的組織。',
+    partT: '合作夥伴',
     aboutT: '你可以期待什麼', aboutL: '看看我們的合作方式',
     events: {
       seo: ['活動與工作坊 | Polylocal', '為想進入歐洲市場的企業舉辦的工作坊與交流活動。查看近期場次並報名。'],
@@ -75,7 +75,7 @@ export const NEW = {
       faqT: '关于平台', faq: [['需要安装软件吗？', '不用。用电脑或手机的浏览器就能打开。'], ['怎么登录？', '用你的邮箱。每次登录时，我们会发给你六位数验证码，不必记密码。'], ['谁看得到我们的数据？', '只有你指定的人和我们的团队。其他客户看不到。'], ['可以多位同事一起使用吗？', '可以，每个人都有自己的账号。']],
     },
     home: { title: '进度如何，\u200b你随时都看得到', body: '每位客户都有账号，可以登录我们自建的项目平台。已完成什么、接下来做什么、哪些等你确认、带来多少成果，一目了然。', link: '看看我们的合作方式', alt: '客户平台，显示营销活动进度和最新消息' },
-    partT: '合作伙伴', partP: '与我们合作、一起举办活动的组织。',
+    partT: '合作伙伴',
     aboutT: '你可以期待什么', aboutL: '看看我们的合作方式',
     events: {
       seo: ['活动与工作坊 | Polylocal', '为想进入欧洲市场的企业举办的工作坊和交流活动。查看近期场次并报名。'],
