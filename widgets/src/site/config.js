@@ -94,7 +94,8 @@ export const PRIVACY = {
       ['Client portal', 'Clients and freelancers we have invited can log in to our portal. For this we keep their name, email address and language, the work we do together, and a record of logins and changes with the IP address, which is deleted after one year. One cookie keeps you logged in.'],
       ['Where it is kept', 'The website and the details you send are hosted by Cloudflare. We keep messages for as long as we are in touch.'],
       ['Your rights', 'You can ask to see, correct or delete your details at any time by writing to contact@polylocal.eu.'],
-      ['Cookies', 'This website does not set advertising or tracking cookies.'],
+      ['Visitor statistics', 'We count which pages are opened, from which country, through which website and on what kind of device. We do this on our own server, without cookies and without Google Analytics. Your IP address and browser name are turned into a code that changes every day, only to avoid counting the same visitor twice. We do not save the IP address, and we cannot recognise you the next day. We rely on our legitimate interest in knowing how the website is used, and you can object by writing to contact@polylocal.eu. The counts are deleted after about two years.'],
+      ['Cookies', 'This website does not set advertising or tracking cookies, so you will not see a cookie notice. The only cookies are the one that keeps people logged in to the client portal, and technical ones that the website needs to work.'],
     ],
   },
   'zh-TW': {
@@ -108,7 +109,8 @@ export const PRIVACY = {
       ['客戶專案平台', '經我們邀請的客戶與自由工作者可以登入專案平台。為此，我們會保存姓名、電子郵件、使用語言與合作內容，以及包含 IP 位址的登入與變更紀錄，這些紀錄會在一年後刪除。平台使用一個 Cookie 讓你保持登入。'],
       ['資料保存', '本網站與你提供的資料由 Cloudflare 託管。訊息會在我們聯繫期間保留。'],
       ['你的權利', '你可以隨時寫信至 contact@polylocal.eu，要求查看、更正或刪除你的資料。'],
-      ['Cookie', '本網站不使用廣告或追蹤用的 Cookie。'],
+      ['訪客統計', '我們會統計哪些頁面被開啟、訪客來自哪個國家、透過哪個網站前來，以及使用的裝置類型。統計在我們自己的伺服器上進行，不使用 Cookie，也不使用 Google Analytics。你的 IP 位址與瀏覽器名稱會轉換成每天更換的代碼，僅用於避免重複計算同一位訪客。我們不會保存 IP 位址，隔天也無法再認出你。此統計是基於我們了解網站使用情況的正當利益，你可以寫信至 contact@polylocal.eu 提出反對。統計資料約兩年後刪除。'],
+      ['Cookie', '本網站不使用廣告或追蹤用的 Cookie，因此不會顯示 Cookie 通知。我們只使用讓使用者保持登入專案平台的 Cookie，以及網站運作所需的技術性 Cookie。'],
     ],
   },
   'zh-CN': {
@@ -122,7 +124,8 @@ export const PRIVACY = {
       ['客户项目平台', '经我们邀请的客户与自由职业者可以登录项目平台。为此，我们会保存姓名、邮箱、使用语言与合作内容，以及包含 IP 地址的登录与变更记录，这些记录会在一年后删除。平台使用一个 Cookie 让你保持登录。'],
       ['信息保存', '本网站和你提供的信息由 Cloudflare 托管。留言会在我们联系期间保留。'],
       ['你的权利', '你可以随时发邮件至 contact@polylocal.eu，要求查看、更正或删除你的信息。'],
-      ['Cookie', '本网站不使用广告或跟踪类 Cookie。'],
+      ['访客统计', '我们会统计哪些页面被打开、访客来自哪个国家或地区、通过哪个网站前来，以及使用的设备类型。统计在我们自己的服务器上进行，不使用 Cookie，也不使用 Google Analytics。你的 IP 地址和浏览器名称会转换成每天更换的代码，仅用于避免重复计算同一位访客。我们不会保存 IP 地址，第二天也无法再认出你。此统计基于我们了解网站使用情况的正当利益，你可以发邮件至 contact@polylocal.eu 提出反对。统计数据约两年后删除。'],
+      ['Cookie', '本网站不使用广告或跟踪类 Cookie，因此不会显示 Cookie 提示。我们只使用让用户保持登录项目平台的 Cookie，以及网站运行所需的技术性 Cookie。'],
     ],
   },
 };

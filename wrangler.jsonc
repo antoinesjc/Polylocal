@@ -13,6 +13,7 @@
   },
   // Every day at 04:17 UTC the accounting in the portal reads Stripe and Wise. Keys are secrets: STRIPE_KEY and
   // STRIPE_KEY_… (see the list in worker/books.js, with only “Read” on Balance Transaction Sources) and WISE_TOKEN (read-only).
+  // Then Google Search Console, with the secret GOOGLE_KEY (JSON key of a service account, worker/web.js).
   "triggers": { "crons": ["17 4 * * *"] },
   "vars": {
     // Hosts that search engines may index. Every other host (new.polylocal.eu, *.workers.dev)

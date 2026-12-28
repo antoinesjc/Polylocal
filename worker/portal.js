@@ -13,6 +13,7 @@ import { EVENTS, eventsState, savePoster } from './events.js';
 import { LEADS, leadsState } from './leads.js';
 import { BOOKS, booksState, importWise } from './books.js';
 import { fetchEvent } from './page.js';
+import { WEB, webState } from './web.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
 const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
@@ -257,7 +258,7 @@ const ADMIN = {
 };
 // Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
 const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ, ...WEB }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {
@@ -266,6 +267,11 @@ export async function portalApi(request, env, ctx, url) {
     if (what === 'state' && request.method === 'GET') {
       const user = await whoIs(env, request);
       return user ? reply(await state(env, user)) : reply({ error: 'login' }, 401);
+    }
+    if (what === 'web' && request.method === 'GET') { // website statistics, only for the admin
+      const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
+      if (user.role !== 'admin') throw new Refuse('forbidden', 403);
+      return reply(await webState(env, Number(url.searchParams.get('days'))));
     }
     if (request.method !== 'POST') throw new Refuse('method', 405);
     // Changes only from our own pages: other sites cannot send this combination with the cookie.

@@ -215,3 +215,5 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 .owed h2{margin-bottom:0}.owed .goal{margin:6px 0 16px}.owed .goal span{margin-top:2px}.owed .tbl{margin:16px 0}
 /* poster in the event form */
 .pic{display:flex;gap:18px;align-items:flex-start}.pic #pic:empty{display:none}.pic canvas,.pic img{display:block;width:120px;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}.pic>div:last-child{flex:1;min-width:0}.pic .meta{margin:6px 0}
+/* website statistics */
+.stack{display:grid;gap:20px;align-content:start}.stack .lines b{color:var(--ink);font-variant-numeric:tabular-nums}

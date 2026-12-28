@@ -6,6 +6,7 @@ import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
 import { syncBooks } from './books.js';
+import { countVisit, syncWeb } from './web.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -50,13 +51,15 @@ export default {
     const url = new URL(request.url);
     const indexed = (env.INDEXED_HOSTS || '').split(',').map((h) => h.trim()).includes(url.hostname) || url.hostname === 'www.polylocal.eu';
     const response = await route(request, env, url, indexed, ctx);
+    if (indexed || env.PORTAL_DEV === '1') ctx.waitUntil(countVisit(request, env, url, response.status).catch((e) => console.error('visit: not counted', e?.message)));
     if (indexed) return response;
     const out = new Response(response.body, response);
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return out;
   },
   // Every morning: read the new payments from Stripe and the balances from Wise into the books (wrangler.jsonc, triggers).
-  async scheduled(event, env, ctx) { ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message))); },
+  // Then what people searched on Google (worker/web.js).
+  async scheduled(event, env, ctx) { ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message)).then(() => syncWeb(env)).catch((e) => console.error('web: not updated', e?.message))); },
 };
 
 // Safari and iPhones play a video only if the server can send it in parts (Range requests). The files are under 1 MB.
@@ -83,6 +86,8 @@ async function route(request, env, url, indexed, ctx) {
     const body = indexed ? 'User-agent: *\nAllow: /\n\nSitemap: https://polylocal.eu/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
+  // Proves to Google Search Console that this website is ours. Keep it, or the connection stops.
+  if (p === '/googleb40fbdb08e4d23fe.html') return new Response('google-site-verification: googleb40fbdb08e4d23fe.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
   if (p.startsWith('/api/poster/') && request.method === 'GET') return showPoster(env, url);
   if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
   const form = { '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
