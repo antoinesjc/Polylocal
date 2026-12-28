@@ -26,6 +26,8 @@ export function problem(env) {
   if (!out.length && !keys(env)) out.push('One key is for tests and the other for real payments. Both must be live keys.');
   return out.join(' ');
 }
+// What a ticket costs today. The early bird price counts up to and including its last day, in Taipei.
+export const costs = (e) => (e.early > 0 && new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) <= e.early_to ? e.early : e.amount);
 const keys = (env) => { const k = (env.STRIPE_TICKETS_KEY || '').trim(), p = (env.STRIPE_TICKETS_PUBLIC || '').trim(), m = /^rk_(live|test)_/.exec(k)?.[1]; return m && p.startsWith(`pk_${m}_`) ? { k, p } : null; };
 export const ready = (env) => !!keys(env) && /^whsec_/.test((env.STRIPE_TICKETS_WEBHOOK || '').trim());
 
@@ -39,13 +41,13 @@ async function stripe(env, path, body, once) {
 
 // ---------- emails ----------
 const WORDS = {
-  en: { paid: ['Your ticket: {t}', 'Hello {n},', 'Your payment arrived and your place is reserved.', 'Event: {t}', 'When: {d}', 'Where: {p}', 'Paid: {a}', 'Ticket number: {o}', 'Show this email at the entrance. If you have a question or cannot come, write to contact@polylocal.eu.'],
+  en: { es: 'Please note: this event will be held mainly in Spanish.', tick: 'You ticked:', paid: ['Your ticket: {t}', 'Hello {n},', 'Your payment arrived and your place is reserved.', 'Event: {t}', 'When: {d}', 'Where: {p}', 'Paid: {a}', 'Ticket number: {o}', 'Show this email at the entrance. If you have a question or cannot come, write to contact@polylocal.eu.'],
     back: ['Refund: {t}', 'Hello {n},', 'We refunded your ticket for {t} ({a}). It can take 5 to 10 days until your bank shows it. Your place is free again.', 'If you have a question, write to contact@polylocal.eu.'],
     rule: { '48h': 'You can cancel free of charge until 48 hours before the event.', '7d': 'You can cancel free of charge until 7 days before the event.', none: 'This ticket cannot be refunded, unless we cancel the event.' } },
-  tw: { paid: ['你的票券：{t}', '{n}，你好：', '我們已收到你的付款，並為你保留了名額。', '活動：{t}', '時間：{d}', '地點：{p}', '已付金額：{a}', '票券編號：{o}', '入場時請出示這封郵件。如有問題或無法參加，請寫信至 contact@polylocal.eu。'],
+  tw: { es: '請注意：本活動主要以西班牙語進行。', tick: '你勾選了：', paid: ['你的票券：{t}', '{n}，你好：', '我們已收到你的付款，並為你保留了名額。', '活動：{t}', '時間：{d}', '地點：{p}', '已付金額：{a}', '票券編號：{o}', '入場時請出示這封郵件。如有問題或無法參加，請寫信至 contact@polylocal.eu。'],
     back: ['退款通知：{t}', '{n}，你好：', '我們已退還「{t}」的票款（{a}），銀行可能需要 5 到 10 天才會顯示。你的名額已取消。', '如有問題，請寫信至 contact@polylocal.eu。'],
     rule: { '48h': '活動開始 48 小時前可免費取消。', '7d': '活動開始 7 天前可免費取消。', none: '票券售出後恕不退款，活動由我們取消時除外。' } },
-  cn: { paid: ['你的票券：{t}', '{n}，你好：', '我们已收到你的付款，并为你保留了名额。', '活动：{t}', '时间：{d}', '地点：{p}', '已付金额：{a}', '票券编号：{o}', '入场时请出示这封邮件。如有问题或无法参加，请发邮件至 contact@polylocal.eu。'],
+  cn: { es: '请注意：本活动主要以西班牙语进行。', tick: '你勾选了：', paid: ['你的票券：{t}', '{n}，你好：', '我们已收到你的付款，并为你保留了名额。', '活动：{t}', '时间：{d}', '地点：{p}', '已付金额：{a}', '票券编号：{o}', '入场时请出示这封邮件。如有问题或无法参加，请发邮件至 contact@polylocal.eu。'],
     back: ['退款通知：{t}', '{n}，你好：', '我们已退还“{t}”的票款（{a}），银行可能需要 5 到 10 天才会显示。你的名额已取消。', '如有问题，请发邮件至 contact@polylocal.eu。'],
     rule: { '48h': '活动开始 48 小时前可免费取消。', '7d': '活动开始 7 天前可免费取消。', none: '票券售出后恕不退款，活动由我们取消时除外。' } },
 };
@@ -54,7 +56,7 @@ async function letter(env, send, o, kind) {
   const e = await env.PORTAL.prepare('SELECT * FROM events WHERE id=?').bind(o.event_id).first(); if (!e) return;
   const W = WORDS[o.lang], day = new Date(`${e.date}T12:00:00Z`).toLocaleDateString({ en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' }[o.lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const v = { t: titleOf(e, o.lang), n: o.name, d: `${day}${e.starts ? ` ${e.starts}${e.ends ? `–${e.ends}` : ''}` : ''}`, p: e.place, a: money(o.amount, o.cur), o: o.id.slice(0, 8).toUpperCase() }, say = (s) => s.replace(/\{(\w)\}/g, (_, k) => v[k]);
-  const [subject, ...lines] = W[kind].map(say); if (kind === 'paid') lines.splice(-1, 0, W.rule[e.refund]);
+  const [subject, ...lines] = W[kind].map(say); if (kind === 'paid') lines.splice(-1, 0, ...(o.ask && e.ask ? [`${W.tick} ${e.ask}`] : []), ...(e.talk === 'es' ? [W.es] : []), W.rule[e.refund]);
   if (!(await send(env, o.email, subject, lines))) console.error('ticket: email not sent', o.id);
 }
 
@@ -72,11 +74,11 @@ async function settle(env, ctx, origin, send, o) {
   if (s.metadata?.order !== o.id || s.amount_total !== o.amount || s.currency !== o.cur.toLowerCase()) { console.error('ticket: payment does not match', o.id); return o.state; }
   const db = env.PORTAL, intent = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id || '';
   const [done] = await db.batch([db.prepare("UPDATE orders SET state='paid',intent=?,paid=? WHERE id=? AND state IN ('held','expired')").bind(intent, now(), o.id),
-    db.prepare("INSERT INTO seats (id,event_id,created,lang,name,company,email) SELECT id,event_id,paid,lang,name,company,email FROM orders WHERE id=? AND state='paid' ON CONFLICT DO NOTHING").bind(o.id)]);
+    db.prepare("INSERT INTO seats (id,event_id,created,lang,name,company,email,ask) SELECT id,event_id,paid,lang,name,company,email,ask FROM orders WHERE id=? AND state='paid' ON CONFLICT DO NOTHING").bind(o.id)]);
   if (done.meta.changes) {
     const e = await db.prepare('SELECT date,title_en,title_tw,title_cn FROM events WHERE id=?').bind(o.event_id).first();
     ctx.waitUntil(letter(env, send, o, 'paid').catch((x) => console.error('ticket: email', x?.message)));
-    if (e) tell(env, ctx, { origin }, send, `Ticket sold: ${titleOf(e, 'en')}`, [`${o.name}${o.company ? `, ${o.company},` : ''} paid ${money(o.amount, o.cur)} for the event on ${e.date}.`, 'The list of names is in the portal, under Events.']);
+    if (e) tell(env, ctx, { origin }, send, `Ticket sold: ${titleOf(e, 'en')}`, [`${o.name}${o.company ? `, ${o.company},` : ''} paid ${money(o.amount, o.cur)} for the event on ${e.date}.`, ...(o.ask ? ['They ticked the box in the form.'] : []), 'The list of names is in the portal, under Events.']);
   }
   return 'paid';
 }
@@ -98,12 +100,12 @@ export const buy = (request, env, ctx, url, send) => safely(async () => {
   // Someone who closed the window and starts again gets a new payment; the old one can no longer be paid.
   for (const o of (await db.prepare("SELECT * FROM orders WHERE event_id=? AND email=? AND state='held'").bind(e.id, r.email).all()).results) if (!(await expire(env, o))) await settle(env, ctx, url.origin, send, o);
   if (await db.prepare('SELECT 1 FROM seats WHERE event_id=? AND email=?').bind(e.id, r.email).first()) throw new Refuse('have', 410);
-  const o = { id: uid(), until: t + HOLD };
+  const o = { id: uid(), until: t + HOLD }, amount = costs(e);
   // Counting and keeping the place is one step.
-  const got = await db.prepare("INSERT INTO orders (id,event_id,created,until,lang,name,company,email,amount,cur) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10 WHERE ?11=0 OR (SELECT count(*) FROM seats WHERE event_id=?2)+(SELECT count(*) FROM orders WHERE event_id=?2 AND state='held' AND until>?3-300)<?11 RETURNING id").bind(o.id, e.id, t, o.until, r.lang, r.name, r.company, r.email, e.amount, e.cur, e.seats).first();
+  const got = await db.prepare("INSERT INTO orders (id,event_id,created,until,lang,name,company,email,amount,cur,ask) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?12 WHERE ?11=0 OR (SELECT count(*) FROM seats WHERE event_id=?2)+(SELECT count(*) FROM orders WHERE event_id=?2 AND state='held' AND until>?3-300)<?11 RETURNING id").bind(o.id, e.id, t, o.until, r.lang, r.name, r.company, r.email, amount, e.cur, e.seats, d.ask === true && e.ask ? 1 : 0).first();
   if (!got) throw new Refuse('full', 409);
   try {
-    const title = titleOf(e, r.lang), s = await stripe(env, 'checkout/sessions', { mode: 'payment', ui_mode: 'embedded', redirect_on_completion: 'never', 'payment_method_types[0]': 'card', 'adaptive_pricing[enabled]': 'false', customer_email: r.email, client_reference_id: o.id, 'metadata[order]': o.id, 'payment_intent_data[metadata][order]': o.id, 'payment_intent_data[description]': `Event ticket: ${titleOf(e, 'en')}, ${e.date}`, expires_at: String(o.until), locale: { en: 'en', tw: 'zh-TW', cn: 'zh' }[r.lang], 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': e.cur.toLowerCase(), 'line_items[0][price_data][unit_amount]': String(e.amount), 'line_items[0][price_data][product_data][name]': title }, `order:${o.id}`);
+    const title = titleOf(e, r.lang), s = await stripe(env, 'checkout/sessions', { mode: 'payment', ui_mode: 'embedded', redirect_on_completion: 'never', 'payment_method_types[0]': 'card', 'adaptive_pricing[enabled]': 'false', customer_email: r.email, client_reference_id: o.id, 'metadata[order]': o.id, 'payment_intent_data[metadata][order]': o.id, 'payment_intent_data[description]': `Event ticket: ${titleOf(e, 'en')}, ${e.date}`, expires_at: String(o.until), locale: { en: 'en', tw: 'zh-TW', cn: 'zh' }[r.lang], 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': e.cur.toLowerCase(), 'line_items[0][price_data][unit_amount]': String(amount), 'line_items[0][price_data][product_data][name]': title }, `order:${o.id}`);
     await db.prepare('UPDATE orders SET session=? WHERE id=?').bind(s.id, o.id).run();
     return reply({ ok: true, order: o.id, secret: s.client_secret, key: keys(env).p });
   } catch (x) { await db.prepare("UPDATE orders SET state='expired' WHERE id=?").bind(o.id).run(); console.error('ticket: not opened', x?.message); throw new Refuse('closed', 503); }

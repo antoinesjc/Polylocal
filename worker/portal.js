@@ -58,7 +58,7 @@ export function layout(lines, button) {
   return { html, text };
 }
 export async function send(env, to, subject, lines, button) {
-  if (env.PORTAL_DEV === '1') { console.log('MAIL', to, subject); return true; } // local tests only
+  if (env.PORTAL_DEV === '1') { console.log('MAIL', to, subject); console.log('BODY', to, [].concat(lines).join(' / ')); return true; } // local tests only
   if (!env.RESEND_API_KEY) { console.error('portal: RESEND_API_KEY is not set'); return false; }
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Polylocal <portal@polylocal.eu>', reply_to: 'contact@polylocal.eu', to: [to], subject, ...layout(lines, button) }) });
   if (!r.ok) console.error('portal: email not sent', r.status, (await r.text()).slice(0, 200));

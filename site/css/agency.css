@@ -679,6 +679,9 @@ html[lang^="zh"] .pl-agency .mz-start h2,html[lang^="zh"] .pl-agency .mz-town h2
 .pl-agency .x-shut{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:6px;background:none;font-size:28px;line-height:1;color:var(--ink);cursor:pointer}.pl-agency .x-shut:hover{background:#EDF3F6}.pl-agency .x-pay [hidden]{display:none!important}
 @media (max-width:560px){.pl-agency .x-pay{padding:26px 20px 22px}.pl-agency .x-pay h2{font-size:24px}}
 
+.pl-agency .x-pay .x-sum small{display:block;font:15px/1.5 var(--sans);color:var(--muted)}.pl-agency .x-form .x-tick{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start}.pl-agency .x-form .x-tick input:not(.trap){width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--ink)}.pl-agency .x-form .x-tick>span{font:16px/1.5 var(--sans)}
+.pl-agency .x-ev .x-lang{background:#fff;border-left:4px solid var(--clay);border-radius:0 6px 6px 0;padding:10px 14px;margin-top:14px;font-size:16px;max-width:none}.pl-agency .x-lang span{display:block}
+
 /* partners */
 .pl-agency .x-partners+.x-pressbar{padding-top:0}.pl-agency .x-partners a{display:block;border-radius:4px}.pl-agency .x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.pl-agency .x-partners img{display:block;width:auto}.pl-agency .x-partners .fz{height:26px}.pl-agency .x-partners .bti{height:46px}
 .pl-agency .x-pressbar .x-press p{min-width:92px}

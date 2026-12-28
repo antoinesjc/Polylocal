@@ -367,6 +367,9 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 .x-shut{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:6px;background:none;font-size:28px;line-height:1;color:var(--ink);cursor:pointer}.x-shut:hover{background:#EDF3F6}.x-pay [hidden]{display:none!important}
 @media (max-width:560px){.x-pay{padding:26px 20px 22px}.x-pay h2{font-size:24px}}
 
+.x-pay .x-sum small{display:block;font:15px/1.5 var(--sans);color:var(--muted)}.x-form .x-tick{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start}.x-form .x-tick input:not(.trap){width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--ink)}.x-form .x-tick>span{font:16px/1.5 var(--sans)}
+.x-ev .x-lang{background:#fff;border-left:4px solid var(--clay);border-radius:0 6px 6px 0;padding:10px 14px;margin-top:14px;font-size:16px;max-width:none}.x-lang span{display:block}
+
 /* partners */
 .x-partners+.x-pressbar{padding-top:0}.x-partners a{display:block;border-radius:4px}.x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.x-partners img{display:block;width:auto}.x-partners .fz{height:26px}.x-partners .bti{height:46px}
 .x-pressbar .x-press p{min-width:92px}

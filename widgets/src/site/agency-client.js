@@ -136,7 +136,7 @@ document.addEventListener('submit', function (e) {
   });
   out.textContent = ''; if (bad[0]) { bad[0].focus(); return; }
   var d = { lang: document.documentElement.lang, event: f.getAttribute('data-event') || undefined };
-  f.querySelectorAll('input,select,textarea').forEach(function (i) { d[i.name] = i.value; });
+  f.querySelectorAll('input,select,textarea').forEach(function (i) { d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
   btn.disabled = true;
   if (f.getAttribute('data-enq') === 'ticket') { f.dispatchEvent(new CustomEvent('ticket', { bubbles: true, detail: { d: d, btn: btn, out: out, msg: msg } })); return; }
   fetch('/api/' + f.getAttribute('data-enq'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) {
@@ -146,6 +146,8 @@ document.addEventListener('submit', function (e) {
 });
 // Buying a ticket: a window with three steps (who, pay, done). The form for the card comes from Stripe and is loaded only when someone gets to it.
 var cash = function (p) { return ({ TWD: 'NT$', EUR: '€', USD: 'US$' }[p.cur] || p.cur + ' ') + (p.amount / 100).toLocaleString('en-US', { minimumFractionDigits: p.amount % 100 ? 2 : 0, maximumFractionDigits: 2 }); };
+// The box people can tick, when an event has one.
+function addAsk(form, text) { if (!text) return; var l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'), e = document.createElement('em'); l.className = 'full x-tick'; i.type = 'checkbox'; i.name = 'ask'; s.textContent = text; e.hidden = true; l.append(i, s, e); form.querySelector('.trap').before(l); }
 var payFor = (function () {
   var box = document.querySelector('dialog.x-pay'); if (!box) return function () {};
   var P = JSON.parse(box.getAttribute('data-p')), $ = function (s) { return box.querySelector(s); }, blank = $('.x-step').innerHTML, view = null, order = '', ev = null, lib = null, turn = 0;
@@ -174,9 +176,9 @@ var payFor = (function () {
   });
   $('.x-shut').addEventListener('click', function () { box.close(); });
   box.addEventListener('close', function () { turn += 1; clear(); release(); document.documentElement.classList.remove('x-still'); });
-  return function (v, facts) {
+  return function (v, facts, bird, note) {
     clear(); ev = v; turn += 1; $('.x-step').innerHTML = blank; $('.x-step').hidden = $('.x-sum').hidden = $('.x-rule').hidden = false;
-    $('h2').textContent = v.title; $('.x-facts').textContent = facts.filter(Boolean).join(document.documentElement.lang === 'en' ? ', ' : '，'); $('.x-sum').textContent = cash(v.ticket); $('.x-rule').textContent = P.rule[v.ticket.refund] + ' ' + P.seller;
+    $('h2').textContent = v.title; $('.x-facts').textContent = facts.filter(Boolean).join(document.documentElement.lang === 'en' ? ', ' : '，'); $('.x-sum').textContent = cash(v.ticket); if (bird) { var sm = document.createElement('small'); sm.textContent = bird; $('.x-sum').appendChild(sm); } addAsk($('form'), v.ask); $('.x-rule').textContent = (note ? note + ' ' : '') + P.rule[v.ticket.refund] + ' ' + P.seller;
     box.showModal(); document.documentElement.classList.add('x-still');
     if (v.ticket.open) $('input[name="name"]').focus(); else { $('.x-step').hidden = true; end('', P.closed); }
   };
@@ -191,22 +193,24 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
     if (!j.events.length) { box.hidden = true; box.parentNode.querySelector('.x-none').hidden = false; return; }
     j.events.forEach(function (v) {
       var a = el('article', 'x-ev'), when = el('div', 'x-when'), mid = el('div'), side = el('div'), day = new Date(v.date + 'T12:00:00'), hours = v.starts + (v.starts && v.ends ? '–' + v.ends : '');
+      var say = function (s) { var L = v.ticket.later; return s.replace('{a}', cash(v.ticket)).replace('{b}', cash({ amount: L.amount, cur: v.ticket.cur })).replace('{d}', new Date(L.to + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long' })); };
       when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', lang === 'en' ? day.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + day.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : day.toLocaleDateString(lang, { month: 'long', year: 'numeric', weekday: 'long' })));
       mid.appendChild(el('span', 'x-kind', t[v.kind])); mid.appendChild(el('h3', '', v.title));
-      mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.ticket ? cash(v.ticket) : v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
+      mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.ticket ? (v.ticket.later ? say(t.until) : cash(v.ticket)) : v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
+      if (v.speak === 'es') { var ln = el('p', 'x-lang'); t.esN.forEach(function (s) { ln.appendChild(el('span', '', s)); }); mid.appendChild(ln); }
       if (v.text) { // the first paragraph, and the rest on request
         var cut = v.text.indexOf('\n\n'), rest = v.text.length > 400 && cut > 0 ? v.text.slice(cut + 2) : ''; mid.appendChild(el('p', '', rest ? v.text.slice(0, cut) : v.text));
         if (rest) { var d = el('details', 'x-more'); d.appendChild(el('summary', '', t.more)); d.appendChild(el('p', '', rest)); mid.appendChild(d); }
       }
       if (v.poster) { var im = el('img', 'x-poster'); im.alt = t.alt + v.title; im.loading = 'lazy'; im.src = '/api/poster/' + v.id + '?v=' + v.poster; a.classList.add('has-p'); a.appendChild(im); }
       if (v.full) side.appendChild(el('p', 'x-full', t.full));
-      else if (v.ticket) { var k = el('button', 'b b-ink', t.buy); k.type = 'button'; k.setAttribute('aria-haspopup', 'dialog'); k.addEventListener('click', function () { payFor(v, [day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), hours, v.place]); }); side.appendChild(k); }
+      else if (v.ticket) { var k = el('button', 'b b-ink', t.buy); k.type = 'button'; k.setAttribute('aria-haspopup', 'dialog'); k.addEventListener('click', function () { payFor(v, [day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), hours, v.place], v.ticket.later && say(t.bird), v.speak === 'es' && t.esN[0]); }); side.appendChild(k); }
       else if (v.link) { var x = el('a', 'b b-ink', t.out); x.href = v.link; x.rel = 'noopener'; x.target = '_blank'; side.appendChild(x); }
       else {
         var b = el('button', 'b b-ink', t.go); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); side.appendChild(b);
         b.addEventListener('click', function () {
           var f = a.querySelector('form'); if (f) { f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); return; }
-          f = tpl.content.firstElementChild.cloneNode(true); f.setAttribute('data-event', v.id); a.appendChild(f); b.setAttribute('aria-expanded', 'true'); f.querySelector('input').focus();
+          f = tpl.content.firstElementChild.cloneNode(true); f.setAttribute('data-event', v.id); addAsk(f, v.ask); a.appendChild(f); b.setAttribute('aria-expanded', 'true'); f.querySelector('input').focus();
         });
       }
       a.appendChild(when); a.appendChild(mid); a.appendChild(side); box.appendChild(a);
