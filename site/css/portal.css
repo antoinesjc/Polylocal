@@ -212,3 +212,4 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px 28px;margin:14px 0 0}.facts dt{font:700 14px/1.4 var(--d);color:var(--muted)}.facts dd{margin:2px 0;font:800 22px/1.25 var(--d);color:var(--ink)}.facts small{font-size:14px;color:var(--muted)}.sum td{font-weight:700;color:var(--ink)}
 @media (max-width:900px){.dash,.say ul{grid-template-columns:minmax(0,1fr)}.hb.cc{columns:1}}
 @media (max-width:560px){.facts{grid-template-columns:1fr 1fr}.pl{gap:1px}.cs .col{padding:0 1px}.dc,.say{padding:20px 16px}.tc{padding-left:50px}.tc .ax span{left:50px}.tc .ax em{margin-right:6px;font-size:12px}.cs .col>span{font-size:12px}.cs .alt{display:none}}
+.owed h2{margin-bottom:0}.owed .goal{margin:6px 0 16px}.owed .goal span{margin-top:2px}.owed .tbl{margin:16px 0}
