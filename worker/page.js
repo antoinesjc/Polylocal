@@ -40,6 +40,7 @@ export function fullText(html, lead) {
   const out = []; let words = 0;
   for (const m of s.matchAll(/<(p|li|h2|h3)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     const tag = m[1].toLowerCase(), t = strip(m[2].replace(/<br\b[^>]*>/gi, ' ')).replace(/\s+/g, ' '); if (!t || t === lead) continue;
+    if (/^h/.test(tag) && words > 1 && /\b(seat|tickets?|register|registration|sign up|rsvp|book|related|more events|follow us)\b|報名|报名|購票|购票/i.test(t) && t.length < 60) break; // from here on it is about signing up
     if (tag === 'li' && !words && t.length < 160) continue; // the facts above the text
     if (tag === 'li' && (/maps\.|\/maps|goo\.gl/i.test(m[2]) || (t.length < 60 && findDate(t)))) continue;
     if (tag === 'p') words += 1;
