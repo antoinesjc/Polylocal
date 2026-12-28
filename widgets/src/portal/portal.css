@@ -213,3 +213,5 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 @media (max-width:900px){.dash,.say ul{grid-template-columns:minmax(0,1fr)}.hb.cc{columns:1}}
 @media (max-width:560px){.facts{grid-template-columns:1fr 1fr}.pl{gap:1px}.cs .col{padding:0 1px}.dc,.say{padding:20px 16px}.tc{padding-left:50px}.tc .ax span{left:50px}.tc .ax em{margin-right:6px;font-size:12px}.cs .col>span{font-size:12px}.cs .alt{display:none}}
 .owed h2{margin-bottom:0}.owed .goal{margin:6px 0 16px}.owed .goal span{margin-top:2px}.owed .tbl{margin:16px 0}
+/* poster in the event form */
+.pic{display:flex;gap:18px;align-items:flex-start}.pic #pic:empty{display:none}.pic canvas,.pic img{display:block;width:120px;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}.pic>div:last-child{flex:1;min-width:0}.pic .meta{margin:6px 0}

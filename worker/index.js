@@ -4,7 +4,7 @@
 import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
-import { listEvents, reserve, training } from './events.js';
+import { listEvents, showPoster, reserve, training } from './events.js';
 import { syncBooks } from './books.js';
 
 const json = (body, status = 200) =>
@@ -83,6 +83,7 @@ async function route(request, env, url, indexed, ctx) {
     const body = indexed ? 'User-agent: *\nAllow: /\n\nSitemap: https://polylocal.eu/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n';
     return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
+  if (p.startsWith('/api/poster/') && request.method === 'GET') return showPoster(env, url);
   if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
   const form = { '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
   if (form || p === '/api/subscribe') {

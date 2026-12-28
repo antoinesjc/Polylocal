@@ -241,13 +241,26 @@
     dialog(id ? 'Edit newsletter' : 'Write a newsletter', 'letter.save', id, field('Send to people tagged', '<select name="lang">' + opts(TAGS, l.lang) + '</select>') + field('Subject', inp('subject', l.subject, REQ + 'maxlength="200"')) + field('Text', area('body', l.body, 14, REQ + 'maxlength="30000"'), true) + '<p class="meta full">Leave an empty line between paragraphs. Start a line with “# ” for a heading or “- ” for a list. Links: [words](https://address). The unsubscribe link is added for you.</p>', 'Save draft'); };
   WIN.post = function (id) { var l = by(S.letters, id), n = readers(l.lang); if (!n) { toast(ERR.no_readers); return; }
     dialog('Send this newsletter?', 'letter.send', id, '<input type="hidden" name="count" value="' + n + '">', 'Send to ' + n + (n > 1 ? ' people' : ' person'), '<p><b>' + esc(l.subject) + '</b></p><p>It goes to everyone tagged ' + tagName(l.lang) + '. This cannot be undone. Send yourself a test first if you have not yet.</p>'); };
+  // The poster is made smaller here, so the website stays fast. pic: null = as it was, '' = remove it, text = the new one.
+  var pic = null;
+  function setPic(file, note) {
+    return createImageBitmap(file).then(function (b) {
+      var k = Math.min(1, 900 / b.width, 1400 / b.height), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); pic = c.toDataURL('image/jpeg', 0.86).split(',')[1];
+      if (!$('#pic')) return; $('#pic').textContent = ''; $('#pic').appendChild(c); $('#pic-t').textContent = note; $('[data-nopic]').hidden = false;
+    }, function () { toast('That picture could not be read. Please choose a JPG, PNG or WebP file.'); });
+  }
   WIN.event = function (id, role, page) { var e = id ? by(S.events, id) : { kind: 'workshop', date: '', starts: '', ends: '', place: '', speak: 'zh', price: '', link: '', seats: 0, shown: 1, title_en: '', title_tw: '', title_cn: '', text_en: '', text_tw: '', text_cn: '' };
     if (page) { ['date', 'starts', 'ends', 'place', 'price', 'link'].forEach(function (k) { e[k] = page[k]; }); e.kind = 'event'; e.speak = page.lang === 'en' ? 'en' : 'zh'; e['title_' + page.lang] = page.title; e['text_' + page.lang] = page.text; }
     dialog(id ? 'Edit event' : 'New event', 'event.save', id, field('Type', '<select name="kind">' + opts([['workshop', 'Workshop'], ['event', 'Event']], e.kind) + '</select>') + field('Date', inp('date', e.date, REQ + 'type="date"')) + field('Starts at', inp('starts', e.starts, 'type="time"')) + field('Ends at', inp('ends', e.ends, 'type="time"')) + field('Place', inp('place', e.place, REQ + 'maxlength="200"')) + field('Language', '<select name="speak">' + opts([['zh', 'Mandarin'], ['en', 'English'], ['both', 'Both']], e.speak) + '</select>') + field('Price, empty if free', inp('price', e.price, 'maxlength="80" placeholder="NT$1,500"')) + field('Number of places, empty if no limit', inp('seats', e.seats || '', 'type="number" min="0" step="1"')) +
-      TAGS.map(function (t) { return field('Title, ' + t[1], inp('title_' + t[0], e['title_' + t[0]], 'maxlength="160"'), true) + field('Description, ' + t[1], area('text_' + t[0], e['text_' + t[0]], 3, 'maxlength="2000"'), true); }).join('') +
+      '<div class="full pic"><div id="pic"></div><div>' + field('Poster (optional)', '<input type="file" id="pf" accept="image/jpeg,image/png,image/webp">') + '<p class="meta" id="pic-t"></p>' + btn('data-nopic', 'Remove the poster') + '</div></div>' +
+      TAGS.map(function (t) { return field('Title, ' + t[1], inp('title_' + t[0], e['title_' + t[0]], 'maxlength="160"'), true) + field('Description, ' + t[1], area('text_' + t[0], e['text_' + t[0]], page ? 7 : 4, 'maxlength="5000"'), true); }).join('') +
       field('Registration on another site (optional). Leave empty to use our own form.', inp('link', e.link, 'type="url" placeholder="https://"'), true) + '<label class="chk full"><input type="checkbox" name="shown"' + (e.shown ? ' checked' : '') + '> Show on the website</label>', 'Save', '<p class="meta">' + (page ? 'Filled in from the page. ' + (page.date && page.place ? 'Check it, then save.' : 'Not everything was found there, so please complete ' + (page.date ? 'the place' : page.place ? 'the date' : 'the date and the place') + '.') + ' Visitors sign up on the other site.' : 'One title is enough. A page without its own text shows another language.') + '</p>');
+    pic = null; $('[data-nopic]').hidden = !e.poster; $('#pic-t').textContent = e.poster ? 'This event has a poster. Choose a file to replace it.' : page ? 'No poster was found on the page. You can add one here.' : 'JPG, PNG or WebP. It is made smaller for you.';
+    if (e.poster && e.shown) { var im = new Image(); im.alt = 'Poster'; im.src = '/api/poster/' + id + '?v=' + e.poster; $('#pic').appendChild(im); }
+    if (page && page.picture) { var bin = atob(page.picture), by8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i += 1) by8[i] = bin.charCodeAt(i); setPic(new Blob([by8]), 'Taken from the page.'); }
     if (id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-del="event.delete" data-id="' + id + '"', 'Delete', 'link danger')); };
-  WIN.fetch = function () { dialog('Add an event from a link', 'event.read', '', field('Address of the event page', inp('link', '', REQ + 'type="url" placeholder="https://"'), true), 'Read the page', '<p>For events with registration on another site. The portal reads the title, date, time, place and price from the page, and you check them before saving.</p>'); };
+  WIN.fetch = function () { dialog('Add an event from a link', 'event.read', '', field('Address of the event page', inp('link', '', REQ + 'type="url" placeholder="https://"'), true), 'Read the page', '<p>For events with registration on another site. The portal reads the title, date, time, place, price, description and poster from the page, and you check them before saving.</p>'); };
   WIN.seats = function (id) { var e = by(S.events, id);
     $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(e.title_en || e.title_tw || e.title_cn) + '</h2><p class="meta">' + day(e.date) + ', ' + e.people.length + ' signed up</p>' + (e.people.length ? '<ul class="lines">' + e.people.map(function (p) { return '<li><div class="grow">' + esc(p.name) + (p.company ? ', ' + esc(p.company) : '') + '<small>' + esc(p.email) + ', ' + tagName(p.lang) + '</small></div>' + leadBtn('seat', p.id) + btn('data-del="seat.delete" data-id="' + p.id + '"', 'Remove') + '</li>'; }).join('') + '</ul><p>' + btn('data-mails="' + id + '"', 'Copy all email addresses', 'btn line') + '</p>' : '<p class="nil">Nobody yet.</p>'); $('#dlg').showModal(); };
   WIN.training = function (id) { var a = by(S.trainings, id);
@@ -461,6 +474,7 @@
     else if (s.show) { var fl = S.books.flags.filter(function (f) { return f.key === s.show; })[0]; V.ids = fl.rows; V.note = fl.title; V.sub.books = 'moves'; draw(true); }
     else if ('pj' in s) { V.pj = s.pj; draw(b.closest('table')); }
     else if ('noproj' in s) { V.ids = S.books.rows.filter(function (r) { return !r.project && r.cat !== 'transfer' && r.cat !== 'owner'; }).map(function (r) { return r.id; }); V.note = 'Payments without a project'; V.sub.books = 'moves'; draw(true); }
+    else if ('nopic' in s) { pic = ''; $('#pic').textContent = ''; $('#pf').value = ''; $('#pic-t').textContent = 'No poster.'; b.hidden = true; }
     else if ('all' in s) { V.ids = null; draw(); }
     else if (s.leadof) act('lead.from', { from: s.leadof, id: s.id }, 'Added to your leads.');
     else if (s.leadset) { V.leads = s.leadset; draw(); }
@@ -486,7 +500,7 @@
   });
   document.addEventListener('change', function (e) {
     var x = e.target;
-    if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x);
+    if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x); else if (x.id === 'pf') { if (x.files[0]) setPic(x.files[0], 'Press Save to use this poster.'); }
     else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
     else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
@@ -501,6 +515,7 @@
     if (f.dataset.id && a !== 'week.save') d.id = f.dataset.id;
     if (!('client' in d) && /^(step|update|report|week|ask)\./.test(a)) d.client = V.client;
     if (a === 'event.read') { call('do', { action: a, link: d.link }).then(function (j) { S = j; draw(); WIN.event('', '', j.page); }).catch(function (e) { toast(ERR[e.code] || T.en.e[e.code] || T.en.e.other); free1(); }); return; }
+    if (a === 'event.save') { var had = d.id && by(S.events, d.id).poster; S.event = ''; act(a, d, 'Saved.').then(function () { free1(); if (!S || !S.event) return; if (pic) call('poster', { id: S.event, data: pic }).then(function (j) { S = j; draw(); }, function () { toast('The event is saved, but the poster is not. Open the event and add it again.'); }); else if (pic === '' && had) act('poster.delete', { id: S.event }, 'Saved.'); }); return; }
     if (a === 'letter.send') { d.count = Number(d.count); act(a, d, 'On its way.').then(function () { free1(); finish(d.id); }); return; }
     act(a, d, a === 'change' ? T[V.lang].asked : a === 'progress' ? 'Sent to Polylocal.' : a === 'client.delete' ? 'Deleted.' : 'Saved.').then(free1);
   });

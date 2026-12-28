@@ -36,7 +36,7 @@ export async function listEvents(env, url) {
   const l = Object.hasOwn(TAG, url.searchParams.get('lang')) ? TAG[url.searchParams.get('lang')] : 'en';
   const rows = (await env.PORTAL.prepare('SELECT e.*,(SELECT count(*) FROM seats s WHERE s.event_id=e.id) taken FROM events e WHERE e.shown=1 AND e.date>=? ORDER BY e.date,e.starts LIMIT 40').bind(yesterday()).all()).results;
   const say = (e, k) => e[`${k}_${l}`] || (l === 'en' ? e[`${k}_tw`] || e[`${k}_cn`] : e[`${k}_${l === 'tw' ? 'cn' : 'tw'}`] || e[`${k}_en`]) || e[`${k}_en`];
-  return reply({ events: rows.map((e) => ({ id: e.id, kind: e.kind, date: e.date, starts: e.starts, ends: e.ends, place: e.place, speak: e.speak, price: e.price, link: e.link, full: e.seats > 0 && e.taken >= e.seats, title: say(e, 'title'), text: say(e, 'text') })) });
+  return reply({ events: rows.map((e) => ({ id: e.id, kind: e.kind, date: e.date, starts: e.starts, ends: e.ends, place: e.place, speak: e.speak, price: e.price, link: e.link, poster: e.poster, full: e.seats > 0 && e.taken >= e.seats, title: say(e, 'title'), text: say(e, 'text') })) });
 }
 
 export const reserve = (request, env, ctx, url, send) => safely(async () => {
@@ -62,6 +62,21 @@ export const training = (request, env, ctx, url, send) => safely(async () => {
   return reply({ ok: true });
 });
 
+// ---------- posters ----------
+export async function showPoster(env, url) { // only for events that are on the website
+  const key = url.pathname.slice('/api/poster/'.length), r = /^[0-9a-f-]{36}$/.test(key) ? await env.PORTAL.prepare('SELECT p.data FROM posters p JOIN events e ON e.id=p.event_id WHERE p.event_id=? AND e.shown=1').bind(key).first() : null;
+  if (!r) return new Response('Not found', { status: 404 });
+  return new Response(new Uint8Array(r.data), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400' } });
+}
+export async function savePoster(db, b) { // always a JPEG that the portal has made small
+  if (typeof b.data !== 'string' || b.data.length > 1.3e6) throw new Refuse('too_long', 413);
+  let s; try { s = atob(b.data); } catch { throw new Refuse('invalid'); }
+  const d = Uint8Array.from(s, (c) => c.charCodeAt(0)); if (d.length < 100 || d[0] !== 0xff || d[1] !== 0xd8 || d[2] !== 0xff) throw new Refuse('invalid');
+  const e = must(await db.prepare('SELECT id,date FROM events WHERE id=?').bind(id(b.id)).first());
+  await db.batch([db.prepare('INSERT INTO posters (event_id,data) VALUES (?,?) ON CONFLICT(event_id) DO UPDATE SET data=excluded.data').bind(e.id, d.buffer), db.prepare('UPDATE events SET poster=? WHERE id=?').bind(now(), e.id)]);
+  return e.date;
+}
+
 // ---------- admin ----------
 export async function eventsState(db) {
   const [events, seats, trainings] = (await db.batch([
@@ -72,15 +87,17 @@ export async function eventsState(db) {
 const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
 const clock = (v) => { if (!v) return ''; if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw new Refuse('invalid'); return v; };
 export const EVENTS = {
-  async 'event.save'(db, u, b) {
+  async 'event.save'(db, u, b, x) {
     const v = { kind: one(b.kind, ['workshop', 'event']), date: date(b.date), starts: clock(b.starts), ends: clock(b.ends), place: line(b.place, 200, true), speak: one(b.speak, Object.keys(SPEAK)), price: line(b.price, 80), link: link(b.link), seats: b.seats === '' || b.seats == null ? 0 : count(b.seats), shown: b.shown === true ? 1 : 0 };
-    LANGS.forEach((l) => { v[`title_${l}`] = line(b[`title_${l}`], 160); v[`text_${l}`] = text(b[`text_${l}`], 2000); });
+    LANGS.forEach((l) => { v[`title_${l}`] = line(b[`title_${l}`], 160); v[`text_${l}`] = text(b[`text_${l}`], 5000); });
     if (!LANGS.some((l) => v[`title_${l}`])) throw new Refuse('missing');
     const k = Object.keys(v);
-    if (b.id) must(await db.prepare(`UPDATE events SET ${k.map((x) => `${x}=?`).join(',')} WHERE id=? RETURNING id`).bind(...Object.values(v), id(b.id)).first());
-    else await db.prepare(`INSERT INTO events (id,created,${k.join(',')}) VALUES (?,?,${k.map(() => '?').join(',')})`).bind(uid(), now(), ...Object.values(v)).run();
+    const key = b.id ? id(b.id) : uid(); x.event = key;
+    if (b.id) must(await db.prepare(`UPDATE events SET ${k.map((x) => `${x}=?`).join(',')} WHERE id=? RETURNING id`).bind(...Object.values(v), key).first());
+    else await db.prepare(`INSERT INTO events (id,created,${k.join(',')}) VALUES (?,?,${k.map(() => '?').join(',')})`).bind(key, now(), ...Object.values(v)).run();
     return `${v.date}, ${v.title_en || v.title_tw || v.title_cn}`;
   },
+  async 'poster.delete'(db, u, b) { const e = must(await db.prepare('UPDATE events SET poster=0 WHERE id=? RETURNING id,date').bind(id(b.id)).first()); await db.prepare('DELETE FROM posters WHERE event_id=?').bind(e.id).run(); return e.date; },
   async 'event.delete'(db, u, b) { return must(await db.prepare('DELETE FROM events WHERE id=? RETURNING date').bind(id(b.id)).first()).date; },
   async 'seat.delete'(db, u, b) { must(await db.prepare('DELETE FROM seats WHERE id=? RETURNING id').bind(id(b.id)).first()); return 'sign-up'; },
   async 'training.state'(db, u, b) { return must(await db.prepare('UPDATE trainings SET state=? WHERE id=? RETURNING company').bind(one(b.state, ['new', 'doing', 'done']), id(b.id)).first()).company; },

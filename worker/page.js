@@ -32,14 +32,31 @@ function jsonEvent(html) {
   }
   return null;
 }
+// The whole description: paragraphs, headings and lists after the title, up to the first form or the footer.
+// Short list items with only the date, time, place or price are left out, because the form has fields for them.
+export function fullText(html, lead) {
+  const at = html.search(/<\/h1>/i); if (at < 0) return '';
+  let s = html.slice(at + 5).replace(/<(script|style|svg|noscript|template|nav|aside|button|select)\b[\s\S]*?<\/\1>/gi, ' '); const end = s.search(/<(form|footer)\b/i); if (end >= 0) s = s.slice(0, end);
+  const out = []; let words = 0;
+  for (const m of s.matchAll(/<(p|li|h2|h3)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const tag = m[1].toLowerCase(), t = strip(m[2].replace(/<br\b[^>]*>/gi, ' ')).replace(/\s+/g, ' '); if (!t || t === lead) continue;
+    if (tag === 'li' && !words && t.length < 160) continue; // the facts above the text
+    if (tag === 'li' && (/maps\.|\/maps|goo\.gl/i.test(m[2]) || (t.length < 60 && findDate(t)))) continue;
+    if (tag === 'p') words += 1;
+    out.push([tag, tag === 'li' ? `• ${t}` : t]);
+  }
+  while (out.length && /^h/.test(out.at(-1)[0])) out.pop(); // a heading of the part that was cut off
+  return words < 2 ? '' : out.map(([tag, t], i) => (i ? (tag === 'li' ? '\n' : '\n\n') : '') + t).join('');
+}
 const stamp = (s) => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d))?/); return m ? [m[1], m[2] || ''] : ['', '']; };
 
 export function readEvent(html, url) {
   const meta = (n) => { for (const m of html.matchAll(/<meta\b[^>]*>/gi)) { const k = m[0].match(/(?:property|name)\s*=\s*["']([^"']+)["']/i); if (k && k[1].toLowerCase() === n) { const c = m[0].match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i); if (c) return plain(c[1] ?? c[2]).trim(); } } return ''; };
   const h1 = strip((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]), title = strip((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1]);
   const e = { title: meta('og:title') || h1 || title, text: meta('og:description') || meta('description'), date: '', starts: '', ends: '', place: '', price: '', link: url };
-  const j = jsonEvent(html);
+  const j = jsonEvent(html); e.image = meta('og:image') || meta('twitter:image');
   if (j) {
+    const pic = [].concat(j.image || [])[0]; e.image = (typeof pic === 'string' ? pic : pic?.url) || e.image;
     e.title = strip(j.name) || e.title; e.text = strip(j.description) || e.text;
     [e.date, e.starts] = stamp(j.startDate); e.ends = stamp(j.endDate)[1];
     const l = [].concat(j.location || [])[0], a = l && l.address;
@@ -55,20 +72,36 @@ export function readEvent(html, url) {
   if (!e.starts) for (const x of lines.slice(di, di + 5)) { const r = findTimes(x.replace(/20\d\d\s*[年./-]\s*\d{1,2}\s*[月./-]\s*\d{1,2}日?/, ' ')); if (r[0]) { [e.starts, e.ends] = r; break; } }
   if (!e.place) { const mi = lines.indexOf('@@map', di); if (mi > 0) e.place = lines.slice(Math.max(di + 1, mi - 2), mi).filter((x) => x.length < 160 && !findDate(x) && !findTimes(x)[0]).join(', '); }
   if (!e.price) e.price = lines.slice(di).find((x) => x.length <= 80 && PRICE.test(x)) || '';
-  for (const [k, n] of [['title', 160], ['text', 2000], ['place', 200], ['price', 80]]) e[k] = e[k].length > n ? `${e[k].slice(0, n - 1)}…` : e[k];
+  const full = fullText(html, e.text); if (full.length > e.text.length) e.text = [e.text, full].filter(Boolean).join('\n\n');
+  for (const [k, n] of [['title', 160], ['text', 5000], ['place', 200], ['price', 80]]) e[k] = e[k].length > n ? `${e[k].slice(0, n - 1)}…` : e[k];
   const zh = /[\u4e00-\u9fff]/.test(e.title + e.text), tag = ((html.match(/<html\b[^>]*\blang=["']([^"']+)/i) || [])[1] || '').toLowerCase();
   e.lang = !zh ? 'en' : /cn|hans|sg/.test(tag) || (!/tw|hk|hant/.test(tag) && /[们这国动为时会发广业]/.test(e.title + e.text)) ? 'cn' : 'tw';
   return e;
 }
 
+const open = (u, own) => u.protocol === 'https:' && u.hostname !== own && /\.[a-z]{2,}$/i.test(u.hostname) && !u.port && !u.username; // only public websites, never ourselves
+async function take(r, max) { // the answer in bytes, and whether it was longer than allowed
+  const parts = [], rd = r.body.getReader(); let size = 0, cut = false;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); size += value.length; if (size > max) { cut = true; await rd.cancel(); break; } }
+  const all = new Uint8Array(size); let at = 0; parts.forEach((p) => { all.set(p, at); at += p.length; }); return [all, cut];
+}
+// The poster, for the browser of the admin, which makes it smaller. Without one the event works too, so nothing here stops the form.
+async function poster(src, base, own) {
+  try {
+    const u = new URL(src, base); if (!src || !open(u, own)) return '';
+    const r = await fetch(u.href, { headers: { accept: 'image/jpeg,image/png,image/webp', 'user-agent': AGENT }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok || !/^image\/(jpeg|png|webp)/.test(r.headers.get('content-type') || '')) return '';
+    const [b, cut] = await take(r, 5e6); if (cut) return '';
+    let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s);
+  } catch { return ''; }
+}
+const AGENT = 'Mozilla/5.0 (compatible; PolylocalPortal/1.0; +https://polylocal.eu)';
 export async function fetchEvent(address, own) {
-  const u = new URL(address); // only public websites, never ourselves
-  if (u.hostname === own || !/\.[a-z]{2,}$/i.test(u.hostname) || u.port || u.username) throw new Refuse('bad_link');
-  let r; try { r = await fetch(u.href, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 (compatible; PolylocalPortal/1.0; +https://polylocal.eu)' }, signal: AbortSignal.timeout(10000) }); } catch { throw new Refuse('page_unreadable', 502); }
+  const u = new URL(address); if (!open(u, own)) throw new Refuse('bad_link');
+  let r; try { r = await fetch(u.href, { headers: { accept: 'text/html', 'user-agent': AGENT }, signal: AbortSignal.timeout(10000) }); } catch { throw new Refuse('page_unreadable', 502); }
   if (!r.ok || !/html/.test(r.headers.get('content-type') || '')) throw new Refuse('page_unreadable', 502);
-  const parts = [], rd = r.body.getReader(); let size = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); size += value.length; if (size > 3e6) { await rd.cancel(); break; } }
-  const all = new Uint8Array(size); let at = 0; parts.forEach((p) => { all.set(p, at); at += p.length; });
+  const [all] = await take(r, 3e6);
   const e = readEvent(new TextDecoder().decode(all), u.href); if (!e.title) throw new Refuse('page_unreadable', 502);
+  e.picture = await poster(e.image, u.href, own); delete e.image;
   return e;
 }

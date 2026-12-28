@@ -152,10 +152,14 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
     if (!j.events.length) { box.hidden = true; box.parentNode.querySelector('.x-none').hidden = false; return; }
     j.events.forEach(function (v) {
       var a = el('article', 'x-ev'), when = el('div', 'x-when'), mid = el('div'), side = el('div'), day = new Date(v.date + 'T12:00:00'), hours = v.starts + (v.starts && v.ends ? '–' + v.ends : '');
-      when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { month: 'long', year: 'numeric', weekday: 'long' })));
+      when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', lang === 'en' ? day.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + day.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : day.toLocaleDateString(lang, { month: 'long', year: 'numeric', weekday: 'long' })));
       mid.appendChild(el('span', 'x-kind', t[v.kind])); mid.appendChild(el('h3', '', v.title));
       mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
-      if (v.text) mid.appendChild(el('p', '', v.text));
+      if (v.text) { // the first paragraph, and the rest on request
+        var cut = v.text.indexOf('\n\n'), rest = v.text.length > 400 && cut > 0 ? v.text.slice(cut + 2) : ''; mid.appendChild(el('p', '', rest ? v.text.slice(0, cut) : v.text));
+        if (rest) { var d = el('details', 'x-more'); d.appendChild(el('summary', '', t.more)); d.appendChild(el('p', '', rest)); mid.appendChild(d); }
+      }
+      if (v.poster) { var im = el('img', 'x-poster'); im.alt = t.alt + v.title; im.loading = 'lazy'; im.src = '/api/poster/' + v.id + '?v=' + v.poster; a.classList.add('has-p'); a.appendChild(im); }
       if (v.full) side.appendChild(el('p', 'x-full', t.full));
       else if (v.link) { var x = el('a', 'b b-ink', t.out); x.href = v.link; x.rel = 'noopener'; x.target = '_blank'; side.appendChild(x); }
       else {
