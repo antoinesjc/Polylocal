@@ -273,7 +273,7 @@
     if (id && !l.client_id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-toclient="' + id + '"', 'They said yes: make a client')); };
 
   // ---------- accounting ----------
-  var CATS = [['sale', 'Sale'], ['refund', 'Refund to a customer'], ['otherin', 'Other income'], ['fees', 'Bank and payment fees'], ['software', 'Software and tools'], ['ads', 'Advertising'], ['freelancers', 'Freelancers'], ['events', 'Event costs'], ['travel', 'Travel'], ['office', 'Office, legal and accounting'], ['salary', 'Salaries'], ['tax', 'Taxes'], ['other', 'Other cost'], ['dispute', 'Disputed payment'], ['transfer', 'Between our own accounts'], ['owner', 'To or from an owner']];
+  var CATS = [['sale', 'Sale'], ['refund', 'Refund to a customer'], ['otherin', 'Other income'], ['fees', 'Bank and payment fees'], ['software', 'Software and tools'], ['ads', 'Advertising'], ['freelancers', 'Freelancers'], ['teachers', 'Teachers'], ['events', 'Event costs'], ['travel', 'Travel'], ['office', 'Office, legal and accounting'], ['salary', 'Salaries'], ['tax', 'Taxes'], ['other', 'Other cost'], ['dispute', 'Disputed payment'], ['transfer', 'Between our own accounts'], ['owner', 'To or from an owner']];
   var catName = function (k) { var c = CATS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : ''; };
   var amt = function (c, cur) { var n = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (c < 0 ? '−' : '') + (!cur || cur === 'EUR' ? '€' + n : n + ' ' + cur); };
   // Sales minus refunds, costs, and what is left. Transfers and money to or from owners are neither.

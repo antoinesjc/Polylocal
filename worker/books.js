@@ -8,7 +8,7 @@ import { check, limits } from './checks.js';
 // Four Pillars is not in the organization: that account belongs to a person, not to the company.
 export const STRIPE = [['Mandarin Zest', 'acct_1TJeDOFSITwJ0tdS', 'STRIPE_KEY_MANDARIN_ZEST'], ['Bubble Tea Island', 'acct_1TPnzV2ZmZG05VO8', 'STRIPE_KEY'], ['Innym Szlakiem', 'acct_1U01BWF7HJBoY405', 'STRIPE_KEY_INNYM_SZLAKIEM'], ['Sakura Zest', 'acct_1TjfuZF9MG4ujGwE', 'STRIPE_KEY_SAKURA_ZEST'], ['Polylocal', 'acct_1TeDrc2V8ev7ICOb', 'STRIPE_KEY_POLYLOCAL'], ['Polylocal (Luma)', 'acct_1UgLWCCicQVs8lfq', 'STRIPE_KEY_LUMA']];
 const STRIPE_VERSION = '2025-03-31.basil'; // a key of an organization needs a fixed version
-export const CATS = ['sale', 'refund', 'otherin', 'fees', 'software', 'ads', 'freelancers', 'events', 'travel', 'office', 'salary', 'tax', 'other', 'dispute', 'transfer', 'owner'];
+export const CATS = ['sale', 'refund', 'otherin', 'fees', 'software', 'ads', 'freelancers', 'teachers', 'events', 'travel', 'office', 'salary', 'tax', 'other', 'dispute', 'transfer', 'owner'];
 // Parts of the business. co = shared by all of them. Innym Szlakiem belongs to Mandarin Zest.
 export const PROJECTS = ['mz', 'pl', 'cs', 'bti', 'sz', 'co'], BRAND = { 'Mandarin Zest': 'mz', 'Innym Szlakiem': 'mz', 'Bubble Tea Island': 'bti', 'Sakura Zest': 'sz', Polylocal: 'pl', 'Polylocal (Luma)': 'pl' };
 const project = (r) => r.project || BRAND[r.account] || (['fees', 'otherin'].includes(r.cat) ? 'co' : ''); // bank fees and cashback are shared

@@ -76,7 +76,7 @@ export function check({ rows, set, sync, today, settled = [] }) {
     add('look', `idle:${s.name}:${b.cur}`, `${(b.value / 100).toFixed(2)} ${b.cur} is waiting in ${s.name} on Stripe`, `Nothing in ${b.cur} has ever been paid out from this account.`, `In Stripe, check that a ${b.cur} bank account is connected (Wise can give you one), or let Stripe convert to euros again.`, [], true);
 
   // ---- VAT
-  const v = limits(rows, year), abroad = rows.filter((r) => r.date.startsWith(year) && cost(r) && ['software', 'ads', 'freelancers'].includes(r.cat));
+  const v = limits(rows, year), abroad = rows.filter((r) => r.date.startsWith(year) && cost(r) && ['software', 'ads', 'freelancers', 'teachers'].includes(r.cat));
   if (set.vat === 'unknown') add('fix', 'vat', 'Is Polylocal registered for VAT?', 'Most of the VAT checks depend on it.', 'Choose the answer under Connections. You can look it up in the Estonian e-tax office (e-MTA).');
   if (['unknown', 'none'].includes(set.vat) && (abroad.length || stripe.length)) add('look', `limited:${year}`, 'You may need “limited” VAT registration in Estonia', 'An Estonian company without a VAT number that buys services such as software, advertising or consulting from companies abroad may have to register from the first purchase, whatever the amount.', 'Ask the accountant now rather than at the end of the year, because it starts on the day of the first purchase.', ids(abroad), true);
   if (v.eu > LIMIT.eu) add('fix', `oss:${year}`, `Sales to private customers in the EU passed €10,000 (${euro(v.eu)})`, 'Above this limit you charge the VAT of each customer’s country.', 'Register for the EU One Stop Shop (OSS) in e-MTA. Talk to the accountant this week.', [], true);
