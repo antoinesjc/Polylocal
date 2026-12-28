@@ -336,6 +336,9 @@ for (const lang of AGENCY_LANGS) {
   for (const p of agencyPages(lang, href)) {
     const f = join(OUT, file(p.path, lang));
     await mkdir(dirname(f), { recursive: true });
+    if (p.path === '/events/_page') { // frame for worker/eventpage.js, not a page of its own
+      await writeFile(f, doc({ lang, path: '/events/__SLUG__', title: p.title, description: p.description, css: 'agency', image: `${SITE}__IMG__`, body: p.body, footerHtml: agencyFooter(lang, href), agency: true })); continue;
+    }
     await writeFile(f, doc({ lang, path: p.path, title: p.title, description: p.description, css: 'agency', image: `${SITE}/assets/agency/${p.image}.jpg`, body: p.body, footerHtml: agencyFooter(lang, href), agency: true }));
     sitemap.push(p.path);
     count += 1;

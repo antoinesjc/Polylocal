@@ -195,14 +195,11 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
       var a = el('article', 'x-ev'), when = el('div', 'x-when'), mid = el('div'), side = el('div'), day = new Date(v.date + 'T12:00:00'), hours = v.starts + (v.starts && v.ends ? '–' + v.ends : '');
       var say = function (s) { var L = v.ticket.later; return s.replace('{a}', cash(v.ticket)).replace('{b}', cash({ amount: L.amount, cur: v.ticket.cur })).replace('{d}', new Date(L.to + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long' })); };
       when.appendChild(el('b', '', String(day.getDate()))); when.appendChild(el('span', '', lang === 'en' ? day.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + day.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : day.toLocaleDateString(lang, { month: 'long', year: 'numeric', weekday: 'long' })));
-      mid.appendChild(el('span', 'x-kind', t[v.kind])); mid.appendChild(el('h3', '', v.title));
+      mid.appendChild(el('span', 'x-kind', t[v.kind])); var h3 = el('h3'), ha = el('a', '', v.title); ha.href = v.url; h3.appendChild(ha); mid.appendChild(h3);
       mid.appendChild(el('p', 'x-facts', [hours, v.place, t[v.speak], v.ticket ? (v.ticket.later ? say(t.until) : cash(v.ticket)) : v.price || t.free].filter(Boolean).join(lang === 'en' ? ', ' : '，')));
       if (v.speak === 'es') { var ln = el('p', 'x-lang'); t.esN.forEach(function (s) { ln.appendChild(el('span', '', s)); }); mid.appendChild(ln); }
-      if (v.text) { // the first paragraph, and the rest on request
-        var cut = v.text.indexOf('\n\n'), rest = v.text.length > 400 && cut > 0 ? v.text.slice(cut + 2) : ''; mid.appendChild(el('p', '', rest ? v.text.slice(0, cut) : v.text));
-        if (rest) { var d = el('details', 'x-more'); d.appendChild(el('summary', '', t.more)); d.appendChild(el('p', '', rest)); mid.appendChild(d); }
-      }
-      if (v.poster) { var im = el('img', 'x-poster'); im.alt = t.alt + v.title; im.loading = 'lazy'; im.src = '/api/poster/' + v.id + '?v=' + v.poster; a.classList.add('has-p'); a.appendChild(im); }
+      if (v.text) mid.appendChild(el('p', '', v.text.split('\n\n')[0])); // the rest is on the page of the event
+      if (v.poster) { var im = el('img', 'x-poster'); im.alt = t.alt + v.title; im.loading = 'lazy'; im.src = '/api/poster/' + v.id + '?v=' + v.poster; a.classList.add('has-p'); var ia = el('a', 'x-pic'); ia.href = v.url; ia.tabIndex = -1; ia.setAttribute('aria-hidden', 'true'); ia.appendChild(im); a.appendChild(ia); }
       if (v.full) side.appendChild(el('p', 'x-full', t.full));
       else if (v.ticket) { var k = el('button', 'b b-ink', t.buy); k.type = 'button'; k.setAttribute('aria-haspopup', 'dialog'); k.addEventListener('click', function () { payFor(v, [day.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), hours, v.place], v.ticket.later && say(t.bird), v.speak === 'es' && t.esN[0]); }); side.appendChild(k); }
       else if (v.link) { var x = el('a', 'b b-ink', t.out); x.href = v.link; x.rel = 'noopener'; x.target = '_blank'; side.appendChild(x); }
@@ -213,7 +210,17 @@ document.querySelectorAll('[data-events]').forEach(function (box) {
           f = tpl.content.firstElementChild.cloneNode(true); f.setAttribute('data-event', v.id); addAsk(f, v.ask); a.appendChild(f); b.setAttribute('aria-expanded', 'true'); f.querySelector('input').focus();
         });
       }
+      var see = el('a', 'x-see', t.see); see.href = v.url; see.setAttribute('aria-label', t.see + ': ' + v.title); side.appendChild(see); side.className = 'x-do';
       a.appendChild(when); a.appendChild(mid); a.appendChild(side); box.appendChild(a);
     });
   }).catch(function () { box.textContent = ''; box.appendChild(el('p', '', box.getAttribute('data-fail'))); });
+});
+// The page of one event: the button opens the window for tickets, or the free form under the poster.
+document.querySelectorAll('[data-one]').forEach(function (page) {
+  var v = JSON.parse(page.getAttribute('data-one')), go = page.querySelector('[data-go]'), hold = document.querySelector('[data-hold]'), t = JSON.parse(hold.getAttribute('data-t')), lang = document.documentElement.lang;
+  if (!go) return;
+  function when(d, o) { return new Date(d + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : lang, o); }
+  if (v.ticket) { go.setAttribute('aria-haspopup', 'dialog'); go.addEventListener('click', function () { payFor(v, [when(v.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), v.starts + (v.starts && v.ends ? '–' + v.ends : ''), v.place], v.ticket.later && t.bird.replace('{d}', when(v.ticket.later.to, { day: 'numeric', month: 'long' })), v.speak === 'es' && t.esN[0]); }); return; }
+  go.setAttribute('aria-expanded', 'false');
+  go.addEventListener('click', function () { var f = hold.querySelector('template').content.firstElementChild.cloneNode(true); f.setAttribute('data-event', v.id); addAsk(f, v.ask); go.replaceWith(f); f.querySelector('input').focus(); });
 });

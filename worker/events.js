@@ -38,8 +38,26 @@ export async function listEvents(env, url) {
   const l = Object.hasOwn(TAG, url.searchParams.get('lang')) ? TAG[url.searchParams.get('lang')] : 'en';
   // shown: 0 hidden, 1 on the website, 2 only for people who have the link (/events?event=…). Places kept for someone who is paying count as taken.
   const rows = (await env.PORTAL.prepare("SELECT e.*,(SELECT count(*) FROM seats s WHERE s.event_id=e.id)+(SELECT count(*) FROM orders o WHERE o.event_id=e.id AND o.state='held' AND o.until>?1) taken FROM events e WHERE (e.shown=1 OR (e.shown=2 AND e.id=?2)) AND e.date>=?3 ORDER BY e.date,e.starts LIMIT 40").bind(now(), url.searchParams.get('event') || '', yesterday()).all()).results;
-  const say = (e, k) => e[`${k}_${l}`] || (l === 'en' ? e[`${k}_tw`] || e[`${k}_cn`] : e[`${k}_${l === 'tw' ? 'cn' : 'tw'}`] || e[`${k}_en`]) || e[`${k}_en`];
-  return reply({ events: rows.map((e) => ({ id: e.id, kind: e.kind, date: e.date, starts: e.starts, ends: e.ends, place: e.place, speak: e.talk || e.speak, ask: e.ask, price: e.price, link: e.link, ticket: e.amount > 0 && !e.link ? { amount: costs(e), later: costs(e) < e.amount ? { amount: e.amount, to: e.early_to } : null, cur: e.cur, refund: e.refund, open: ready(env) } : null, poster: e.poster, full: e.seats > 0 && e.taken >= e.seats, title: say(e, 'title'), text: say(e, 'text') })) });
+  return reply({ events: await Promise.all(rows.map((e) => forPublic(env, e, l, e.taken))) });
+}
+// What visitors may know about an event. l is en, tw or cn.
+export async function forPublic(env, e, l, taken) {
+  const say = (k) => e[`${k}_${l}`] || (l === 'en' ? e[`${k}_tw`] || e[`${k}_cn`] : e[`${k}_${l === 'tw' ? 'cn' : 'tw'}`] || e[`${k}_en`]) || e[`${k}_en`];
+  const n = taken ?? (await env.PORTAL.prepare("SELECT (SELECT count(*) FROM seats WHERE event_id=?1)+(SELECT count(*) FROM orders WHERE event_id=?1 AND state='held' AND until>?2) n").bind(e.id, now()).first()).n;
+  return { id: e.id, url: `${{ en: '', tw: '/zh_TW', cn: '/zh_CN' }[l]}/events/${e.slug || e.id}`, kind: e.kind, date: e.date, starts: e.starts, ends: e.ends, place: e.place, speak: e.talk || e.speak, ask: e.ask, price: e.price, link: e.link, ticket: e.amount > 0 && !e.link ? { amount: costs(e), later: costs(e) < e.amount ? { amount: e.amount, to: e.early_to } : null, cur: e.cur, refund: e.refund, open: ready(env) } : null, poster: e.poster, full: e.seats > 0 && n >= e.seats, title: say('title'), text: say('text') };
+}
+export const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); // in Taipei
+
+// The address of an event: "Mesa de Proyectos 2027: ¿En qué…?" becomes mesa-de-proyectos-2027. A title in Chinese only gives event-2027-01-21.
+const TAKEN = ['asia-europe-talks', 'eu-single-market', 'evening-with-founduz'];
+export function slugOf(title, day) {
+  const clean = (s) => s.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), main = clean(title.split(/[:：|]/)[0]);
+  let s = (main.includes('-') ? main : clean(title)).slice(0, 60).replace(/-[^-]*$/, (x) => (title.length > 60 ? '' : x)); if (s.length < 3) return `event-${day}`;
+  return /20\d\d/.test(s) ? s : `${s}-${day.slice(0, 4)}`;
+}
+async function freeSlug(db, want, self) {
+  for (let i = 1; i < 60; i += 1) { const s = i > 1 ? `${want}-${i}` : want; if (!TAKEN.includes(s) && !(await db.prepare('SELECT 1 FROM events WHERE slug=? AND id<>?').bind(s, self).first())) return s; }
+  return self;
 }
 
 export const reserve = (request, env, ctx, url, send) => safely(async () => {
@@ -97,8 +115,11 @@ export const EVENTS = {
     v.early = v.amount ? price(b.early, v.cur) : 0; v.early_to = v.early ? date(b.early_to) : ''; if (v.early && (v.early >= v.amount || v.early_to > v.date)) throw new Refuse('early_wrong');
     LANGS.forEach((l) => { v[`title_${l}`] = line(b[`title_${l}`], 160); v[`text_${l}`] = text(b[`text_${l}`], 5000); });
     if (!LANGS.some((l) => v[`title_${l}`])) throw new Refuse('missing');
-    const k = Object.keys(v);
     const key = b.id ? id(b.id) : uid(); x.event = key;
+    const before = b.id ? await db.prepare('SELECT slug FROM events WHERE id=?').bind(key).first() : null, asked = line(b.slug, 90).toLowerCase();
+    if (asked && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(asked)) throw new Refuse('bad_slug');
+    v.slug = asked ? asked === before?.slug ? asked : await freeSlug(db, asked, key) : before?.slug || await freeSlug(db, slugOf(v.title_en || v.title_tw || v.title_cn, v.date), key);
+    const k = Object.keys(v);
     if (b.id) must(await db.prepare(`UPDATE events SET ${k.map((x) => `${x}=?`).join(',')} WHERE id=? RETURNING id`).bind(...Object.values(v), key).first());
     else await db.prepare(`INSERT INTO events (id,created,${k.join(',')}) VALUES (?,?,${k.map(() => '?').join(',')})`).bind(key, now(), ...Object.values(v)).run();
     return `${v.date}, ${v.title_en || v.title_tw || v.title_cn}`;

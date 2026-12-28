@@ -41,13 +41,13 @@ async function stripe(env, path, body, once) {
 
 // ---------- emails ----------
 const WORDS = {
-  en: { es: 'Please note: this event will be held mainly in Spanish.', tick: 'You ticked:', paid: ['Your ticket: {t}', 'Hello {n},', 'Your payment arrived and your place is reserved.', 'Event: {t}', 'When: {d}', 'Where: {p}', 'Paid: {a}', 'Ticket number: {o}', 'Show this email at the entrance. If you have a question or cannot come, write to contact@polylocal.eu.'],
+  en: { see: 'Open the event page', es: 'Please note: this event will be held mainly in Spanish.', tick: 'You ticked:', paid: ['Your ticket: {t}', 'Hello {n},', 'Your payment arrived and your place is reserved.', 'Event: {t}', 'When: {d}', 'Where: {p}', 'Paid: {a}', 'Ticket number: {o}', 'Show this email at the entrance. If you have a question or cannot come, write to contact@polylocal.eu.'],
     back: ['Refund: {t}', 'Hello {n},', 'We refunded your ticket for {t} ({a}). It can take 5 to 10 days until your bank shows it. Your place is free again.', 'If you have a question, write to contact@polylocal.eu.'],
     rule: { '48h': 'You can cancel free of charge until 48 hours before the event.', '7d': 'You can cancel free of charge until 7 days before the event.', none: 'This ticket cannot be refunded, unless we cancel the event.' } },
-  tw: { es: '請注意：本活動主要以西班牙語進行。', tick: '你勾選了：', paid: ['你的票券：{t}', '{n}，你好：', '我們已收到你的付款，並為你保留了名額。', '活動：{t}', '時間：{d}', '地點：{p}', '已付金額：{a}', '票券編號：{o}', '入場時請出示這封郵件。如有問題或無法參加，請寫信至 contact@polylocal.eu。'],
+  tw: { see: '查看活動頁面', es: '請注意：本活動主要以西班牙語進行。', tick: '你勾選了：', paid: ['你的票券：{t}', '{n}，你好：', '我們已收到你的付款，並為你保留了名額。', '活動：{t}', '時間：{d}', '地點：{p}', '已付金額：{a}', '票券編號：{o}', '入場時請出示這封郵件。如有問題或無法參加，請寫信至 contact@polylocal.eu。'],
     back: ['退款通知：{t}', '{n}，你好：', '我們已退還「{t}」的票款（{a}），銀行可能需要 5 到 10 天才會顯示。你的名額已取消。', '如有問題，請寫信至 contact@polylocal.eu。'],
     rule: { '48h': '活動開始 48 小時前可免費取消。', '7d': '活動開始 7 天前可免費取消。', none: '票券售出後恕不退款，活動由我們取消時除外。' } },
-  cn: { es: '请注意：本活动主要以西班牙语进行。', tick: '你勾选了：', paid: ['你的票券：{t}', '{n}，你好：', '我们已收到你的付款，并为你保留了名额。', '活动：{t}', '时间：{d}', '地点：{p}', '已付金额：{a}', '票券编号：{o}', '入场时请出示这封邮件。如有问题或无法参加，请发邮件至 contact@polylocal.eu。'],
+  cn: { see: '查看活动页面', es: '请注意：本活动主要以西班牙语进行。', tick: '你勾选了：', paid: ['你的票券：{t}', '{n}，你好：', '我们已收到你的付款，并为你保留了名额。', '活动：{t}', '时间：{d}', '地点：{p}', '已付金额：{a}', '票券编号：{o}', '入场时请出示这封邮件。如有问题或无法参加，请发邮件至 contact@polylocal.eu。'],
     back: ['退款通知：{t}', '{n}，你好：', '我们已退还“{t}”的票款（{a}），银行可能需要 5 到 10 天才会显示。你的名额已取消。', '如有问题，请发邮件至 contact@polylocal.eu。'],
     rule: { '48h': '活动开始 48 小时前可免费取消。', '7d': '活动开始 7 天前可免费取消。', none: '票券售出后恕不退款，活动由我们取消时除外。' } },
 };
@@ -57,7 +57,7 @@ async function letter(env, send, o, kind) {
   const W = WORDS[o.lang], day = new Date(`${e.date}T12:00:00Z`).toLocaleDateString({ en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' }[o.lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const v = { t: titleOf(e, o.lang), n: o.name, d: `${day}${e.starts ? ` ${e.starts}${e.ends ? `–${e.ends}` : ''}` : ''}`, p: e.place, a: money(o.amount, o.cur), o: o.id.slice(0, 8).toUpperCase() }, say = (s) => s.replace(/\{(\w)\}/g, (_, k) => v[k]);
   const [subject, ...lines] = W[kind].map(say); if (kind === 'paid') lines.splice(-1, 0, ...(o.ask && e.ask ? [`${W.tick} ${e.ask}`] : []), ...(e.talk === 'es' ? [W.es] : []), W.rule[e.refund]);
-  if (!(await send(env, o.email, subject, lines))) console.error('ticket: email not sent', o.id);
+  if (!(await send(env, o.email, subject, lines, kind === 'paid' ? [W.see, `https://polylocal.eu${{ en: '', tw: '/zh_TW', cn: '/zh_CN' }[o.lang]}/events/${e.slug || e.id}`] : undefined))) console.error('ticket: email not sent', o.id);
 }
 
 // ---------- the steps of an order ----------

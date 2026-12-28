@@ -5,6 +5,7 @@ import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
+import { eventPage, sitemap } from './eventpage.js';
 import { syncBooks } from './books.js';
 import { buy, ticket, hook } from './tickets.js';
 import { countVisit, syncWeb } from './web.js';
@@ -105,9 +106,15 @@ async function route(request, env, url, indexed, ctx) {
   // Odoo served /zh_TW and /zh_TW/ alike; keep /zh_TW (and /zh_CN) working without the slash
   if (p === '/zh_TW' || p === '/zh_CN') return env.ASSETS.fetch(new Request(`${url.origin}${p}/`, request));
 
+  // Events have their own pages; the address with ?event= was used before 28 Dec 2026. The empty frame is not a page.
+  const link = /^((?:\/zh_(?:TW|CN))?\/events)$/.exec(p) && url.searchParams.get('event');
+  if (link && /^[0-9a-f-]{36}$/.test(link)) return Response.redirect(`${url.origin}${p}/${link}`, 302);
+  if (/\/events\/_page(\.html)?$/.test(p)) return Response.redirect(`${url.origin}${p.replace(/\/_page.*/, '')}`, 302);
+  if (p === '/sitemap.xml') return sitemap(env, await env.ASSETS.fetch(request));
   const asset = await env.ASSETS.fetch(request);
   if (p.endsWith('.mp4') && asset.status === 200) return part(request, asset);
   if (asset.status !== 404) return asset;
+  if (p.includes('/events/')) { const page = await eventPage(request, env, url); if (page) return page; }
   let words = p; try { words = decodeURIComponent(p); } catch {}
   if (p === '/en' || p.startsWith('/en/')) return Response.redirect(`${url.origin}${p.slice(3) || '/'}${url.search}`, 301);
   const said = (p.match(/^\/zh_(?:TW|CN)(?=\/)/) || [''])[0], old = p.slice(said.length).replace(/\/$/, '') || '/';

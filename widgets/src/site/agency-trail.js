@@ -164,7 +164,7 @@
     function gap(i) { // free space between section i and the next one
       var s = secs[i], next = secs[i + 1];
       var up = flat(s) ? 0 : pad(s.lastElementChild, 'Bottom');
-      if (s.matches('.x-article')) up = pad(s.querySelector('.x-prose'), 'Bottom');
+      if (s.matches('.x-article')) up = pad(s.querySelector('.x-prose') || s.lastElementChild, 'Bottom');
       if (s.matches('.x-portal,.x-case,.x-mz')) up = 0;
       if (s.matches('.results')) up = small ? 70 : 100;
       if (s.matches('.hero')) up = small ? 16 : 76;
@@ -180,8 +180,8 @@
 
     // It flows in from outside the page.
     if (secs[0].matches('.x-article')) {
-      var c0 = box(secs[0].querySelector('.x-cover')), pr = box(secs[0].querySelector('.x-prose'));
-      if (secs[0].matches('.x-guided')) { // articles: big waves in the free lane on the left, the boxes stand on the right
+      var ev = secs[0].matches('.x-event'), pt = secs[0].querySelector('.x-prose') || secs[0], c0 = box(secs[0].querySelector(ev ? 'header' : '.x-cover')), pr = box(pt);
+      if (secs[0].matches('.x-guided') || (ev && pr.b - c0.b > 700)) { // articles: big waves in the free lane on the left, the boxes stand on the right
         var pl = pr.l + (parseFloat(getComputedStyle(secs[0].querySelector('.x-prose')).paddingLeft) || 0), lane = W >= 1100, mid = lane ? pl * 0.46 : side.l, amp = lane ? pl * 0.36 - 22 : 0, y5 = c0.b + (lane ? 210 : 90), end = pr.b - 150, len = end - y5, k5 = Math.max(1, Math.round(len / 560));
         put(-60, c0.b + 46); dx = 1; dy = 0; to(mid, y5, 0, 1);
         for (var q5 = 1, N5 = Math.ceil(len / 10); q5 <= N5; q5 += 1) { var t5 = q5 / N5, e5 = Math.min(1, t5 * k5 * 1.6, (1 - t5) * k5 * 1.6); put(mid + amp * e5 * (Math.sin(2 * Math.PI * k5 * t5) * (0.86 + 0.14 * Math.sin(t5 * 9)) + 0.14 * Math.sin(2 * Math.PI * k5 * 0.62 * t5 + 0.8)), y5 + len * t5); }
