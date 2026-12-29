@@ -124,19 +124,24 @@ document.querySelectorAll('[data-tabs]').forEach(function (box) {
     t.addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } });
   });
 });
-// Forms for a training (/api/training) and for a place at an event (/api/reserve).
+// Forms for a training (/api/training), a place at an event (/api/reserve), a message (/api/contact) and freelancers (/api/freelance).
 document.addEventListener('submit', function (e) {
   var f = e.target; if (!f.matches || !f.matches('form[data-enq]')) return;
   e.preventDefault();
   var msg = JSON.parse(f.getAttribute('data-msg')), out = f.querySelector('.x-note'), btn = f.querySelector('[type="submit"]'), bad = [];
-  f.querySelectorAll('label').forEach(function (l) {
+  f.querySelectorAll('label:not(.x-chk)').forEach(function (l) {
     var i = l.querySelector('input,select,textarea'), em = l.querySelector('em'), empty = l.hasAttribute('data-need') && !i.value.trim(), wrong = !empty && !i.checkValidity();
-    em.hidden = !empty && !wrong; em.textContent = empty ? msg.need : wrong ? msg.bad : ''; l.classList.toggle('bad', empty || wrong);
+    em.hidden = !empty && !wrong; em.textContent = empty ? msg.need : wrong ? i.getAttribute('data-bad') || msg.bad : ''; l.classList.toggle('bad', empty || wrong);
     if (empty || wrong) { i.setAttribute('aria-invalid', 'true'); bad.push(i); } else i.removeAttribute('aria-invalid');
+  });
+  f.querySelectorAll('fieldset[data-list]').forEach(function (g) { // at least one box
+    var none = !g.querySelector(':checked'), em = g.querySelector('em'); em.hidden = !none; em.textContent = none ? msg.one : '';
+    if (none) { var a = g.querySelector('input'); bad.push(a); bad.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; }); }
   });
   out.textContent = ''; if (bad[0]) { bad[0].focus(); return; }
   var d = { lang: document.documentElement.lang, event: f.getAttribute('data-event') || undefined };
-  f.querySelectorAll('input,select,textarea').forEach(function (i) { d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
+  f.querySelectorAll('input[name],select,textarea').forEach(function (i) { d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
+  f.querySelectorAll('fieldset[data-list]').forEach(function (g) { d[g.getAttribute('data-list')] = Array.prototype.map.call(g.querySelectorAll(':checked'), function (i) { return i.value; }); });
   btn.disabled = true;
   if (f.getAttribute('data-enq') === 'ticket') { f.dispatchEvent(new CustomEvent('ticket', { bubbles: true, detail: { d: d, btn: btn, out: out, msg: msg } })); return; }
   fetch('/api/' + f.getAttribute('data-enq'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) {

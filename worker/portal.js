@@ -10,6 +10,7 @@ import { EMAIL, LANGS, now, uid, hex, sha, token, HEAD, reply, Refuse, text, id,
 import { NEWS, newsState } from './news.js';
 import { AUDIT, auditState } from './audit.js';
 import { EVENTS, eventsState, savePoster } from './events.js';
+import { TALENT, talentState } from './talent.js';
 import { LEADS, leadsState } from './leads.js';
 import { BOOKS, booksState, importWise } from './books.js';
 import { fetchEvent } from './page.js';
@@ -150,7 +151,7 @@ async function state(env, user) {
   ])).map((r) => r.results);
   const of = (list, c) => list.filter((x) => x.client_id === c.id);
   return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db, env)), ...(await leadsState(db)), ...(await booksState(db, env)) };
+    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db, env)), ...(await leadsState(db)), ...(await talentState(db)), ...(await booksState(db, env)) };
 }
 
 // ---------- what each role can change ----------
@@ -259,7 +260,7 @@ const ADMIN = {
 };
 // Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
 const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...TALENT, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {

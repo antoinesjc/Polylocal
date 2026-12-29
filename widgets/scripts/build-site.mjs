@@ -243,7 +243,7 @@ ${agencyHeader(lang, path, href, langsOf(path))}
 ${body}
 </main>
 ${footerHtml}
-${['/contactus', '/privacy-policy', '/404'].includes(path) ? '' : newsPop(lang)}
+${['/contactus', '/contact', '/work-with-us', '/privacy-policy', '/404'].includes(path) ? '' : newsPop(lang)}
 <script>window.PL_FORMS=${JSON.stringify(FORMS[lang])};</script>
 <script src="/js/site.js" defer></script>
 ${agency ? '<script src="/js/agency.js" defer></script>' : ''}${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}

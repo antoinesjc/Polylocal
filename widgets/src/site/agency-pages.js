@@ -7,7 +7,8 @@ import { GUIDES, guide } from './agency-guides.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
-import { newPages, partners, trainingExtra } from './agency-new.js';
+import { field, newPages, partners, trainingExtra } from './agency-new.js';
+import { joinPages } from './agency-join.js';
 import { mapSvg, flowMap, lower } from './agency-home.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,6 +56,7 @@ ${partners(lang)}
   }
 
   newPages(lang, to, band, faq, add);
+  joinPages(lang, to, band, add, field);
 
   // ---- contact
   {

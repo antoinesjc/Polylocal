@@ -10,7 +10,7 @@ const shot = (view, lang) => `/assets/agency/dash-${view}-${PORTAL[lang]}.webp`;
 
 export const homeDash = (lang, href) => { const t = NEW[lang].home; return `<section class="x-portal x-portal-home" id="dashboard"><div class="wrap"><div><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p><a class="b b-ink" href="${href('/how-we-work', lang)}">${esc(t.link)}</a></div><img src="${shot('overview', lang)}" alt="${esc(t.alt)}" loading="lazy" width="1200" height="760"></div></section>`; };
 
-function field(t, name, label, { need, tag = 'input', attrs = '', body = '', full } = {}) {
+export function field(t, name, label, { need, tag = 'input', attrs = '', body = '', full } = {}) {
   return `<label${full ? ' class="full"' : ''}${need ? ' data-need' : ''}><span>${esc(label)}${need ? '' : ` <small>(${esc(t.opt)})</small>`}</span><${tag} name="${name}"${need ? ' required' : ''} ${attrs}>${tag === 'input' ? '' : `${body}</${tag}>`}<em hidden></em></label>`;
 }
 const options = (o, first) => (first ? '<option value=""></option>' : '') + Object.entries(o).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');

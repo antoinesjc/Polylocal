@@ -219,3 +219,6 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 .stack{display:grid;gap:20px;align-content:start}.stack .lines b{color:var(--ink);font-variant-numeric:tabular-nums}
 /* tickets in the event form */
 .tick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:0;border-radius:8px;margin:0;padding:16px 18px;background:var(--pale);min-width:0}.tick legend{float:left;grid-column:1/-1;padding:0;font:700 15px/1.4 var(--d);color:var(--ink)}.tick .meta{grid-column:1/-1;font-size:14px}@media (max-width:560px){.tick{grid-template-columns:minmax(0,1fr)}}
+
+/* freelancer database */
+.form fieldset.ticks{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.form fieldset.ticks legend{padding:0;margin-bottom:8px}.mini input{margin:0;width:230px}@media (max-width:640px){.form fieldset.ticks{grid-template-columns:1fr}}

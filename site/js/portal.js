@@ -1,7 +1,7 @@
 // The portal: login, client view, freelancer view and admin view.
 // The server (worker/portal.js) decides what each person receives and may change. This file only shows it.
 (function () {
-  var S = null, V = { tab: '', client: '', as: '', fc: '', fp: '', lang: 'en', sub: { projects: 'clients', books: 'dash' }, pj: '', per: '12m', yr: '', src: '', cat: '', ids: null, note: '', leads: 'open', days: 28, web: null, step: 'email', email: '', err: '' };
+  var S = null, V = { tab: '', client: '', as: '', fc: '', fp: '', lang: 'en', sub: { projects: 'clients', books: 'dash', leads: 'leads' }, pj: '', per: '12m', yr: '', src: '', cat: '', ids: null, note: '', leads: 'open', talent: 'new', days: 28, web: null, step: 'email', email: '', err: '' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
@@ -133,7 +133,7 @@
   // ---------- admin ----------
   function subs(tab, list, body) { // a second row of tabs inside one tab
     if (!list[V.sub[tab]]) V.sub[tab] = Object.keys(list)[0];
-    return '<nav class="subs" aria-label="' + esc(tab === 'books' ? 'Accounting' : 'Projects') + '">' + Object.keys(list).map(function (k) { return '<button type="button" data-sub="' + k + '"' + (V.sub[tab] === k ? ' aria-current="page"' : '') + '>' + list[k] + '</button>'; }).join('') + '</nav>' + body[V.sub[tab]]();
+    return '<nav class="subs" aria-label="' + esc({ books: 'Accounting', leads: 'CRM' }[tab] || 'Projects') + '">' + Object.keys(list).map(function (k) { return '<button type="button" data-sub="' + k + '"' + (V.sub[tab] === k ? ' aria-current="page"' : '') + '>' + list[k] + '</button>'; }).join('') + '</nav>' + body[V.sub[tab]]();
   }
   function goClient() { V.tab = 'projects'; V.sub.projects = 'clients'; }
   function queue() { var q = []; S.tasks.forEach(function (x) { x.notes.forEach(function (n) { if (n.queued) q.push({ n: n, x: x }); }); }); return q; }
@@ -198,8 +198,9 @@
     };
     var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; }, fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
     body.projects = function () { return subs('projects', { clients: 'Clients', tasks: 'Tasks', people: 'Freelancers' }, body); };
-    body.leads = leads; body.web = web; body.books = function () { return subs('books', { dash: 'Dashboard', overview: 'Checks' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
-    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects', leads: 'Leads', books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
+    var newL = S.leads.filter(function (l) { return l.state === 'new' && /^contact:/.test(l.ref || ''); }).length, newF = S.talent.filter(function (x) { return x.state === 'new'; }).length;
+    body.leads = function () { return subs('leads', { leads: 'Leads' + em(newL), talent: 'Freelancer database' + em(newF) }, { leads: leads, talent: talent }); }; body.web = web; body.books = function () { return subs('books', { dash: 'Dashboard', overview: 'Checks' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
+    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects', leads: 'CRM' + em(newL + newF), books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
   }
   var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
   function readers(k) { return S.subs.filter(function (x) { return x.lang === k && x.state === 'on'; }).length; }
@@ -219,7 +220,7 @@
     $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(title) + '</h2>' + (extra || '') + '<form class="form" data-do="' + form + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + fields + '<div class="foot"><button class="btn">' + esc(save) + '</button>' + (id && DEL[form] ? btn('data-del="' + DEL[form] + '" data-id="' + esc(id) + '"', 'Delete', 'link danger') : '') + '</div></form>';
     if (!$('#dlg').open) $('#dlg').showModal();
   }
-  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete' };
+  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete', 'talent.save': 'talent.delete' };
   var REQ = 'required ', LO = function (v) { return '<select name="lang">' + opts(LANG.map(function (l) { return [l[0], l[2]]; }), v) + '</select>'; };
   var WIN = {
     client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '' };
@@ -281,11 +282,25 @@
     return '<div class="intro row"><h1>Leads</h1>' + btn('data-dlg="lead"', 'New lead', 'btn') + '</div><div class="row"><div class="pick">' + [['open', 'Open'], ['won', 'Won'], ['lost', 'Lost']].map(function (g) { return '<button type="button" data-leadset="' + g[0] + '" aria-pressed="' + (V.leads === g[0]) + '">' + g[1] + ' ' + groups[g[0]].length + '</button>'; }).join('') + '</div>' + (sum ? '<p class="nil">Open leads are worth ' + eur0(sum) + '</p>' : '') + '</div>' +
       (xs.length ? '<div class="scroll"><table><thead><tr><th>Company</th><th>Status</th><th>Next step</th><th>When</th><th>Worth</th><th>From</th></tr></thead><tbody>' + xs.map(function (l) {
         return '<tr><td>' + btn('data-dlg="lead" data-id="' + l.id + '"', l.company) + (l.name && l.name !== l.company ? '<small>' + esc(l.name) + '</small>' : '') + '</td><td><select aria-label="Status of ' + esc(l.company) + '" data-leadstate="' + l.id + '">' + opts(LEAD, l.state) + '</select></td><td class="wrap">' + esc(l.next) + '</td><td>' + (l.due ? day(l.due) + (openLead(l) && l.due < today() ? ' ' + tag('warn', 'Late') : '') : '') + '</td><td>' + (l.value ? eur0(l.value) : '') + '</td><td class="wrap">' + esc(l.source) + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="empty-s"><h2>' + (V.leads === 'open' ? 'No open leads' : 'Nothing here yet') + '</h2><p>Write down every company that could become a client. Audit requests, training requests and people who signed up for an event can be added with one click from their own page.</p>' + (V.leads === 'open' ? btn('data-dlg="lead"', 'New lead', 'btn') : '') + '</div>');
+      }).join('') + '</tbody></table></div>' : '<div class="empty-s"><h2>' + (V.leads === 'open' ? 'No open leads' : 'Nothing here yet') + '</h2><p>Write down every company that could become a client. Messages from the contact page appear here by themselves. Audit requests, training requests and people who signed up for an event can be added with one click from their own page.</p>' + (V.leads === 'open' ? btn('data-dlg="lead"', 'New lead', 'btn') : '') + '</div>');
   }
   WIN.lead = function (id) { var l = id ? by(S.leads, id) : { state: 'new', company: '', name: '', email: '', contact: '', country: '', website: '', source: '', need: '', value: 0, next: '', due: '', notes: '' };
     dialog(id ? l.company : 'New lead', 'lead.save', id, field('Company', inp('company', l.company, REQ + 'maxlength="160"')) + field('Status', '<select name="state">' + opts(LEAD, l.state) + '</select>') + field('Next step', inp('next', l.next, 'maxlength="300" placeholder="Send the proposal"')) + field('When', inp('due', l.due, 'type="date"')) + field('Contact person', inp('name', l.name, 'maxlength="120"')) + field('Email', inp('email', l.email, 'type="email" maxlength="200"')) + field('Phone, LINE or WeChat', inp('contact', l.contact, 'maxlength="200"')) + field('Country', inp('country', l.country, 'maxlength="80"')) + field('Website', inp('website', l.website, 'maxlength="300"')) + field('How you met', inp('source', l.source, 'maxlength="200"')) + field('What they need', area('need', l.need, 3, 'maxlength="3000"'), true) + field('Worth, in euros (your estimate)', inp('value', l.value || '', 'type="number" min="0" step="1"')) + field('Notes', area('notes', l.notes, 5, 'maxlength="10000"'), true), 'Save');
     if (id && !l.client_id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-toclient="' + id + '"', 'They said yes: make a client')); };
+
+  // ---------- freelancers who would like to work with us (/work-with-us) ----------
+  var TAL = [['new', 'New'], ['pool', 'In the database'], ['no', 'Not a fit']], does = function (x) { return x.skills ? x.skills.split(',').map(function (k) { return S.skills[k] || k; }).join(', ') : ''; };
+  function talent() {
+    var xs = S.talent.filter(function (x) { return x.state === V.talent; });
+    return '<div class="intro row"><h1>Freelancer database</h1>' + btn('data-dlg="talent"', 'Add a freelancer', 'btn') + '</div><div class="row"><div class="pick">' + TAL.map(function (g) { return '<button type="button" data-talentset="' + g[0] + '" aria-pressed="' + (V.talent === g[0]) + '">' + g[1] + ' ' + S.talent.filter(function (x) { return x.state === g[0]; }).length + '</button>'; }).join('') + '</div>' + (xs.length ? '<label class="mini">Search <input type="search" id="tq" placeholder="German, ads, Vienna" autocomplete="off"></label>' : '') + '</div>' +
+      (xs.length ? '<div class="scroll"><table id="tal"><thead><tr><th>Name</th><th>Status</th><th>Markets</th><th>Languages</th><th>Does</th><th>Rate</th></tr></thead><tbody>' + xs.map(function (x) {
+        return '<tr data-find="' + esc([x.name, x.email, x.base, x.markets, x.languages, does(x), x.rate, x.about, x.notes].join(' ').toLowerCase()) + '"><td>' + btn('data-dlg="talent" data-id="' + x.id + '"', x.name) + '<small>' + esc(x.base) + '</small></td><td><select aria-label="Status of ' + esc(x.name) + '" data-talentstate="' + x.id + '">' + opts(TAL, x.state) + '</select></td><td class="wrap">' + esc(x.markets) + '</td><td class="wrap">' + esc(x.languages) + '</td><td class="wrap">' + esc(does(x)) + '</td><td class="wrap">' + esc(x.rate) + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="nil" id="tnone" hidden>Nobody matches.</p>' : '<div class="empty-s"><h2>' + (V.talent === 'new' ? 'Nobody new' : 'Nobody here yet') + '</h2><p>Freelancers who fill in the form on the page Work with us appear under New. Choose In the database for the ones that fit.</p></div>') + '<p class="nil">A profile is deleted by itself two years after the last change, as the privacy policy says. Saving it again starts the two years anew.</p>';
+  }
+  WIN.talent = function (id) { var x = id ? by(S.talent, id) : { state: 'pool', name: '', email: '', base: '', markets: '', languages: '', skills: '', link: '', rate: '', about: '', notes: '' }, has = x.skills.split(',');
+    dialog(id ? x.name : 'Add a freelancer', 'talent.save', id, field('Name', inp('name', x.name, REQ + 'maxlength="120"')) + field('Status', '<select name="state">' + opts(TAL, x.state) + '</select>') + field('Email', inp('email', x.email, REQ + 'type="email" maxlength="200"')) + field('Lives in', inp('base', x.base, 'maxlength="160"')) + field('Markets', inp('markets', x.markets, 'maxlength="300"')) + field('Languages', inp('languages', x.languages, 'maxlength="300"')) +
+      '<fieldset class="full ticks"><legend>Does</legend>' + Object.keys(S.skills).map(function (k) { return '<label class="chk"><input type="checkbox" name="skill_' + k + '"' + (has.indexOf(k) >= 0 ? ' checked' : '') + '> ' + esc(S.skills[k]) + '</label>'; }).join('') + '</fieldset>' + field('LinkedIn or portfolio', inp('link', x.link, 'maxlength="400"')) + field('Usual rate', inp('rate', x.rate, 'maxlength="120"')) + field('What they wrote', area('about', x.about, 4, 'maxlength="3000"'), true) + field('Your notes', area('notes', x.notes, 4, 'maxlength="10000"'), true), 'Save',
+      id ? '<p class="meta">Received ' + when(x.created) + (x.country ? ', from ' + esc(x.country) : '') + ', ' + tagName(x.lang) + ' page. <a href="mailto:' + esc(x.email) + '">Write an email</a>' + (/^https?:\/\//.test(x.link) ? ', <a href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">open the profile</a>' : '') + '</p>' : ''); };
 
   // ---------- accounting ----------
   var CATS = [['sale', 'Sale'], ['refund', 'Refund to a customer'], ['otherin', 'Other income'], ['fees', 'Bank and payment fees'], ['software', 'Software and tools'], ['ads', 'Advertising'], ['freelancers', 'Freelancers'], ['teachers', 'Teachers'], ['events', 'Event costs'], ['travel', 'Travel'], ['office', 'Office, legal and accounting'], ['salary', 'Salaries'], ['tax', 'Taxes'], ['other', 'Other cost'], ['dispute', 'Disputed payment'], ['transfer', 'Between our own accounts'], ['owner', 'To or from an owner']];
@@ -522,6 +537,7 @@
     else if ('all' in s) { V.ids = null; draw(); }
     else if (s.leadof) act('lead.from', { from: s.leadof, id: s.id }, 'Added to your leads.');
     else if (s.leadset) { V.leads = s.leadset; draw(); }
+    else if (s.talentset) { V.talent = s.talentset; draw(); }
     else if (s.toclient) act('lead.client', { id: s.toclient }, 'Client created. Add the market and the goal.').then(function () { var l = S && by(S.leads, s.toclient); if (l && l.client_id) { V.client = l.client_id; goClient(); draw(true); } });
     else if ('sync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('books.sync', {}, 'Stripe and Wise are up to date.').then(function () { b.disabled = false; b.textContent = 'Update now'; }); }
     else if ('gsync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('web.sync', {}, 'Read from Google.').then(function () { V.web = null; if (V.tab === 'web') draw(); }); }
@@ -543,9 +559,13 @@
     else if (s.again) act('ask.again', { id: s.again }, 'Sent back to the client for approval.');
     else if (s.keep) act('note.keep', { id: s.keep }, 'Kept internal. The client does not see it.');
   });
+  document.addEventListener('input', function (e) { // search in the freelancer database: every word has to be there
+    if (e.target.id !== 'tq') return; var w = e.target.value.toLowerCase().split(/[\s,]+/).filter(Boolean), n = 0;
+    document.querySelectorAll('#tal tbody tr').forEach(function (r) { r.hidden = !w.every(function (q) { return r.dataset.find.indexOf(q) >= 0; }); if (!r.hidden) n += 1; }); $('#tnone').hidden = n > 0;
+  });
   document.addEventListener('change', function (e) {
     var x = e.target;
-    if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'days') { V.days = Number(x.value); V.web = null; draw(); } else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x); else if (x.id === 'pf') { if (x.files[0]) setPic(x.files[0], 'Press Save to use this poster.'); }
+    if (x.dataset.talentstate) act('talent.state', { id: x.dataset.talentstate, state: x.value }, 'Saved.'); else if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'days') { V.days = Number(x.value); V.web = null; draw(); } else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x); else if (x.id === 'pf') { if (x.files[0]) setPic(x.files[0], 'Press Save to use this poster.'); }
     else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
     else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }

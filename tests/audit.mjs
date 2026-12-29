@@ -16,7 +16,6 @@ ok('no origin refused', (await fetch(`${B}/api/audit`, { method: 'POST', body: J
 ok('GET refused', (await fetch(`${B}/api/audit`)).status === 405);
 for (const [name, d] of Object.entries({ 'not json': '{', list: '[]', 'no product': { ...good, product: ' ' }, 'no market': { ...good, markets: [] }, 'unknown market': { ...good, markets: ['__proto__'] }, 'market as text': { ...good, markets: 'de' }, 'market as object': { ...good, markets: [{}] }, 'no goal': { ...good, goal: '' }, 'unknown goal': { ...good, goal: 'constructor' }, 'no services': { ...good, services: [] }, 'bad email': { ...good, email: 'a@b' }, 'name as list': { ...good, name: ['x'] }, 'budget as number': { ...good, budget: 3 }, 'too long': { ...good, product: 'x'.repeat(2001) }, 'huge': { ...good, extra: 'x'.repeat(21000) }, 'no company': { ...good, company: '' } })) { const r = await post('/api/audit', d); ok(name, r.s === 400, r.s); }
 ok('spam trap looks fine', (await post('/api/audit', { ...good, company: 'SPAM', trap: 'x' })).s === 200);
-ok('old address gone', (await post('/api/contact', { name: 'x', email: 'a@b.co', subject: 's', message: 'hello there' })).s !== 200);
 for (let i = 0; i < 4; i += 1) ok(`request ${i + 2}`, (await post('/api/audit', { ...good, company: `Co ${i}`, lang: ['en', 'zh-CN', 'xx', 'en'][i], page: i ? '/' : 'javascript:x' })).s === 200);
 ok('sixth in an hour refused', (await post('/api/audit', good)).s === 429);
 ok('not readable without login', (await state('nobody')).error === 'login');

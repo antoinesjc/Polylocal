@@ -17,7 +17,7 @@ export async function open(request, url, max) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return [null, reply({ ok: false }, 400)];
   return d.trap ? [null, reply({ ok: true })] : [d, null];
 }
-async function slow(db, request) { // counts every try, also the refused ones
+export async function slow(db, request) { // counts every try, also the refused ones
   const ip = `form:${request.headers.get('cf-connecting-ip') || 'local'}`, t = now();
   const n = (await db.prepare('SELECT count(*) n FROM signups WHERE ip=? AND at>?').bind(ip, t - 3600).first()).n;
   if (n >= PER_HOUR) return true;
@@ -26,7 +26,7 @@ async function slow(db, request) { // counts every try, also the refused ones
 }
 export function tell(env, ctx, url, send, subject, lines) {
   ctx.waitUntil((async () => {
-    const db = env.PORTAL, n = (await db.prepare('SELECT (SELECT count(*) FROM seats WHERE created>?1)+(SELECT count(*) FROM trainings WHERE created>?1) n').bind(now() - 86400).first()).n;
+    const db = env.PORTAL, n = (await db.prepare("SELECT (SELECT count(*) FROM seats WHERE created>?1)+(SELECT count(*) FROM trainings WHERE created>?1)+(SELECT count(*) FROM talent WHERE created>?1)+(SELECT count(*) FROM leads WHERE created>?1 AND ref LIKE 'contact:%') n").bind(now() - 86400).first()).n;
     if (n > ALERTS_PER_DAY) return;
     for (const a of (await db.prepare("SELECT email FROM users WHERE role='admin' AND active=1").all()).results) await send(env, a.email, subject, lines, ['Open the portal', `${url.origin}/portal`]);
   })().catch((e) => console.error('events: alert not sent', e?.message)));

@@ -6,6 +6,7 @@ import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
 import { eventPage, sitemap } from './eventpage.js';
+import { contact, freelance, forget } from './talent.js';
 import { syncBooks } from './books.js';
 import { buy, ticket, hook } from './tickets.js';
 import { countVisit, syncWeb } from './web.js';
@@ -35,7 +36,8 @@ function legacy(path) {
   const renamed = { 'get-more-out-of-a-trade-fair': 5, 'how-business-differs-across-europe': 9, 'is-english-enough-in-europe': 26, 'find-the-person-who-decides': 31 }[path.replace('/insight/', '')];
   if (renamed) return POSTS[renamed];
   if (path === '/insights' || path.startsWith('/insight/')) return '/insight'; // also guides that were removed
-  if (path === '/contact' || path === '/contact-us') return '/contactus';
+  if (path === '/contact-us') return '/contact';
+  if (path === '/jobs' || path.startsWith('/jobs/')) return '/work-with-us';
   if (path === '/about') return '/about-us';
   // Pages that Odoo had by itself
   if (path === '/privacy') return '/privacy-policy';
@@ -61,7 +63,7 @@ export default {
   },
   // Every morning: read the new payments from Stripe and the balances from Wise into the books (wrangler.jsonc, triggers).
   // Then what people searched on Google (worker/web.js).
-  async scheduled(event, env, ctx) { ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message)).then(() => syncWeb(env)).catch((e) => console.error('web: not updated', e?.message))); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(forget(env.PORTAL).catch((e) => console.error('talent: not cleaned up', e?.message))); ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message)).then(() => syncWeb(env)).catch((e) => console.error('web: not updated', e?.message))); },
 };
 
 // Safari and iPhones play a video only if the server can send it in parts (Range requests). The files are under 1 MB.
@@ -94,7 +96,7 @@ async function route(request, env, url, indexed, ctx) {
   if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
   if (p === '/api/stripe') return hook(request, env, ctx, url, send);
   if (p === '/api/ticket/state') return ticket(request, env, ctx, url, send);
-  const form = { '/api/ticket': buy, '/api/audit': audit, '/api/reserve': reserve, '/api/training': training }[p];
+  const form = { '/api/ticket': buy, '/api/audit': audit, '/api/reserve': reserve, '/api/training': training, '/api/contact': contact, '/api/freelance': freelance }[p];
   if (form || p === '/api/subscribe') {
     if (request.method !== 'POST') return json({ ok: false, error: 'Use POST' }, 405);
     try { return form ? await form(request, env, ctx, url, send) : await subscribe(request, env, url); }

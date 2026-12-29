@@ -85,8 +85,8 @@ down = false; strong = true; await new Promise((x) => setTimeout(x, 20500)); r =
 // ---- others see nothing
 const c = r.j.clients[0].id; await act('a', 'user.save', { email: 'c@test.local', name: 'C', role: 'client', client: c, lang: 'en', active: true }); await act('a', 'user.save', { email: 'f@test.local', name: 'F', role: 'freelancer', lang: 'en', active: true }); await enter('c', 'c@test.local'); await enter('f', 'f@test.local');
 for (const j of ['c', 'f']) {
-  const s = JSON.stringify(await (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook(j) } })).json()); ok(`${j}: no leads, no money`, s.includes('"me"') && !/"leads"|"books"|stripe:|Corner Shop/.test(s), s.slice(0, 200));
-  for (const a of ['lead.save', 'lead.state', 'lead.from', 'lead.client', 'lead.delete', 'event.read', 'books.sync', 'books.set', 'money.save', 'money.delete', 'flag.ok', 'flag.back']) ok(`${j} refused ${a}`, (await act(j, a, { id: lead })).s === 403);
+  const s = JSON.stringify(await (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook(j) } })).json()); ok(`${j}: no leads, no money`, s.includes('"me"') && !/"leads"|"talent"|"books"|stripe:|Corner Shop/.test(s), s.slice(0, 200));
+  for (const a of ['lead.save', 'lead.state', 'lead.from', 'lead.client', 'lead.delete', 'talent.save', 'talent.state', 'talent.delete', 'event.read', 'books.sync', 'books.set', 'money.save', 'money.delete', 'flag.ok', 'flag.back']) ok(`${j} refused ${a}`, (await act(j, a, { id: lead })).s === 403);
   ok(`${j} refused statement`, (await statement(j, one)).s === 403);
 }
 ok('statement needs a login', (await statement('', one)).s === 401); ok('statement from another site refused', (await statement('a', one, { origin: 'https://evil.example' })).s === 403);

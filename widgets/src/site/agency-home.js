@@ -1,5 +1,6 @@
 // Homepage of the marketing-agency version of the site: plain HTML for the static build.
 // Text: agency-text.js. Styles: agency.css. Behaviour of the service squares: agency-client.js.
+import { JOIN } from './agency-join.js';
 import { mzShow } from './agency-case.js';
 import { auditForm } from './agency-audit.js';
 import { homeDash } from './agency-new.js';
@@ -122,7 +123,7 @@ export function agencyFooter(lang, href) {
   return `<footer class="ag-foot"><div class="ag-foot-in">
   <div class="ag-foot-a"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="136" height="34"><p>${esc(t.line)}</p><p><a href="mailto:contact@polylocal.eu">contact@polylocal.eu</a></p><p class="ag-social">${social(lang)}</p></div>
   <nav aria-label="${esc(P.nav[1][0])}"><ul>${S.map(([n], i) => a(`/services/${SLUGS[i]}`, n)).join('')}</ul></nav>
-  <nav aria-label="Polylocal"><ul>${P.nav.map(([l, p]) => a(p, l)).join('')}${a('/contactus', AGENCY[lang].nav.cta)}<li><a href="/portal#${PORTAL_LANG[lang]}">${esc(P.login)}</a></li></ul></nav>
+  <nav aria-label="Polylocal"><ul>${a('/events', P.nav[3][0])}${a('/contact', JOIN[lang].foot[0])}${a('/work-with-us', JOIN[lang].foot[1])}</ul></nav>
   <form class="ag-news" id="news" data-form="subscribe" novalidate><h2>${esc(t.news.title)}</h2><p>${esc(t.news.text)}</p>
     <div class="ag-news-row"><input type="email" name="email" placeholder="${esc(t.news.email)}" aria-label="${esc(t.news.email)}" autocomplete="email" maxlength="200" required><button type="submit">${esc(t.news.send)}</button></div>
     <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="pl-note" role="status"></p><p class="ag-news-fine">${esc(t.news.note)}</p></form>
