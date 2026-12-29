@@ -32,6 +32,6 @@ delete jar.pl_session; for (const k of Object.keys(jar)) delete jar[k]; ok('nobo
 sql("UPDATE talent SET changed=1 WHERE name='Bo'"); await fetch(`${B}/cdn-cgi/handler/scheduled`); await wait(1500); const left = sql('SELECT name FROM talent'); ok('old profiles go, new ones stay', !left.includes('Bo') && left.includes('Anna'), left);
 // ---- pages
 for (const p of ['/contact', '/work-with-us']) for (const z of ['', '/zh_TW', '/zh_CN']) { const h = await fetch(B + z + p, { redirect: 'manual' }), x = await h.text(); ok(`page ${z}${p}`, h.status === 200 && x.includes('data-enq=') && !x.includes('id="news-pop"')); }
-const home = await (await fetch(`${B}/zh_TW`)).text(), foot = home.slice(home.indexOf('ag-foot"')); ok('footer', ['/zh_TW/events', '/zh_TW/contact', '/zh_TW/work-with-us', '/zh_TW/services/training'].every((x) => foot.includes(`href="${x}"`)) && !/href="\/zh_TW\/(insight|about-us|contactus|how-we-work)"/.test(foot) && !foot.includes('/portal#'));
+const home = await (await fetch(`${B}/zh_TW`)).text(), foot = home.slice(home.indexOf('ag-foot"')); ok('footer', ['/zh_TW/services', '/zh_TW/events', '/zh_TW/contact', '/zh_TW/work-with-us'].every((x) => foot.includes(`href="${x}"`)) && !/href="\/zh_TW\/(insight|about-us|contactus|how-we-work|services\/[a-z-]+)"/.test(foot) && !foot.includes('/portal#'));
 ok('sitemap', (await (await fetch(`${B}/sitemap.xml`)).text()).includes('https://polylocal.eu/zh_CN/work-with-us'));
 console.log(`${n - bad} of ${n} contact and freelancer checks passed`); process.exit(bad ? 1 : 0);
