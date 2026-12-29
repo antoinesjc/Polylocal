@@ -109,6 +109,13 @@ const social = (lang) => [
   ...(lang === 'zh-TW' ? [['Instagram', 'https://www.instagram.com/polylocal.tw/', '<g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.200"/></g><circle cx="17.200" cy="6.800" r="1.300" fill="currentColor"/>']] : []),
 ].map(([n, u, i]) => `<a href="${u}" rel="noopener" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg></a>`).join('');
 
+// The newsletter window that opens after 30 seconds on the site (site-client.js). Same form, note and lists as the footer.
+export function newsPop(lang) {
+  const n = AGENCY[lang].footer.news; const [h, p, no, shut] = n.pop;
+  return `<dialog class="x-pop${lang === 'en' ? '' : ' zh'}" id="news-pop" aria-labelledby="news-pop-t"><div class="map"><img src="/assets/agency/europe-dots.svg" alt="" loading="lazy"></div><button class="x" type="button" data-shut aria-label="${esc(shut)}">×</button><div class="in"><h2 id="news-pop-t" tabindex="-1" autofocus>${esc(h)}</h2><p>${esc(p)}</p>
+  <form data-form="subscribe" novalidate><input type="email" name="email" placeholder="${esc(n.email)}" aria-label="${esc(n.email)}" autocomplete="email" maxlength="200" required><div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><button class="go" type="submit">${esc(n.send)}</button><p class="pl-note" role="status"></p><p class="fine">${esc(n.note)}</p></form><button class="no" type="button" data-shut data-done="${esc(shut)}">${esc(no)}</button></div></dialog>`;
+}
+
 export function agencyFooter(lang, href) {
   const t = AGENCY[lang].footer; const P = PAGES[lang]; const S = AGENCY[lang].services.items;
   const a = (p, l) => `<li><a href="${href(p, lang)}">${esc(l)}</a></li>`;

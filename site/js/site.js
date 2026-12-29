@@ -34,11 +34,35 @@
           if (!res.ok) throw new Error((res.j && res.j.error) || 'error');
           form.reset();
           say(out, T.subscribed, 'ok');
+          form.dispatchEvent(new CustomEvent('pl-subscribed', { bubbles: true }));
         })
         .catch(function () { say(out, T.error, 'err'); })
         .then(function () { if (btn) btn.disabled = false; });
     });
   });
+
+  // Newsletter window: after 30 seconds on the site, counted over all pages and only while the page is in view.
+  // Shown once in 30 days, never again after subscribing, and not on a page where someone started to fill in a form.
+  (function () {
+    var pop = document.getElementById('news-pop'), DAY = 864e5, busy = false, timer;
+    function get(s, k) { try { return Number(window[s].getItem(k)) || 0; } catch (e) { return 0; } }
+    function set(s, k, v) { try { window[s].setItem(k, v); return true; } catch (e) { return false; } }
+    document.addEventListener('pl-subscribed', function (e) {
+      set('localStorage', 'pl_news', Date.now() + 3650 * DAY); clearInterval(timer);
+      if (pop && pop.contains(e.target)) { pop.classList.add('done'); var no = pop.querySelector('.no'); no.textContent = no.getAttribute('data-done'); no.focus(); }
+    });
+    if (!pop || !pop.showModal || get('localStorage', 'pl_news') > Date.now()) return;
+    ['input', 'change'].forEach(function (n) { document.addEventListener(n, function (e) { if (!pop.contains(e.target)) busy = true; }); });
+    pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('[data-shut]')) pop.close(); });
+    timer = setInterval(function () {
+      if (document.hidden) return;
+      var n = get('sessionStorage', 'pl_seconds') + 1; if (!set('sessionStorage', 'pl_seconds', n)) { clearInterval(timer); return; } // without a memory it would come back on every page
+      if (n < 30 || busy || document.querySelector('dialog[open],.pl-menu[open],details[data-drop][open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      clearInterval(timer);
+      if (get('localStorage', 'pl_news') > Date.now() || !set('localStorage', 'pl_news', Date.now() + 30 * DAY)) return; // perhaps closed in another tab
+      pop.showModal();
+    }, 1000);
+  })();
 
   // Language menu: close on a click elsewhere or on Escape.
   document.querySelectorAll('details[data-drop]').forEach(function (d) {

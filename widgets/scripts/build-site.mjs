@@ -19,7 +19,7 @@ import { SITE, NAV, SEO, FORMS, PRIVACY } from '../src/site/config.js';
 import CONTACT from '../src/contact/i18n.js';
 import FOOTER from '../src/footer/i18n.js';
 import { AGENCY } from '../src/site/agency-text.js';
-import { agencyHome, agencyHeader, agencyFooter } from '../src/site/agency-home.js';
+import { agencyHome, agencyHeader, agencyFooter, newsPop } from '../src/site/agency-home.js';
 import { agencyPages, notFound } from '../src/site/agency-pages.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
@@ -243,6 +243,7 @@ ${agencyHeader(lang, path, href, langsOf(path))}
 ${body}
 </main>
 ${footerHtml}
+${['/contactus', '/privacy-policy', '/404'].includes(path) ? '' : newsPop(lang)}
 <script>window.PL_FORMS=${JSON.stringify(FORMS[lang])};</script>
 <script src="/js/site.js" defer></script>
 ${agency ? '<script src="/js/agency.js" defer></script>' : ''}${body.includes('<polylocal-map') ? '<script src="/js/polylocal-map.js" defer></script>' : ''}

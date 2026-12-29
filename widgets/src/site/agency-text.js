@@ -47,7 +47,7 @@ export const AGENCY = {
       body: 'Answer a few questions. We write a short report on your market and walk you through it in a 30-minute call, in Mandarin or English. It is free.',
       points: ['How visible you are on Google there', 'Which competitors your buyers find instead', 'Which channel to start with, and why'],
     },
-    footer: { line: 'Digital marketing for Asian companies in Europe.', privacy: 'Privacy policy', news: { title: 'Selling in Europe, in your inbox', text: 'Our newsletter, with practical advice on reaching European buyers.', email: 'Your email address', send: 'Subscribe', note: 'By subscribing, you agree to receive emails from Polylocal. You can unsubscribe at any time.' } },
+    footer: { line: 'Digital marketing for Asian companies in Europe.', privacy: 'Privacy policy', news: { title: 'Selling in Europe, in your inbox', text: 'Our newsletter, with practical advice on reaching European buyers.', email: 'Your email address', send: 'Subscribe', note: 'By subscribing, you agree to receive emails from Polylocal. You can unsubscribe at any time.', pop: ['Keep up with digital marketing in Europe', 'Our newsletter tells you what is changing on Google, on LinkedIn and in email, and how to use it to reach European buyers.', 'No thanks', 'Close'] } },
   },
 
   'zh-TW': {
@@ -92,7 +92,7 @@ export const AGENCY = {
       body: '回答幾個問題，我們就為你準備一份簡短的市場報告，並用 30 分鐘的線上會議以中文說明。完全免費。',
       points: ['你在當地 Google 上的能見度', '買家現在找到的是哪些競爭對手', '應該先從哪個管道開始，以及原因'],
     },
-    footer: { line: '協助亞洲企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策', news: { title: '訂閱歐洲市場電子報', text: '與歐洲買家往來的實用建議，直接寄到你的信箱。', email: '你的電子郵件', send: '訂閱', note: '訂閱即表示你同意接收 Polylocal 的電子郵件，你可以隨時取消訂閱。' } },
+    footer: { line: '協助亞洲企業開拓歐洲市場的數位行銷公司。', privacy: '隱私權政策', news: { title: '訂閱歐洲市場電子報', text: '與歐洲買家往來的實用建議，直接寄到你的信箱。', email: '你的電子郵件', send: '訂閱', note: '訂閱即表示你同意接收 Polylocal 的電子郵件，你可以隨時取消訂閱。', pop: ['掌握歐洲數位行銷趨勢', 'Google、LinkedIn 與電子郵件行銷在歐洲有哪些新變化？我們的電子報為你整理重點，並告訴你如何運用這些變化接觸歐洲買家。', '不用了，謝謝', '關閉'] } },
   },
 
   'zh-CN': {
@@ -137,7 +137,7 @@ export const AGENCY = {
       body: '回答几个问题，我们就为你准备一份简短的市场报告，并用 30 分钟的线上会议以中文讲解。完全免费。',
       points: ['你在当地谷歌上的可见度', '买家现在找到的是哪些竞争对手', '应该先从哪个渠道开始，以及原因'],
     },
-    footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策', news: { title: '订阅欧洲市场电子报', text: '与欧洲买家打交道的实用建议，直接发到你的邮箱。', email: '你的邮箱', send: '订阅', note: '订阅即表示你同意接收 Polylocal 的邮件，你可以随时取消订阅。' } },
+    footer: { line: '帮助亚洲企业开拓欧洲市场的数字营销公司。', privacy: '隐私政策', news: { title: '订阅欧洲市场电子报', text: '与欧洲买家打交道的实用建议，直接发到你的邮箱。', email: '你的邮箱', send: '订阅', note: '订阅即表示你同意接收 Polylocal 的邮件，你可以随时取消订阅。', pop: ['掌握欧洲数字营销趋势', '谷歌、LinkedIn 和邮件营销在欧洲有哪些新变化？我们的电子报为你整理重点，并告诉你如何利用这些变化接触欧洲买家。', '不用了，谢谢', '关闭'] } },
   },
 };
 
