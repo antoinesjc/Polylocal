@@ -1,6 +1,7 @@
 // Two website forms and what the admin does with them, in the portal under CRM:
 // /contact (/api/contact): every message becomes a lead. /work-with-us (/api/freelance): every form goes to the freelancer database.
 import { now, uid, reply, Refuse, text, id, one, mail } from './lib.js';
+import { incoming } from './leads.js';
 import { open, slow, tell, safely, TAG } from './events.js';
 
 // What a freelancer does. The build checks that the form (agency-join.js) uses the same codes.
@@ -18,11 +19,11 @@ const web = (v, need) => { // people type linkedin.com/in/name, without https://
 
 export const contact = (request, env, ctx, url, send) => safely(async () => {
   const [d, no] = await open(request, url, 12000); if (no) return no;
-  const db = env.PORTAL, l = Object.hasOwn(TAG, d.lang) ? TAG[d.lang] : 'en', from = request.cf?.country || '', key = uid(), t = now();
+  const db = env.PORTAL, l = Object.hasOwn(TAG, d.lang) ? TAG[d.lang] : 'en', from = request.cf?.country || '';
   const r = { name: line(d.name, 120, true), company: line(d.company, 160), email: mail(d.email), contact: line(d.contact, 200), website: line(d.website, 300), need: text(d.message, 3000, true) };
   if (await slow(db, request)) throw new Refuse('slow_down', 429);
-  await db.prepare("INSERT INTO leads (id,created,changed,ref,state,company,name,email,contact,website,source,need,notes) VALUES (?,?,?,?,'new',?,?,?,?,?,'Contact form',?,?)").bind(key, t, t, `contact:${key}`, r.company || r.name, r.name, r.email, r.contact, r.website, r.need, `Wrote on the ${LANG[l]} website${from ? `, from ${from}` : ''}.`).run();
-  tell(env, ctx, url, send, `New message from the website: ${r.company || r.name}`, [`${r.name}${r.company ? ` from ${r.company}` : ''} filled in the contact form.`, r.need.replace(/\s+/g, ' ').slice(0, 400), `Email: ${r.email}`, 'It is saved as a new lead in the portal, under CRM.']);
+  await incoming(db, { ...r, company: r.company || r.name, country: from, lang: l, source: 'Contact form', notes: `Wrote on the ${LANG[l]} website${from ? `, from ${from}` : ''}.` }, `contact:${uid()}`, 'website');
+  tell(env, ctx, url, send, `New message from the website: ${r.company || r.name}`, [`${r.name}${r.company ? ` from ${r.company}` : ''} filled in the contact form.`, r.need.replace(/\s+/g, ' ').slice(0, 400), `Email: ${r.email}`, 'It is in the portal, under CRM, Leads.']);
   return reply({ ok: true });
 });
 

@@ -222,3 +222,26 @@ td small{display:block;font-size:13.5px;color:var(--muted)}td select{margin:0;pa
 
 /* freelancer database */
 .form fieldset.ticks{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.form fieldset.ticks legend{padding:0;margin-bottom:8px}.mini input{margin:0;width:230px}@media (max-width:640px){.form fieldset.ticks{grid-template-columns:1fr}}
+
+/* leads: the sales workspace */
+.goals{display:grid;gap:10px}.goals .sums dd small{font:600 16px/1.2 var(--d)}
+.views{flex-wrap:wrap;margin-bottom:-14px}
+.sugs{display:grid;gap:18px;max-width:860px}.sugs .meta a,#side .meta a,.dots a,.src a,#side .lines a{color:var(--deep)}.sugs h2{font-size:22px;margin:0 0 4px}.sugs .head{align-items:flex-start;flex-wrap:nowrap}.sugs h3{margin-top:14px}.sugs .acts{margin-top:20px}
+.fit{flex:none;background:var(--pale);border-radius:8px;padding:8px 12px;font:600 14px/1.2 var(--d);color:var(--ink)}.fit b{font-size:20px}
+.dots{display:grid;gap:6px;margin-top:4px}.dots li{padding-left:18px;position:relative}.dots li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--sky)}
+.src{margin-top:14px}.src summary{cursor:pointer;font-weight:600;color:var(--deep);padding:4px 0}.src li{overflow-wrap:anywhere;font-size:15px}
+.board.six{grid-template-columns:repeat(6,minmax(152px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}.board.six .card>button{overflow-wrap:anywhere}.onecol{display:none}
+.filters{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:14px}.lines.box>li:first-child{border-top:0}.lines.box{padding-top:10px;padding-bottom:10px}
+#side{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:none;width:min(680px,100vw);max-width:none;border-radius:0;padding:28px 32px 48px;overflow-y:auto;overscroll-behavior:contain}
+#side[open]{display:grid;gap:26px;align-content:start;grid-template-columns:minmax(0,1fr)}#side>header h2{font-size:28px;margin-right:48px}#side section{border-top:1px solid var(--line);padding-top:22px}#side section h2{font-size:19px;margin:0 0 10px}#side .head h2{margin:0}#side>.x{position:absolute;z-index:2}
+#side .read{white-space:pre-line;overflow-wrap:anywhere}#side .ask{padding:18px 20px}#side .ask .acts{margin-top:12px}
+.nx{display:grid;grid-template-columns:170px 1.5fr 1fr;gap:20px;background:var(--bg);border-radius:10px;padding:18px 20px}.nx b{display:block;font:700 16px/1.4 var(--d);color:var(--ink);overflow-wrap:anywhere}.nx span{display:block;font-size:14px;color:var(--muted)}.logs .btn{padding:11px 14px;font-size:14px}
+.mail{background:var(--bg);border-radius:10px;padding:18px 20px;margin:14px 0;display:grid;gap:10px}.mail .ftn{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted)}a.btn{display:inline-block;text-decoration:none}#side .note{margin:0 0 12px}#msg .foot{flex-wrap:wrap}
+.time{display:grid}.time>li{padding:12px 0 12px 20px;border-left:3px solid var(--line);position:relative}.time>li::before{content:"";position:absolute;left:-7px;top:19px;width:11px;height:11px;border-radius:50%;background:var(--sky)}.time .email_in::before,.time .message::before,.time .in::before{background:var(--clay-dk)}.time .change::before,.time .agent::before{background:var(--line)}
+.time .hd b{font:700 15px/1.4 var(--d);color:var(--ink)}.time time{font-size:14px;margin-left:6px}.time .read{margin-top:4px}.time details{margin-top:4px}.time summary{cursor:pointer}.time .link{font-size:14px}.end{padding-top:22px;gap:14px 24px}.key{background:var(--bg);border-radius:8px;padding:14px;margin:12px 0}
+#dlg p+p,#dlg p+.acts{margin-top:12px}
+@media (max-width:900px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}}
+@media (max-width:700px){.onecol{display:block}.board.six{display:block;overflow:visible;margin:0;padding:0}.board.six>section{display:none}.board.six>section.on{display:block}
+ #side{padding:20px 18px 40px}.nx{grid-template-columns:1fr 1fr}.nx label{grid-column:1/-1}.logs{display:grid;grid-template-columns:1fr 1fr}.sugs .box{padding:20px 18px}.goals .sums{grid-template-columns:1fr 1fr}.pick.views{gap:2px}.pick.views button{padding:11px 9px;font-size:14px}}
+#toast[popover]{inset:auto auto 28px 50%;margin:0;border:0;width:max-content}
+.board.six .card{padding:14px 13px}

@@ -7,6 +7,8 @@ import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
 import { eventPage, sitemap } from './eventpage.js';
 import { contact, freelance, forget } from './talent.js';
+import { leadsAgent } from './agent.js';
+import { tidyLeads } from './leads.js';
 import { syncBooks } from './books.js';
 import { buy, ticket, hook } from './tickets.js';
 import { countVisit, syncWeb } from './web.js';
@@ -63,7 +65,7 @@ export default {
   },
   // Every morning: read the new payments from Stripe and the balances from Wise into the books (wrangler.jsonc, triggers).
   // Then what people searched on Google (worker/web.js).
-  async scheduled(event, env, ctx) { ctx.waitUntil(forget(env.PORTAL).catch((e) => console.error('talent: not cleaned up', e?.message))); ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message)).then(() => syncWeb(env)).catch((e) => console.error('web: not updated', e?.message))); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(forget(env.PORTAL).catch((e) => console.error('talent: not cleaned up', e?.message))); ctx.waitUntil(tidyLeads(env.PORTAL).catch((e) => console.error('leads: not cleaned up', e?.message))); ctx.waitUntil(syncBooks(env).catch((e) => console.error('books: not updated', e?.message)).then(() => syncWeb(env)).catch((e) => console.error('web: not updated', e?.message))); },
 };
 
 // Safari and iPhones play a video only if the server can send it in parts (Range requests). The files are under 1 MB.
@@ -102,6 +104,7 @@ async function route(request, env, url, indexed, ctx) {
     try { return form ? await form(request, env, ctx, url, send) : await subscribe(request, env, url); }
     catch (e) { return json({ ok: false, error: 'Could not save. Please email contact@polylocal.eu.' }, 500); }
   }
+  if (p.startsWith('/api/leads-agent/')) return leadsAgent(request, env, url);
   if (p.startsWith('/api/portal/')) return portalApi(request, env, ctx, url);
   if (p === '/unsubscribe') return guard(await unsubscribe(request, env, url));
   if (p === '/portal') return guard(await env.ASSETS.fetch(request));

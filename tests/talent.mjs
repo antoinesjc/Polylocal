@@ -10,16 +10,16 @@ await post('/api/portal/login', { email: 'admin@test.local' }); await wait(600);
 // ---- contact
 const C = { lang: 'zh-TW', name: 'Lin', company: '', email: 'Lin@Test.local', message: 'Hello\nwe sell <b>pumps</b>' };
 ok('message saved', (await post('/api/contact', C)).s === 200); let s = await S(), l = s.leads[0];
-ok('it is a lead', s.leads.length === 1 && l.company === 'Lin' && l.email === 'lin@test.local' && l.state === 'new' && l.source === 'Contact form' && l.need.includes('<b>pumps') && l.notes.includes('Traditional Chinese') && l.ref.startsWith('contact:'), JSON.stringify(l));
+ok('it is a lead', s.leads.length === 1 && l.company === 'Lin' && l.review === 'approved' && l.state === 'new' && l.source === 'Contact form' && l.need.includes('<b>pumps') && l.notes.includes('Traditional Chinese') && l.ref.startsWith('contact:'), JSON.stringify(l));
 await wait(500); let log = readFileSync(LOG, 'utf8'); ok('admin gets an email', log.includes('New message from the website: Lin'));
-ok('company used', (await post('/api/contact', { ...C, company: 'Acme' })).s === 200 && (await S()).leads.some((x) => x.company === 'Acme'));
+ok('company used', (await post('/api/contact', { ...C, company: 'Acme', email: 'other@test.local' })).s === 200 && (await S()).leads.some((x) => x.company === 'Acme'));
 for (const [k, d, code] of [['no message', { message: ' ' }, 'missing'], ['no name', { name: '' }, 'missing'], ['bad email', { email: 'x' }, 'bad_email'], ['too long', { message: 'x'.repeat(3001) }, 'too_long']]) ok(k, (await post('/api/contact', { ...C, ...d })).j.error === code);
 ok('spam trap', (await post('/api/contact', { ...C, trap: 'x' })).s === 200 && (await S()).leads.length === 2); ok('other site', (await post('/api/contact', C, { origin: 'https://evil.example' })).s === 403); ok('only POST', (await fetch(`${B}/api/contact`)).status === 405);
 for (let i = 0; i < 3; i += 1) await post('/api/contact', C); ok('too many', (await post('/api/contact', C)).s === 429); fresh();
 ok('lead becomes a client', (await act('lead.client', { id: l.id })).s === 200);
 // ---- freelancers
 const F = { lang: 'en', name: 'Anna', email: 'anna@test.local', base: 'Vienna, Austria', markets: 'Austria, Germany', languages: 'German (native)', skills: ['ads', 'seo', 'ads'], link: 'linkedin.com/in/anna', rate: '€50', about: 'x' };
-ok('form saved', (await post('/api/freelance', F)).s === 200); s = await S(); let t = s.talent[0]; ok('in the database as new', s.talent.length === 1 && t.state === 'new' && t.skills === 'ads,seo' && t.link === 'https://linkedin.com/in/anna' && s.leads.length === 5, JSON.stringify(t));
+ok('form saved', (await post('/api/freelance', F)).s === 200); s = await S(); let t = s.talent[0]; ok('in the database as new', s.talent.length === 1 && t.state === 'new' && t.skills === 'ads,seo' && t.link === 'https://linkedin.com/in/anna' && s.leads.length === 2, JSON.stringify(t));
 await wait(500); ok('admin gets an email', readFileSync(LOG, 'utf8').includes('New freelancer: Anna'));
 for (const [k, d] of [['script link', { link: 'javascript:alert(1)' }], ['data link', { link: 'data:text/html,x' }], ['no link', { link: '' }], ['nonsense link', { link: 'hello' }]]) ok(k, (await post('/api/freelance', { ...F, ...d })).s === 400);
 fresh(); for (const [k, d] of [['unknown skill', { skills: ['constructor'] }], ['no skill', { skills: [] }], ['skill as text', { skills: 'ads' }], ['no markets', { markets: '' }], ['no languages', { languages: '' }], ['no place', { base: '' }], ['markets as a list', { markets: ['x'] }]]) ok(k, (await post('/api/freelance', { ...F, ...d })).s === 400);

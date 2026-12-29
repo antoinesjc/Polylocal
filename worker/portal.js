@@ -11,7 +11,8 @@ import { NEWS, newsState } from './news.js';
 import { AUDIT, auditState } from './audit.js';
 import { EVENTS, eventsState, savePoster } from './events.js';
 import { TALENT, talentState } from './talent.js';
-import { LEADS, leadsState } from './leads.js';
+import { LEADS, leadsState, leadDetail } from './leads.js';
+import { AGENT } from './agent.js';
 import { BOOKS, booksState, importWise } from './books.js';
 import { fetchEvent } from './page.js';
 import { TICKETS } from './tickets.js';
@@ -260,7 +261,7 @@ const ADMIN = {
 };
 // Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
 const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...TALENT, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...AGENT, ...TALENT, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {
@@ -269,6 +270,11 @@ export async function portalApi(request, env, ctx, url) {
     if (what === 'state' && request.method === 'GET') {
       const user = await whoIs(env, request);
       return user ? reply(await state(env, user)) : reply({ error: 'login' }, 401);
+    }
+    if (what === 'lead' && request.method === 'GET') { // one lead with its people, timeline and drafts, only for the admin
+      const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
+      if (user.role !== 'admin') throw new Refuse('forbidden', 403);
+      return reply(await leadDetail(env.PORTAL, url.searchParams.get('id')));
     }
     if (what === 'web' && request.method === 'GET') { // website statistics, only for the admin
       const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
@@ -312,7 +318,7 @@ export async function portalApi(request, env, ctx, url) {
     const x = { env, origin: url.origin, send, warn: '' };
     const detail = await table[body.action](env.PORTAL, user, body, x);
     if (detail !== null) await logRow(env.PORTAL, user, body.action, detail, ip).run();
-    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page, event: x.event });
+    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page, event: x.event, key: x.key });
   } catch (e) {
     if (e instanceof Refuse) return reply({ error: e.code }, e.status);
     console.error('portal', what, e?.message);
