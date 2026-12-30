@@ -20,6 +20,7 @@ import CONTACT from '../src/contact/i18n.js';
 import FOOTER from '../src/footer/i18n.js';
 import { AGENCY } from '../src/site/agency-text.js';
 import { agencyHome, agencyHeader, agencyFooter, newsPop } from '../src/site/agency-home.js';
+import { ONLY_EN } from '../src/site/agency-guides.js';
 import { agencyPages, notFound } from '../src/site/agency-pages.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
@@ -29,7 +30,7 @@ const LANGS = ['en', 'zh-TW'];
 const HTML_LANG = { en: 'en', 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN' };
 // Every page is in three languages, except the older articles.
 const AGENCY_LANGS = ['en', 'zh-TW', 'zh-CN'];
-const langsOf = (path) => (Object.values(ARTICLES).some((a) => a.id !== 'mandarin-zest' && a.url === path) ? LANGS : AGENCY_LANGS);
+const langsOf = (path) => (ONLY_EN.some((g) => path === `/insight/${g}`) ? ['en'] : Object.values(ARTICLES).some((a) => a.id !== 'mandarin-zest' && a.url === path) ? LANGS : AGENCY_LANGS);
 
 // Older articles (still widgets): Formosa Network and Taiwan Expo stay online for search engines, but nothing links to them.
 // The three event recaps were replaced by /events/<slug>; their old addresses redirect there (worker/index.js).

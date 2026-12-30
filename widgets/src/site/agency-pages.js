@@ -3,7 +3,7 @@
 import { AGENCY } from './agency-text.js';
 import { PAGES, SLUGS } from './agency-pages-text.js';
 import { mzCase, mzShow } from './agency-case.js';
-import { GUIDES, LISTED, guide } from './agency-guides.js';
+import { GUIDES as ALL, LISTED as SHOWN, ONLY_EN, guide } from './agency-guides.js';
 import { examples } from './agency-examples.js';
 import { auditForm } from './agency-audit.js';
 import { NEW } from './agency-new-text.js';
@@ -66,18 +66,19 @@ ${partners(lang)}
   }
 
   // ---- insights and guides
+  const here = (g) => lang === 'en' || !ONLY_EN.includes(g), GUIDES = ALL.filter(here), LISTED = SHOWN.filter(here);
   const guides = GUIDES.map((slug) => guide(slug, lang, to)); // the first one is shown large on Insights
   const card = (g, i) => `<a class="x-guide" href="${to(`/insight/${GUIDES[i]}`)}"><img src="${img(g.img)}" alt="" loading="lazy"><span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.min} ${esc(U.minutes)}</small></span></a>`;
   {
     const t = T.insight; const m = T.mz;
     add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="insights" width="1120" height="640" aria-hidden="true"></canvas></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides two" style="margin-top:32px">${LISTED.map((g) => card(guides[GUIDES.indexOf(g)], GUIDES.indexOf(g))).join('')}</div></div></section>
+<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides${lang === 'en' ? ' lead1' : ''}">${LISTED.map((g) => card(guides[GUIDES.indexOf(g)], GUIDES.indexOf(g))).join('')}</div></div></section>
 <section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${mzShow(lang, true)}</div></section>${band}`);
   }
   const F = AGENCY[lang].footer.news, A = T.insight.side; // the two boxes next to an article
   guides.forEach((g, i) => {
-    add(`/insight/${GUIDES[i]}`, [`${g.t} | Polylocal`, g.d], g.img, `<article class="x-article x-guided"><header class="wrap"><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(g.t)}</h1><p class="x-lead">${esc(g.d)}</p><p class="x-meta">${esc(U.updated)}, ${g.min} ${esc(U.minutes)}</p></header><img class="x-cover" src="${img(g.img)}" alt=""><div class="x-read"><div class="x-prose x-long">${g.html}</div><aside class="x-side"><div class="x-cta"><h2>${esc(A.t)}</h2><p>${esc(A.d)}</p><a class="b b-ink" href="${to('/contactus')}">${esc(U.cta)}</a></div><form class="x-sub" data-form="subscribe" novalidate><h2>${esc(F.title)}</h2><p>${esc(F.text)}</p><input type="email" name="email" placeholder="${esc(F.email)}" aria-label="${esc(F.email)}" autocomplete="email" maxlength="200" required><button class="b" type="submit">${esc(F.send)}</button><div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="pl-note" role="status"></p><p class="x-fine">${esc(F.note)}</p></form></aside></div></article>
-<section class="x-sec x-tint"><div class="wrap"><div class="x-guides two">${LISTED.map((g) => GUIDES.indexOf(g)).filter((k) => k !== i).map((k) => card(guides[k], k)).join('')}</div></div></section>${band}`);
+    add(`/insight/${GUIDES[i]}`, [`${g.seo || g.t} | Polylocal`, g.d], g.img, `${g.date ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: g.t, description: g.d, inLanguage: lang, datePublished: g.date, image: `https://polylocal.eu${img(g.img)}`, mainEntityOfPage: `https://polylocal.eu${to(`/insight/${GUIDES[i]}`)}`, author: { '@type': 'Organization', name: 'Polylocal', url: 'https://polylocal.eu' }, publisher: { '@type': 'Organization', name: 'Polylocal', logo: { '@type': 'ImageObject', url: 'https://polylocal.eu/assets/logos/polylocal.png' } } }).replace(/</g, '\\u003c')}</script>` : ''}<article class="x-article x-guided"><header class="wrap"><p class="x-crumb"><a href="${to('/insight')}">${esc(U.back)}</a></p><h1>${esc(g.t)}</h1><p class="x-lead">${esc(g.d)}</p><p class="x-meta">${esc(U.updated)}, ${g.min} ${esc(U.minutes)}</p></header><img class="x-cover" src="${img(g.img)}" alt=""><div class="x-read"><div class="x-prose x-long">${g.html}</div><aside class="x-side"><div class="x-cta"><h2>${esc(g.act ? g.act[0] : A.t)}</h2><p>${esc(g.act ? g.act[1] : A.d)}</p><a class="b b-ink" href="${to('/contactus')}">${esc(U.cta)}</a></div><form class="x-sub" data-form="subscribe" novalidate><h2>${esc(F.title)}</h2><p>${esc(F.text)}</p><input type="email" name="email" placeholder="${esc(F.email)}" aria-label="${esc(F.email)}" autocomplete="email" maxlength="200" required><button class="b" type="submit">${esc(F.send)}</button><div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="pl-note" role="status"></p><p class="x-fine">${esc(F.note)}</p></form></aside></div></article>
+<section class="x-sec x-tint"><div class="wrap"><div class="x-guides two">${[...LISTED, ...LISTED].map((g) => GUIDES.indexOf(g)).slice(LISTED.indexOf(GUIDES[i]) + 1).filter((k) => k !== i).slice(0, 2).map((k) => card(guides[k], k)).join('')}</div></div></section>${band}`);
   });
 
   // ---- case study: Mandarin Zest. Never call it Polylocal's own brand (Antoine, 27 Dec 2026)

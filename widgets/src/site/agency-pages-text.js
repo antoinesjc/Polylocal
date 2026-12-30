@@ -70,8 +70,8 @@ export const PAGES = {
       faq: [['Is the audit really free?', 'Yes. You decide afterwards if you want to go further.'], ['What does it cost to work with you?', 'It depends on the channels and the number of markets. After the audit you get a written proposal with the price, so you know the cost before you decide.'], ['Which kinds of companies do you work with?', 'Publishers, curriculum makers, learning apps, schools, camps and course providers. If you help people learn, you are in the right place.'], ['Do you find distributors or recruit students for us?', 'No. We do your marketing. People write to you, buy from you or sign up with you directly.'], ['Which markets do you cover?', 'All of Europe, and Taiwan. We suggest starting with one market and doing it well.'], ['We do something else. Can we still ask?', 'Yes. Education is our focus, but if we think we can help you, we say so. If not, we tell you that too.'], ['Do we have to speak English?', 'No. You can work with us entirely in Chinese, in traditional or simplified characters.']],
     },
     insight: {
-      seo: ['Insights: reaching people between Asia and Europe | Polylocal', 'Practical guides on language and culture between Asia and Europe, and a case study from education.'],
-      h1: 'What we have learned between Asia and Europe.', lead: 'Guides on language and culture, and a look at how one language-learning brand grew.', side: { t: 'Would learners abroad choose you?', d: 'Tell us what you offer. We look at one market and send you a short report, free of charge.' }, guides: 'Guides', caseT: 'Case study',
+      seo: ['Insights: reaching people between Asia and Europe | Polylocal', 'Practical guides for publishers, learning apps and schools on reaching learners in Europe and Taiwan, and a case study from education.'],
+      h1: 'What we have learned between Asia and Europe.', lead: 'Guides for education companies that want to reach learners in Europe and Taiwan, and a look at how one language-learning brand grew.', side: { t: 'Would learners abroad choose you?', d: 'Tell us what you offer. We look at one market and send you a short report, free of charge.' }, guides: 'Guides', caseT: 'Case study',
     },
     mz: {
       seo: ['Case study: how Mandarin Zest grew to 100,000 learners | Polylocal', 'We grew their social media, set up their email marketing, and designed their website, app and membership structure.'],
@@ -147,7 +147,7 @@ export const PAGES = {
     },
     insight: {
       seo: ['觀點：在亞洲與歐洲之間 | Polylocal', '關於亞洲與歐洲之間語言和文化的實用指南，以及一個教育品牌的實際案例。'],
-      h1: '我們在亞洲與歐洲之間\u200b學到的事。', lead: '關於語言與文化的指南，以及一個語言學習品牌如何成長。', side: { t: '海外學習者會選擇你嗎？', d: '告訴我們你提供什麼。我們會研究一個市場，並免費提供一份簡短的報告。' }, guides: '指南', caseT: '案例',
+      h1: '我們在亞洲與歐洲之間\u200b學到的事。', lead: '寫給教育品牌的指南，談如何接觸歐洲的學習者，以及一個語言學習品牌如何成長。', side: { t: '海外學習者會選擇你嗎？', d: '告訴我們你提供什麼。我們會研究一個市場，並免費提供一份簡短的報告。' }, guides: '指南', caseT: '案例',
     },
     mz: {
       seo: ['案例：Mandarin Zest 如何累積十萬名學習者 | Polylocal', '我們經營他們的社群媒體、建立電子報行銷，並設計了網站、App 與會員制度。'],
@@ -224,7 +224,7 @@ PAGES['zh-CN'] = {
     },
     insight: {
       seo: ['观点：在亚洲与欧洲之间 | Polylocal', '关于亚洲与欧洲之间语言和文化的实用指南，以及一个教育品牌的实际案例。'],
-      h1: '我们在亚洲与欧洲之间\u200b学到的事。', lead: '关于语言与文化的指南，以及一个语言学习品牌如何成长。', side: { t: '海外学习者会选择你吗？', d: '告诉我们你提供什么。我们会研究一个市场，并免费提供一份简短的报告。' }, guides: '指南', caseT: '案例',
+      h1: '我们在亚洲与欧洲之间\u200b学到的事。', lead: '写给教育品牌的指南，谈如何接触欧洲的学习者，以及一个语言学习品牌如何成长。', side: { t: '海外学习者会选择你吗？', d: '告诉我们你提供什么。我们会研究一个市场，并免费提供一份简短的报告。' }, guides: '指南', caseT: '案例',
     },
     mz: {
       seo: ['案例：Mandarin Zest 如何积累十万名学习者 | Polylocal', '我们运营他们的社交媒体、搭建邮件营销，并设计了网站、App 和会员体系。'],

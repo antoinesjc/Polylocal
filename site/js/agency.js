@@ -371,8 +371,8 @@ document.querySelectorAll('[data-one]').forEach(function (page) {
       n = tabs.findIndex(function (b) { return b.getAttribute('data-g') === k; });
     }
     function step(k) { n = k; steps.forEach(function (li, i) { li.className = i === k ? 'on' : i < k ? 'was' : ''; }); f.querySelectorAll('circle[data-o]').forEach(function (c) { c.classList.toggle('off', +c.getAttribute('data-o') <= k); }); f.classList.toggle('end', k === 5); }
-    if (kind === 'groups') {
-      region('nordic');
+    if (kind === 'groups' || kind === 'ages') {
+      region(tabs[0].getAttribute('data-g'));
       tabs.forEach(function (b) { b.addEventListener('click', function () { stopped = true; clearInterval(timer); region(b.getAttribute('data-g')); }); });
     }
     if (still) return;
@@ -383,7 +383,7 @@ document.querySelectorAll('[data-one]').forEach(function (page) {
       if (!es[es.length - 1].isIntersecting) return;
       f.classList.add('go');
       if (stopped) return;
-      if (kind === 'groups') timer = setInterval(function () { region(tabs[(n + 1) % tabs.length].getAttribute('data-g')); }, 2200);
+      if (kind === 'groups' || kind === 'ages') timer = setInterval(function () { region(tabs[(n + 1) % tabs.length].getAttribute('data-g')); }, 2200);
       if (kind === 'filter') { var hold = 0; timer = setInterval(function () { if (n === 5 && hold < 3) { hold += 1; return; } hold = 0; step((n + 1) % 6); }, 1300); }
     }, { threshold: 0.35 }).observe(f);
   });
