@@ -31,9 +31,9 @@ export function linksBody(lang, href) {
   const langs = [['en', 'English'], ['zh-TW', '繁體中文'], ['zh-CN', '简体中文']].map(([l, x]) => `<a href="${href('/links', l)}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="true"' : ''}>${x}</a>`).join('');
   return `<main class="lk" id="main"><header><a href="${to('/')}"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="184" height="46"></a><h1>${esc(t.line)}</h1><nav class="soc" aria-label="Social">${SOCIAL.map(([x, u]) => `<a href="${u}" rel="noopener" aria-label="${x}" title="${x}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[x]}</svg></a>`).join('')}</nav></header>
 <a class="main" href="${to('/contactus')}"><b>${esc(t.audit[0])}</b><span>${esc(t.audit[1])}</span></a>
+<ul>${t.list.map(([p, x]) => `<li><a href="${to(p)}">${esc(x)}</a></li>`).join('')}</ul>
 <!--EVENT-->
 <a class="card" href="${to(`/insight/${g.s}`)}"><img src="/assets/agency/${g.img}.jpg" alt=""><span><small>${esc(t.post)}</small><b>${esc(g.t)}</b></span></a>
-<ul>${t.list.map(([p, x]) => `<li><a href="${to(p)}">${esc(x)}</a></li>`).join('')}</ul>
 <form data-form="subscribe" id="news" novalidate><h2>${esc(n.title)}</h2><p>${esc(n.text)}</p><div class="row"><input type="email" name="email" placeholder="${esc(n.email)}" aria-label="${esc(n.email)}" autocomplete="email" maxlength="200" required><button type="submit">${esc(n.send)}</button></div><div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><p class="pl-note" role="status"></p><p class="fine">${esc(n.note)}</p></form>
 <footer><nav aria-label="Language">${langs}</nav><p>© 2026 Polylocal OÜ <a href="${to('/privacy-policy')}">${esc(AGENCY[lang].footer.privacy)}</a></p></footer></main>`;
 }
