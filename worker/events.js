@@ -3,7 +3,7 @@ import { LANGS, now, uid, reply, Refuse, text, id, one, date, count, link, mail 
 import { CURS, REFUNDS, price, costs, ready, problem } from './tickets.js';
 
 export const TAG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
-export const TOPICS = { found: 'SEO and AI search', social: 'Social media for schools', email: 'Newsletters and email marketing', families: 'Understanding students and parents abroad', own: 'Something else' };
+export const TOPICS = { found: 'SEO and AI search', social: 'Social media for education', email: 'Newsletters and email marketing', families: 'Understanding learners and parents abroad', own: 'Something else' };
 export const topicName = (x) => TOPICS[x] || { linkedin: 'LinkedIn for export sales teams', buyers: 'Understanding European buyers' }[x] || x; // the last two were offered until 30 Dec 2026
 export const SPEAK = { zh: 'Mandarin', en: 'English', both: 'Mandarin and English' };
 const TALK = [...Object.keys(SPEAK), 'es']; // the language of an event; trainings are not given in Spanish

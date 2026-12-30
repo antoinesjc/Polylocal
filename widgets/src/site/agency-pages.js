@@ -71,7 +71,7 @@ ${partners(lang)}
   {
     const t = T.insight; const m = T.mz;
     add('/insight', t.seo, 'amsterdam', `<section class="x-hero ink x-plain x-fig"><div class="wrap"><div><h1>${esc(t.h1)}</h1><p class="x-lead">${esc(t.lead)}</p></div><canvas class="x-dots" data-dots="insights" width="1120" height="640" aria-hidden="true"></canvas></div></section>
-<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides two">${LISTED.map((g) => card(guides[GUIDES.indexOf(g)], GUIDES.indexOf(g))).join('')}</div></div></section>
+<section class="x-sec"><div class="wrap"><h2>${esc(t.guides)}</h2><div class="x-guides two" style="margin-top:32px">${LISTED.map((g) => card(guides[GUIDES.indexOf(g)], GUIDES.indexOf(g))).join('')}</div></div></section>
 <section class="x-case"><div class="wrap"><div><h2>${esc(t.caseT)}</h2><h3>${esc(m.h1)}</h3><p>${esc(m.lead)}</p><a class="b b-ink" href="${to(MZ_PATH)}">${esc(U.read)}</a></div>${mzShow(lang, true)}</div></section>${band}`);
   }
   const F = AGENCY[lang].footer.news, A = T.insight.side; // the two boxes next to an article
