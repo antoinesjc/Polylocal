@@ -22,6 +22,7 @@ import { AGENCY } from '../src/site/agency-text.js';
 import { agencyHome, agencyHeader, agencyFooter, newsPop } from '../src/site/agency-home.js';
 import { ONLY_EN } from '../src/site/agency-guides.js';
 import { agencyPages, notFound } from '../src/site/agency-pages.js';
+import { OG } from '../src/site/og-cards.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
 const OUT = join(ROOT, '../site');
@@ -155,7 +156,8 @@ const AGENCY_FONTS = (lang) => `<link rel="preload" href="/fonts/manrope-latin.w
 
 function head({ lang, path, title, description, css, image, agency }) {
   const url = (l) => SITE + href(path, l);
-  const img = image || `${SITE}/assets/photos/taipei-101-street.jpg`;
+  const card = OG[path]; // main pages have their own preview picture, made by scripts/build-og.mjs
+  const img = card ? `${SITE}/assets/og/${card.file}.${lang}.png` : image || `${SITE}/assets/og/home.${lang}.png`;
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -168,7 +170,10 @@ ${langsOf(path).map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l)
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url(lang)}">
-<meta property="og:image" content="${esc(img)}">
+<meta property="og:image" content="${esc(img)}">${img.includes('/assets/og/') ? `
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(card ? card[lang].join(' ') : 'Polylocal')}">` : ''}
 <meta property="og:locale" content="${lang === 'en' ? 'en_GB' : lang.replace('-', '_')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/assets/favicon.png">

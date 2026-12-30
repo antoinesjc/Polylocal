@@ -6,7 +6,7 @@ const CASE = '/blog/case-studies-11/case-study-building-a-digital-education-bran
 
 export const AGENCY = {
   en: {
-    seo: ['Polylocal | Digital marketing agency for education companies', 'We help publishers, curriculum makers, learning apps, schools and course providers reach learners in Europe and Taiwan, with websites, social media, email, SEO and ads in their own language.'],
+    seo: ['Polylocal | Digital marketing agency for education companies', 'We help publishers, curriculum makers, learning apps and schools reach learners in Europe and Taiwan with content, email, SEO and ads in their language.'],
     nav: { label: 'Main', menu: 'Menu', home: 'Polylocal home', skip: 'Skip to content', langs: 'Language', links: [['Services', '#services'], ['First three months', '#plan'], ['Results', '#results']], cta: 'Free market audit' },
     hero: {
       title: 'Your next learners live abroad. Let’s\u00a0get\u00a0you\u00a0found.',
