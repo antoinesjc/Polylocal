@@ -42,15 +42,19 @@ const ps = (a) => a.map((x) => `<p>${esc(x)}</p>`).join('');
 const phone = (v, label, cls = '') => `<div class="mz-phone ${cls}"><video data-play muted loop playsinline preload="none" poster="/assets/mz/${v}.webp" width="584" height="1264" aria-label="${esc(label)}"><source src="/assets/mz/${v}.mp4" type="video/mp4"></video></div>`;
 const bar = '<div class="mz-bar" aria-hidden="true"><i></i><i></i><i></i><span>mandarinzest.com</span></div>';
 
+// A picture of the website in layers: its background, the clouds that drift behind the text as on the real site, and the page itself. Which clouds: as on that page.
+const CLOUDS = [[1, 1], [2, 3], [3, 2], [4, 1], [5, 2], [6, 3]];
+const shot = (k, alt, lazy) => `<div class="mz-shot s-${k}"><div class="mz-clouds" aria-hidden="true">${CLOUDS.slice(0, k === 'blog' ? 2 : 6).map(([n, c]) => `<img class="k${n}" src="/assets/mz/cloud${c}.webp" alt="" loading="lazy">`).join('')}</div><img class="mz-top" src="/assets/mz/site-${k}-page.webp" width="1600" height="1000" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''}></div>`;
+
 // The pictures next to the title, and on the cards that link to the case study.
-export const mzShow = (lang, lazy) => { const t = T[lang]; return `<div class="mz-show"><div class="mz-win">${bar}<img src="/assets/mz/site-home.webp" width="1600" height="1000" alt="${esc(t.shot + t.tabs[0][1])}"${lazy ? ' loading="lazy"' : ''}></div>${phone('town', t.town)}</div>`; };
+export const mzShow = (lang, lazy) => { const t = T[lang]; return `<div class="mz-show"><div class="mz-win">${bar}${shot('home', t.shot + t.tabs[0][1], lazy)}</div>${phone('town', t.town)}</div>`; };
 
 export function mzCase(lang, m, { crumb, band }) {
   const t = T[lang];
   return `<section class="x-hero x-mz"><div class="wrap"><div>${crumb}<h1>${esc(m.h1)}</h1><p class="x-lead">${esc(m.lead)}</p></div>${mzShow(lang)}</div></section>
 <section class="x-sec"><div class="wrap"><dl class="x-nums">${m.nums.map(([a, b]) => `<div><dt>${esc(b)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl><div class="mz-start"><h2>${esc(t.startT)}</h2><div>${ps(t.start)}</div></div></div></section>
 <section class="x-sec x-tint"><div class="wrap"><div class="mz-start"><h2>${esc(t.webT)}</h2><div>${ps(t.web)}</div></div>
-<div class="mz-site" data-shots><div class="mz-tabs" role="tablist">${t.tabs.map(([k, l], i) => `<button type="button" role="tab" id="mzt-${k}" aria-controls="mzp-${k}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${esc(l)}</button>`).join('')}</div><div class="mz-win">${bar}<div class="mz-views">${t.tabs.map(([k, l], i) => `<div role="tabpanel" id="mzp-${k}" aria-labelledby="mzt-${k}"${i ? '' : ' class="on"'}><img src="/assets/mz/site-${k}.webp" width="1600" height="1000" alt="${esc(t.shot + l)}" loading="lazy"></div>`).join('')}</div></div></div></div></section>
+<div class="mz-site" data-shots><div class="mz-tabs" role="tablist">${t.tabs.map(([k, l], i) => `<button type="button" role="tab" id="mzt-${k}" aria-controls="mzp-${k}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${esc(l)}</button>`).join('')}</div><div class="mz-win">${bar}<div class="mz-views">${t.tabs.map(([k, l], i) => `<div role="tabpanel" id="mzp-${k}" aria-labelledby="mzt-${k}"${i ? '' : ' class="on"'}>${shot(k, t.shot + l, true)}</div>`).join('')}</div></div></div></div></section>
 <section class="x-hero mz-app"><div class="wrap"><div class="mz-town"><div><h2>${esc(t.appT)}</h2>${ps(t.app)}</div>${phone('town', t.town, 'big')}</div><ul class="mz-feats">${t.feats.map(([v, a, b]) => `<li><div class="mz-crop">${phone(v, a)}</div><h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join('')}</ul></div></section>
 <section class="x-sec"><div class="wrap mz-mail"><div class="mz-letter"><img src="/assets/mz/email.webp" width="1000" height="1219" alt="${esc(t.mailA)}" loading="lazy"></div><div><h2>${esc(t.mailT)}</h2>${ps(t.mail)}<h2 class="mz-2">${esc(t.socT)}</h2><p>${esc(t.soc)}</p></div></div></section>
 <section class="x-hero mz-path"><div class="wrap"><h2>${esc(t.pathT)}</h2><ol>${t.path.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol><p>${esc(t.pathN)}</p></div></section>
