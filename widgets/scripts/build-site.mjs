@@ -358,7 +358,6 @@ for (const lang of AGENCY_LANGS) {
 }
 
 // The page for the link in the bio: /links. Not in the sitemap and not for search engines, it only leads to other pages.
-await writeFile(join(OUT, 'css', 'links.css'), LINKS_CSS);
 for (const lang of AGENCY_LANGS) {
   const [title, description] = LINKS[lang].seo;
   await writeFile(join(OUT, file('/links', lang)), `<!doctype html>
@@ -366,8 +365,8 @@ for (const lang of AGENCY_LANGS) {
 <head>
 ${head({ lang, path: '/links', title, description, agency: true }).replace(/<link rel="stylesheet" href="\/css\/[^>]*>\n?/g, '')}
 <meta name="robots" content="noindex, follow">
-<style>@font-face{font-family:Manrope;src:url(/fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:"Open Sans";src:url(/fonts/open-sans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}</style>
-<link rel="stylesheet" href="/css/links.css">
+<style>@font-face{font-family:Manrope;src:url(/fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:"Open Sans";src:url(/fonts/open-sans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}
+${LINKS_CSS}</style>
 </head>
 <body class="lkb">
 ${linksBody(lang, href)}
