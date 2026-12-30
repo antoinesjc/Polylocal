@@ -40,6 +40,19 @@ export async function eventPage(request, env, url) {
   const html = put(await frame.text(), { SLUG: slug, TITLE: esc(v.title), DESC: esc(desc), IMG: img ? esc(img) : '/assets/agency/event-talks.jpg', BODY: body, LD: JSON.stringify(ld).replace(/</g, '\\u003c') });
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', ...(e.shown === 2 ? { 'x-robots-tag': 'noindex' } : {}) } });
 }
+// The page with our links (/links, for the link in the bio) shows the next event that is on the website. No event, or an error: the page without it.
+const NEXT = { en: ['Next event', 'in {l}'], 'zh-TW': ['下一場活動', '{l}進行'], 'zh-CN': ['下一场活动', '{l}进行'] };
+export async function linksPage(env, url, asset) {
+  const lang = LANG[(/^\/(zh_TW|zh_CN)\//.exec(url.pathname) || [])[1] || 'en'], w = W[lang]; let card = '';
+  try {
+    const e = await env.PORTAL.prepare('SELECT * FROM events WHERE shown=1 AND date>=? ORDER BY date,starts LIMIT 1').bind(today()).first();
+    if (e) {
+      const v = await forPublic(env, e, { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' }[lang]), date = day(v.date, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+      card = `<a class="card" href="${esc(v.url)}"><img src="${v.poster ? `/api/poster/${v.id}?v=${v.poster}` : '/assets/agency/event-talks.jpg'}" alt=""><span><small>${NEXT[lang][0]}</small><b>${esc(v.title)}</b><i>${esc([date, v.starts].filter(Boolean).join(w.sep))}${w.sep}${esc(NEXT[lang][1].replace('{l}', w[v.speak] || ''))}${v.full ? `${w.sep}${w.full}` : ''}</i></span></a>`;
+    }
+  } catch (x) { console.error('links: no event', x?.message); }
+  return new Response((await asset.text()).replace('<!--EVENT-->', () => card), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+}
 // The list for search engines, with the events that are on the website.
 export async function sitemap(env, asset) {
   const rows = (await env.PORTAL.prepare("SELECT slug,id FROM events WHERE shown=1 ORDER BY date DESC LIMIT 300").all()).results, add = rows.flatMap((r) => ['', '/zh_TW', '/zh_CN'].map((p) => `  <url><loc>${SITE}${p}/events/${r.slug || r.id}</loc></url>\n`)).join('');

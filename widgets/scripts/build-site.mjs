@@ -23,6 +23,7 @@ import { agencyHome, agencyHeader, agencyFooter, newsPop } from '../src/site/age
 import { ONLY_EN } from '../src/site/agency-guides.js';
 import { agencyPages, notFound } from '../src/site/agency-pages.js';
 import { OG } from '../src/site/og-cards.js';
+import { LINKS, LINKS_CSS, linksBody } from '../src/site/links.js';
 
 const ROOT = new URL('..', import.meta.url).pathname; // widgets/
 const OUT = join(ROOT, '../site');
@@ -354,6 +355,28 @@ for (const lang of AGENCY_LANGS) {
     sitemap.push(p.path);
     count += 1;
   }
+}
+
+// The page for the link in the bio: /links. Not in the sitemap and not for search engines, it only leads to other pages.
+await writeFile(join(OUT, 'css', 'links.css'), LINKS_CSS);
+for (const lang of AGENCY_LANGS) {
+  const [title, description] = LINKS[lang].seo;
+  await writeFile(join(OUT, file('/links', lang)), `<!doctype html>
+<html lang="${HTML_LANG[lang]}">
+<head>
+${head({ lang, path: '/links', title, description, agency: true }).replace(/<link rel="stylesheet" href="\/css\/[^>]*>\n?/g, '')}
+<meta name="robots" content="noindex, follow">
+<style>@font-face{font-family:Manrope;src:url(/fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:"Open Sans";src:url(/fonts/open-sans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}</style>
+<link rel="stylesheet" href="/css/links.css">
+</head>
+<body class="lkb">
+${linksBody(lang, href)}
+<script>window.PL_FORMS=${JSON.stringify(FORMS[lang])};</script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
+`);
+  count += 1;
 }
 
 // Privacy policy and 404.

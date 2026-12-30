@@ -5,7 +5,7 @@ import { portalApi, guard, send } from './portal.js';
 import { subscribe, unsubscribe } from './news.js';
 import { audit } from './audit.js';
 import { listEvents, showPoster, reserve, training } from './events.js';
-import { eventPage, sitemap } from './eventpage.js';
+import { eventPage, linksPage, sitemap } from './eventpage.js';
 import { contact, freelance, forget } from './talent.js';
 import { leadsAgent } from './agent.js';
 import { tidyLeads } from './leads.js';
@@ -118,6 +118,7 @@ async function route(request, env, url, indexed, ctx) {
   if (/\/events\/_page(\.html)?$/.test(p)) return Response.redirect(`${url.origin}${p.replace(/\/_page.*/, '')}`, 302);
   if (p === '/sitemap.xml') return sitemap(env, await env.ASSETS.fetch(request));
   const asset = await env.ASSETS.fetch(request);
+  if (/^(?:\/zh_(?:TW|CN))?\/links$/.test(p) && asset.status === 200) return linksPage(env, url, asset);
   if (p.endsWith('.mp4') && asset.status === 200) return part(request, asset);
   if (asset.status !== 404) return asset;
   if (p.includes('/events/')) { const page = await eventPage(request, env, url); if (page) return page; }
