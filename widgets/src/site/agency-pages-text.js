@@ -9,7 +9,7 @@ export const PAGES = {
     ui: { cta: 'Get a free market audit', all: 'All services', more: 'More about {x}', gets: 'What you get', needs: 'What we need from you', steps: 'How it works', fit: 'A good start if', not: 'Start elsewhere if', faq: 'Questions we hear often', next: 'Our other services', read: 'Read', minutes: 'min read', back: 'All insights', updated: 'December 2026',
       band: ['Not sure where to begin?', 'Tell us what you offer and pick one market. We look at it and tell you which channel to start with. It is free.'] },
     services: {
-      seo: ['Services: websites, social media, email, SEO, ads and training for education companies | Polylocal', 'Six services for publishers, curriculum makers, learning apps, schools and course providers that want to reach learners in other countries. Use one, or let one team run them together.'],
+      seo: ['Marketing services for education companies | Polylocal', 'Website content, social media, email, SEO, paid ads and training for publishers, learning apps and schools that want to reach learners abroad.'],
       h1: 'Good teaching material can’t help anyone who has never heard of it.',
       lead: 'Between you and a learner in another country there are four steps. We work on each of them, with the channel that fits.',
       path: [['They notice you', 'On Google, in an ad or in a post.'], ['They check you', 'Your website, your reviews, the way you answer questions.'], ['They remember you', 'Your posts and emails keep arriving, in their language, until they are ready.'], ['They choose you', 'They buy, sign up or write to you, and your team takes over.']],
@@ -17,7 +17,7 @@ export const PAGES = {
       list: 'The six services',
     },
     svc: [
-      { seo: ['Local-language website content for education companies | Polylocal', 'Product and course pages written for one market, in the language of its learners, parents and teachers.'],
+      { seo: ['Website content for education companies | Polylocal', 'Product and course pages written for one market, in the language of its learners, parents and teachers.'],
         h1: 'People don’t learn with a brand they can’t read.', lead: 'Even people who speak good English prefer to choose in their own language, above all when it is for their child or their class. We write the pages that answer their questions, for one market at a time.',
         steps: [['Listen', 'Which questions do learners, parents and teachers ask before they decide, and what do your competitors tell them?'], ['Write', 'A native writer puts your product into words for this market. It is not a word-for-word translation.'], ['Build', 'We add the pages to your website, or make a small separate site if that is easier.'], ['Improve', 'We look at where people stop reading, and make the next step clearer.']],
         needs: ['Your products or courses, with levels and prices', 'Photos, sample pages or screenshots you are allowed to use', 'Access to your website, or to the person who manages it'],
@@ -29,7 +29,7 @@ export const PAGES = {
         needs: ['Access to your accounts', 'Pages, screenshots or clips we can show, with the consent of anyone in them', 'Someone who can check facts about your products'],
         fit: ['Your material can teach something in one post', 'Your learners, or their parents and teachers, use social media'], not: 'you need results within a few weeks. Ads are faster.',
         faq: [['Which platforms do you use?', 'It depends on the market and the age of your learners. We check this for your market before we suggest anything.'], ['Can you show the people who learn with us?', 'Only with their consent, and for children with the consent of their parents. Many good posts work without any faces.'], ['Do you answer comments?', 'We agree on it at the start. Questions about prices, orders and enrolment go to your team.']] },
-      { seo: ['Email marketing for education companies: newsletter and automatic emails | Polylocal', 'We set up your sign-up form, welcome emails and newsletter, written in the language of your future learners.'],
+      { seo: ['Email marketing for education companies | Polylocal', 'We set up your sign-up form, welcome emails and newsletter, written in the language of your future learners.'],
         h1: 'Most people don’t decide today. Stay in touch until they do.', lead: 'People find you, like what they see and forget you a week later. We build the emails that bring them back: a sign-up form, a short welcome series and a newsletter worth opening.',
         steps: [['Plan', 'Who should hear from you, about what and how often. We agree on this first.'], ['Set up', 'The email tool, your sending address, the sign-up form and the consent text.'], ['Welcome', 'Two or three automatic emails that introduce you to every new subscriber.'], ['Keep going', 'A regular newsletter in each language, with a report on what people read and click.']],
         needs: ['Access to your website and your domain settings', 'News from your side: new titles, updates, course dates, stories from people who learn with you', 'Someone who answers when a reader writes back'],
@@ -41,13 +41,13 @@ export const PAGES = {
         needs: ['Access to your website, or to the person who manages it', 'Product details, sample pages and accreditations', 'Patience: it is the slowest channel and the one that lasts'],
         fit: ['People already search for what you offer', 'You plan to stay in this market for years'], not: 'you launch next month. Begin with ads, and let search grow next to them.',
         faq: [['What is GEO?', 'Generative engine optimization: work that helps your brand appear in answers written by AI. It rests on the same base as SEO, so we do both together and you do not pay for them twice.'], ['Can you promise that ChatGPT will recommend us?', 'No, and nobody can. What we can do is give AI assistants good reasons to mention you, and check every month if they do.'], ['How long does it take?', 'Expect the first movement after about three months, and longer in crowded markets.'], ['Can you use our English texts?', 'As a source, yes. People search in their own language, so each page is written again for them.']] },
-      { seo: ['Google and social media ads for education companies | Polylocal', 'Ads and landing pages in the language of learners and parents, with every enquiry tracked back to its source.'],
+      { seo: ['Paid ads for education companies | Polylocal', 'Google and social media ads, and the pages behind them, in the language of learners and parents, with every enquiry tracked back to its source.'],
         h1: 'An ad is only as good as the page behind it.', lead: 'Many companies pay for clicks that land on an English homepage and leave. We build the ad and the page together, for one market and one product at a time.',
         steps: [['Plan', 'One market, one product, one budget. We count back from your launch or start date.'], ['Build', 'Ads and a landing page in the local language.'], ['Launch small', 'A test budget first, to see what people react to.'], ['Adjust', 'We move money to what brings enquiries and stop the rest.']],
         needs: ['An advertising budget, which you pay directly to the platform', 'One clear offer: a free chapter, a trial or a place in a course', 'Fast answers to enquiries'],
         fit: ['You have a launch, a sales season or a start date', 'You want to test a market before you commit'], not: 'nobody can answer enquiries within a day or two. Paid enquiries go cold quickly.',
         faq: [['How much budget do we need?', 'It depends on the market and the competition. We give you an estimate before you decide, and start small.'], ['Do you advertise to children?', 'No. For children’s books, apps and courses, our ads speak to the parents.'], ['Who owns the ad account?', 'You do. If we stop working together, you keep the account and its history.'], ['Which platforms?', 'Usually Google for people who are already searching, and Meta for people who do not know you yet. It depends on the market.']] },
-      { seo: ['Marketing workshops and training for education companies | Polylocal', 'Open workshops on fixed dates, or a trainer at your office, for teams that want to reach learners abroad themselves.'],
+      { seo: ['Marketing training for education companies | Polylocal', 'Open workshops on fixed dates, or a trainer at your office, for teams that want to reach learners abroad themselves.'],
         h1: 'Your team can learn to do this too.', lead: 'Join one of our open workshops, or let us send a trainer to your office. Either way, people work on their own products and leave with something finished, not with a folder of slides.',
         steps: [['Talk', 'You tell us what your team should be able to do afterwards.'], ['Prepare', 'We look at your website, accounts and texts, and build the exercises around them.'], ['Train', 'Half a day or a full day, in Mandarin or English, at your office or in an open workshop.'], ['Follow up', 'Your team sends us their first real work, and we give written feedback.']],
         needs: ['A short talk about your goal', 'A room with a screen, if we come to you', 'Examples from your daily work: emails, pages, posts'],
@@ -55,7 +55,7 @@ export const PAGES = {
         faq: [['What is the difference between the two?', 'An open workshop has a fixed date and people from different organisations. A team training is only for you, on a date and a topic you choose.'], ['What does it cost?', 'The price of an open workshop is next to its date. For a team training, you get a written quote after we know the topic, the place and the number of people.'], ['Do you also train online?', 'Yes, for shorter topics. For practical work we prefer to be in the room.']] },
     ],
     about: {
-      seo: ['About Polylocal | Education marketing between Asia and Europe', 'A digital marketing agency between Taipei and Brussels that helps publishers, curriculum makers, learning apps and schools reach learners in other countries.'],
+      seo: ['About us: education marketing between Asia and Europe | Polylocal', 'A digital marketing agency between Taipei and Brussels that helps publishers, learning apps and schools reach learners in other countries.'],
       h1: 'Good ways to learn often stop at the border. That gap is our job.',
       lead: 'What convinces parents in Taipei can sound strange in Lyon or Munich, and the other way round. We work on both sides, so learners, parents and teachers understand what makes your work worth their time.',
       how: [['We know education', 'Our marketing work so far has been in language learning and education. We know that people take their time before they trust a new way to learn.'], ['Native writers for each market', 'We work with freelancers who write in their own language and know their country. We brief them and check their work.'], ['You always know what is happening', 'Every client gets a login with the plan, the deadlines, the progress and the results.'], ['No promises we can’t keep', 'We tell you when a channel is wrong for you, and what a market will realistically take.']],
@@ -70,7 +70,7 @@ export const PAGES = {
       faq: [['Is the audit really free?', 'Yes. You decide afterwards if you want to go further.'], ['What does it cost to work with you?', 'It depends on the channels and the number of markets. After the audit you get a written proposal with the price, so you know the cost before you decide.'], ['Which kinds of companies do you work with?', 'Publishers, curriculum makers, learning apps, schools, camps and course providers. If you help people learn, you are in the right place.'], ['Do you find distributors or recruit students for us?', 'No. We do your marketing. People write to you, buy from you or sign up with you directly.'], ['Which markets do you cover?', 'All of Europe, and Taiwan. We suggest starting with one market and doing it well.'], ['We do something else. Can we still ask?', 'Yes. Education is our focus, but if we think we can help you, we say so. If not, we tell you that too.'], ['Do we have to speak English?', 'No. You can work with us entirely in Chinese, in traditional or simplified characters.']],
     },
     insight: {
-      seo: ['Insights: reaching people between Asia and Europe | Polylocal', 'Practical guides for publishers, learning apps and schools on reaching learners in Europe and Taiwan, and a case study from education.'],
+      seo: ['Insights: education marketing in Europe and Taiwan | Polylocal', 'Practical guides for publishers, learning apps and schools on reaching learners in Europe and Taiwan, and a case study from education.'],
       h1: 'What we have learned between Asia and Europe.', lead: 'Guides for education companies that want to reach learners in Europe and Taiwan, and a look at how one language-learning brand grew.', side: { t: 'Would learners abroad choose you?', d: 'Tell us what you offer. We look at one market and send you a short report, free of charge.' }, guides: 'Guides', caseT: 'Case study',
     },
     mz: {
@@ -146,7 +146,7 @@ export const PAGES = {
       faq: [['健檢真的免費嗎？', '是的。看完結果後，再決定要不要繼續。'], ['合作費用是多少？', '取決於管道與市場數量。健檢後你會收到附上價格的書面提案，決定之前就知道費用。'], ['你們和哪些公司合作？', '出版社、教材開發商、學習 App、學校、營隊與課程品牌。只要你在幫助人學習，就找對地方了。'], ['你們會幫忙找經銷商或招生嗎？', '不會。我們負責你的行銷，大家會直接與你聯絡、向你購買或報名。'], ['你們服務哪些市場？', '整個歐洲，以及台灣。我們建議先把一個市場做好。'], ['我們不是教育產業，也可以詢問嗎？', '可以。教育是我們的重心，但如果我們認為幫得上忙，就會告訴你；幫不上，也會直說。'], ['一定要用英文嗎？', '不用。全程都可以用中文合作，繁體或簡體都行。']],
     },
     insight: {
-      seo: ['觀點：在亞洲與歐洲之間 | Polylocal', '關於亞洲與歐洲之間語言和文化的實用指南，以及一個教育品牌的實際案例。'],
+      seo: ['觀點：歐洲教育市場行銷指南 | Polylocal', '寫給出版社、學習 App 與學校的實用指南：如何接觸歐洲的學習者，以及一個語言學習品牌的實際案例。'],
       h1: '我們在亞洲與歐洲之間\u200b學到的事。', lead: '寫給教育品牌的指南，談如何接觸歐洲的學習者，以及一個語言學習品牌如何成長。', side: { t: '海外學習者會選擇你嗎？', d: '告訴我們你提供什麼。我們會研究一個市場，並免費提供一份簡短的報告。' }, guides: '指南', caseT: '案例',
     },
     mz: {
@@ -223,7 +223,7 @@ PAGES['zh-CN'] = {
       faq: [['诊断真的免费吗？', '是的。看完结果后，再决定要不要继续。'], ['合作费用是多少？', '取决于渠道和市场数量。诊断后你会收到附上价格的书面方案，决定之前就知道费用。'], ['你们和哪些公司合作？', '出版社、教材开发商、学习 App、学校、营地和课程品牌。只要你在帮助人学习，就找对地方了。'], ['你们会帮忙找经销商或招生吗？', '不会。我们负责你的营销，大家会直接与你联系、向你购买或报名。'], ['你们服务哪些市场？', '整个欧洲。如果你想接触亚洲的学习者，也可以问我们。我们建议先把一个市场做好。'], ['我们不是教育行业，也可以咨询吗？', '可以。教育是我们的重心，但如果我们认为帮得上忙，就会告诉你；帮不上，也会直说。'], ['一定要用英语吗？', '不用。全程都可以用中文合作，繁体或简体都行。']],
     },
     insight: {
-      seo: ['观点：在亚洲与欧洲之间 | Polylocal', '关于亚洲与欧洲之间语言和文化的实用指南，以及一个教育品牌的实际案例。'],
+      seo: ['观点：欧洲教育市场营销指南 | Polylocal', '写给出版社、学习 App 和学校的实用指南：如何接触欧洲的学习者，以及一个语言学习品牌的实际案例。'],
       h1: '我们在亚洲与欧洲之间\u200b学到的事。', lead: '写给教育品牌的指南，谈如何接触欧洲的学习者，以及一个语言学习品牌如何成长。', side: { t: '海外学习者会选择你吗？', d: '告诉我们你提供什么。我们会研究一个市场，并免费提供一份简短的报告。' }, guides: '指南', caseT: '案例',
     },
     mz: {

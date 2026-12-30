@@ -8,7 +8,7 @@ export const JOIN = {
   en: {
     foot: ['Contact us', 'Work with us'], mail: 'Email', link: 'Please add a full link, for example linkedin.com/in/yourname.', one: 'Please choose at least one.',
     contact: {
-      seo: ['Contact us | Polylocal', 'Do you want to reach learners in another country, or do you have a question about our work? Send us a message in English or Chinese and we reply by email.'],
+      seo: ['Contact us | Polylocal', 'Do you want to reach learners in another country, or do you have a question? Write to us in English or Chinese and we reply by email.'],
       h1: 'Contact us', lead: 'Tell us which learners you would like to reach, or ask us anything about our work. We read every message and reply by email.', langs: 'You can write in English or Chinese.', direct: 'Prefer to write an email?',
       company: 'Company or organisation', phone: 'Phone, LINE or WeChat', site: 'Website', message: 'How can we help?', send: 'Send message', done: 'Thank you, we have your message. We will reply by email.',
     },
