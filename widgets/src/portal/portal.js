@@ -6,9 +6,9 @@
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
   var CH = {
-    en: { plan: 'Strategy', list: 'Buyer list', linkedin: 'LinkedIn', email: 'Email marketing', seo: 'SEO', ads: 'Paid ads' },
-    tw: { plan: '策略', list: '買家名單', linkedin: 'LinkedIn', email: '電子報行銷', seo: 'SEO', ads: '廣告投放' },
-    cn: { plan: '策略', list: '买家名单', linkedin: 'LinkedIn', email: '邮件营销', seo: '谷歌 SEO', ads: '广告投放' },
+    en: { plan: 'Strategy', content: 'Content', social: 'Social media', email: 'Email marketing', seo: 'SEO', ads: 'Paid ads', web: 'Website', event: 'Event', training: 'Training', linkedin: 'LinkedIn', list: 'Buyer list' },
+    tw: { plan: '策略', content: '內容', social: '社群經營', email: '電子報行銷', seo: 'SEO', ads: '廣告投放', web: '網站', event: '活動', training: '培訓', linkedin: 'LinkedIn', list: '買家名單' },
+    cn: { plan: '策略', content: '内容', social: '社交媒体', email: '邮件营销', seo: '谷歌 SEO', ads: '广告投放', web: '网站', event: '活动', training: '培训', linkedin: 'LinkedIn', list: '买家名单' },
   };
   var LANG = [['en', 'EN', 'English'], ['tw', '繁', '繁體中文'], ['cn', '简', '简体中文']], HTML = { en: 'en', tw: 'zh-TW', cn: 'zh-CN' }, LOC = { en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' };
   var T = {
@@ -22,7 +22,7 @@
       e: { wrong_code: '验证码不正确或已失效，请再确认一次，或重新获取验证码。', slow_down: '尝试次数过多，请等待 15 分钟后再试。', bad_email: '请输入有效的邮箱。', net: '无法连接，请再试一次。', other: '发生错误，请再试一次。' },
       tabs: ['总览', '计划', '成果', '报告'], goal: '我们的目标', track: '进度正常', behind: '进度稍有延迟', next: '下一个期限：', wait: '等待你的确认', none: '今天没有需要你处理的事项。', ok: '确认', change: '提出修改', changeQ: '你希望我们修改什么？', send: '提交', cancel: '取消', approved: '已确认，谢谢。', asked: '我们已收到你的修改需求。', see: '打开文件', camp: '营销活动', steps: '已完成 {a}／{b} 个步骤', news: '最新进度', noNews: '第一条进度更新会显示在这里。', planT: '战略计划与期限', noPlan: '我们正在准备你的计划，完成后会显示在这里。', done: '已完成', late: '延迟', res: '每周成果', noRes: '营销活动开始后，数据会显示在这里。', visits: '目标市场的网站访问量', replies: '买家询盘', meetings: '已安排的会议', total: '累计', week: '当周', table: '以表格显示数据', rep: '报告', noRep: '第一份报告会显示在这里。', out: '退出登录', sep: '，' },
   };
-  var ERR = { known_company: 'You already have this company, or one with the same website.', blocked_company: 'This company was rejected or must not be contacted.', bad_web: 'One of the web addresses is not right.', approve_company: 'Approve the company first.', dnc: 'This company must not be contacted.', china: 'No first message to mainland China, unless they wrote to you first.', email_there: 'This email address is already saved here.', already_sent: 'This was already noted as sent.', not_approved: 'Approve the text first.', missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', slow_down: 'That was done a moment ago. Please wait a little.', bad_amount: 'Please enter an amount, for example 125.50.', bad_country: 'Please use the two-letter country code, for example TW.', bad_slug: 'The address may only have small letters, numbers and hyphens, for example my-event-2027.', early_wrong: 'The early bird price must be lower than the normal price, and end before the event.', too_cheap: 'A ticket must cost at least €1, US$1 or NT$30.', link_or_price: 'Choose one: tickets paid on our website, or registration on another site.', refund_first: 'Tickets were sold for this. Refund them first.', not_refunded: 'Stripe did not refund this. Please look in Stripe.', no_google: 'The Google key is not saved in Cloudflare yet.', already_lead: 'This one is already in your leads.', already_client: 'This lead already has a client page.', page_unreadable: 'That page could not be read. Check the link, or fill in the form by hand.', no_keys: 'No account is connected yet. See Connections.', not_wise: 'This is not a Wise balance statement in CSV. In Wise, choose Statements and reports, then Statement, then CSV.', one_currency: 'Please upload one currency at a time.', wise_sums: 'The balances in this file do not add up, so nothing was added. Please download the statement again without changing it.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
+  var ERR = { start_late: 'The start is after the deadline.', known_company: 'You already have this company, or one with the same website.', blocked_company: 'This company was rejected or must not be contacted.', bad_web: 'One of the web addresses is not right.', approve_company: 'Approve the company first.', dnc: 'This company must not be contacted.', china: 'No first message to mainland China, unless they wrote to you first.', email_there: 'This email address is already saved here.', already_sent: 'This was already noted as sent.', not_approved: 'Approve the text first.', missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', slow_down: 'That was done a moment ago. Please wait a little.', bad_amount: 'Please enter an amount, for example 125.50.', bad_country: 'Please use the two-letter country code, for example TW.', bad_slug: 'The address may only have small letters, numbers and hyphens, for example my-event-2027.', early_wrong: 'The early bird price must be lower than the normal price, and end before the event.', too_cheap: 'A ticket must cost at least €1, US$1 or NT$30.', link_or_price: 'Choose one: tickets paid on our website, or registration on another site.', refund_first: 'Tickets were sold for this. Refund them first.', not_refunded: 'Stripe did not refund this. Please look in Stripe.', no_google: 'The Google key is not saved in Cloudflare yet.', already_lead: 'This one is already in your leads.', already_client: 'This lead already has a client page.', page_unreadable: 'That page could not be read. Check the link, or fill in the form by hand.', no_keys: 'No account is connected yet. See Connections.', not_wise: 'This is not a Wise balance statement in CSV. In Wise, choose Statements and reports, then Statement, then CSV.', one_currency: 'Please upload one currency at a time.', wise_sums: 'The balances in this file do not add up, so nothing was added. Please download the statement again without changing it.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
 
   // The admin and freelancers work in English; a client (or the admin looking as a client) in the client's language.
   var LANG_MENU = [['en', 'English', 'en'], ['tw', '繁體中文', 'zh-TW'], ['cn', '简体中文', 'zh-CN']];
@@ -39,7 +39,7 @@
   function monday() { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
   function day(s) { var d = new Date(s + 'T12:00:00'), o = { day: 'numeric', month: L() === 'en' ? 'short' : 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC[L()], o); }
   function when(t) { return t ? new Date(t * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'; }
-  var late = function (x) { return x.due < today() && !(x.done || x.state === 'done'); };
+  var late = function (x) { return !!x.due && x.due < today() && !(x.done || x.state === 'done'); };
   var STATES = [['todo', 'To do'], ['doing', 'In progress'], ['review', 'To review'], ['done', 'Done']];
   var free = function () { return S.users.filter(function (u) { return u.role === 'freelancer'; }); };
   var person = function (id) { var p = id && by(S.users, id); return p ? p.name : 'Nobody yet'; };
@@ -62,12 +62,12 @@
   function act(action, data, done, after) {
     var b = { action: action }; for (var k in data) b[k] = data[k];
     return call('do', b).then(function (j) {
-      S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); draw();
+      S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); if (/^task\.(save|delete)$/.test(action) && $('#tsk').open) $('#tsk').close(); if (action === 'report.delete') WS.rep = null; if (action === 'map.delete') { WS.mapId = ''; MM = null; } draw();
       if (action === 'draft.save') { LV.edit = null; LV.dirty = false; LV.ver = ''; }
       if ($('#side').open) { if (by(S.leads || [], LV.id)) loadPanel(); else { LV.dirty = false; $('#side').close(); } }
       toast(action.indexOf('letter.') === 0 && j.warn ? 'Sending stopped. Nobody gets it twice: click “Continue sending” to go on.' : j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
     }).catch(function (e) {
-      if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); if ($('#side').open) $('#side').close(); draw(); return; }
+      if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); if ($('#side').open) $('#side').close(); if ($('#tsk').open) $('#tsk').close(); draw(); return; }
       toast((L() === 'en' && ERR[e.code]) || T[L()].e[e.code] || T[L()].e.other);
       if (e.code === 'not_found') load();
     });
@@ -88,51 +88,20 @@
     var keys = Object.keys(tabs); if (keys.indexOf(V.tab) < 0) V.tab = keys[0];
     return '<header class="top"><div class="in"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="128" height="32"><nav aria-label="Portal">' + keys.map(function (k) { return '<button type="button" data-tab="' + k + '"' + (V.tab === k ? ' aria-current="page"' : '') + '>' + tabs[k] + '</button>'; }).join('') + '</nav><div class="who">' + (extra || '') + '<span>' + esc(name) + '</span>' + (V.as ? '' : btn('data-out', T[L()].out)) + '</div></div></header><main class="in">' + body[V.tab]() + '</main>';
   }
-  function chart(c, key, name, t) {
-    var w = c.weeks.slice(-12), v = w.map(function (x) { return x[key]; }), W = 340, H = 150, max = Math.max.apply(null, v.concat([4])), n = v.length, step = W / n, bw = Math.min(24, step - 6);
-    var bars = v.map(function (x, i) {
-      var h = x / max * (H - 24), cx = i * step + step / 2, top = H - h, r = Math.min(4, h), d = 'M' + (cx - bw / 2) + ' ' + H + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + H + 'z', lab = t.week + ' ' + day(w[i].week);
-      return '<g class="col" tabindex="0" role="img" aria-label="' + esc(lab + ': ' + x) + '" data-tip="' + esc(lab) + '" data-val="' + x + '"><rect x="' + i * step + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"/>' + (h ? '<path d="' + d + '"/>' : '') + (i === n - 1 ? '<text x="' + cx + '" y="' + (top - 7) + '" text-anchor="middle">' + x + '</text>' : '') + '</g>';
-    }).join('');
-    var all = c.weeks.reduce(function (a, x) { return a + x[key]; }, 0);
-    return '<figure class="chart"><figcaption>' + esc(name) + '</figcaption><p class="big">' + all.toLocaleString('en') + ' <small>' + t.total + '</small></p><svg viewBox="0 0 ' + W + ' ' + (H + 22) + '"><path class="base" d="M0 ' + H + 'H' + W + '"/>' + bars + '<text class="ax" x="' + (n > 1 ? step / 2 : W / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[0].week) + '</text>' + (n > 1 ? '<text class="ax" x="' + (W - step / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[n - 1].week) + '</text>' : '') + '</svg></figure>';
-  }
-
-  // ---------- client ----------
-  function client(c, preview) {
-    var t = T[V.lang], open = c.steps.filter(function (m) { return !m.done; }), late1 = open.some(late);
-    var body = {
-      overview: function () {
-        var wait = c.approvals.filter(function (a) { return a.state === 'open'; }), ks = Object.keys(CH.en).filter(function (k) { return c.steps.some(function (m) { return m.ch === k; }); });
-        return '<div class="intro"><h1>' + esc(c.name) + (c.market ? t.sep + esc(c.market) : '') + '</h1>' + (c.steps.length ? '<p class="lead">' + tag(late1 ? 'warn' : 'good', late1 ? t.behind : t.track) + (open[0] ? '<span>' + t.next + '<b>' + day(open[0].due) + '</b>' + t.sep + esc(open[0].name) + '</span>' : '') + '</p>' : '') + '</div>' +
-          '<section class="ask' + (wait.length ? '' : ' empty') + '"><h2>' + t.wait + '</h2>' + (wait.map(function (a) { return '<div class="ask-row"><div><h3>' + esc(a.name) + '</h3><p>' + esc(a.why) + ' ' + ext(a.link, t.see) + '</p></div>' + (preview ? '' : '<div class="acts">' + btn('data-approve="' + a.id + '"', t.ok, 'btn') + btn('data-change="' + a.id + '"', t.change, 'btn line') + '</div>') + '</div>'; }).join('') || '<p>' + t.none + '</p>') + '</section>' +
-          '<div class="two"><section><h2>' + t.camp + '</h2>' + (ks.length ? '<ul class="camps">' + ks.map(function (k) { var ms = c.steps.filter(function (m) { return m.ch === k; }), d = ms.filter(function (m) { return m.done; }).length, nx = ms.filter(function (m) { return !m.done; })[0]; return '<li><div><b>' + esc(CH[V.lang][k]) + '</b><span>' + t.steps.replace('{a}', d).replace('{b}', ms.length) + '</span></div>' + bar(d, ms.length) + '<p>' + (nx ? esc(nx.name) + t.sep + day(nx.due) : t.done) + '</p></li>'; }).join('') + '</ul>' : '<p class="nil">' + t.noPlan + '</p>') + '</section>' +
-          '<section><h2>' + t.news + '</h2>' + (c.updates.length ? '<ol class="feed">' + c.updates.slice(0, 20).map(function (u) { return '<li><time>' + day(u.date) + '</time><div><b>' + esc(CH[V.lang][u.ch]) + '</b><p>' + esc(u.text) + '</p></div></li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noNews + '</p>') + '</section></div>';
-      },
-      plan: function () { return '<div class="intro"><h1>' + t.planT + '</h1>' + (c.goal ? '<p class="goal"><span>' + t.goal + '</span>' + esc(c.goal) + '</p>' : '') + '</div>' + (c.steps.length ? '<ol class="plan">' + c.steps.map(function (m) { return '<li class="' + (m.done ? 'done' : late(m) ? 'late' : '') + '"><time>' + day(m.due) + '</time><i aria-hidden="true"></i><div><b>' + esc(m.name) + '</b><span>' + esc(CH[V.lang][m.ch]) + '</span></div>' + (m.done ? tag('good', t.done) : late(m) ? tag('warn', t.late) : '') + '</li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noPlan + '</p>'); },
-      results: function () {
-        var K = ['visits', 'replies', 'meetings']; if (!c.weeks.length) return '<div class="intro"><h1>' + t.res + '</h1></div><p class="nil">' + t.noRes + '</p>';
-        return '<div class="intro"><h1>' + t.res + '</h1></div><div class="charts">' + K.map(function (k) { return chart(c, k, t[k], t); }).join('') + '</div><details class="tbl"><summary>' + t.table + '</summary><div class="scroll"><table><thead><tr><th>' + t.week + '</th>' + K.map(function (k) { return '<th class="n">' + t[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + c.weeks.map(function (w) { return '<tr><td>' + day(w.week) + '</td>' + K.map(function (k) { return '<td class="n">' + w[k] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
-      },
-      reports: function () { return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<div>' + c.reports.map(function (r) { return '<article class="report"><time>' + day(r.date) + '</time><h3>' + esc(r.title) + '</h3><p>' + esc(r.body) + '</p>' + (r.link ? '<p>' + ext(r.link, t.see) + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="nil">' + t.noRep + '</p>'); },
-    };
-    var langs = langMenu();
-    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, langs);
-  }
-
   // ---------- tasks ----------
   function card(x) {
-    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(x.client_name || by(S.clients, x.client_id).name) + ', ' + CH.en[x.ch] + '</p>' + (S.me.role === 'admin' ? '<p>' + esc(person(x.who)) + '</p>' : '') + '<p class="due">' + (x.state === 'done' ? 'Done' : (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due)) + '</p></li>';
+    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(x.client_name || by(S.clients, x.client_id).name) + ', ' + CH.en[x.ch] + '</p><p class="due">' + (x.state === 'done' ? 'Done' : x.due ? (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due) : 'No deadline') + '</p></li>';
   }
   function board(list) {
     return '<div class="board">' + STATES.map(function (s) { var xs = list.filter(function (x) { return x.state === s[0]; }); return '<section><h2>' + (s[0] === 'review' && S.me.role !== 'admin' ? 'With Polylocal' : s[1]) + ' <span>' + xs.length + '</span></h2><ul>' + (xs.map(card).join('') || '<li class="nil">Nothing here</li>') + '</ul></section>'; }).join('') + '</div>';
   }
   function freelancer() {
     var nx = S.tasks.filter(function (x) { return x.state === 'todo' || x.state === 'doing'; })[0];
-    return shell(S.me.name, { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(S.me.name) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'You have no open tasks.') + '</span></p></div>' + board(S.tasks); } });
+    return shell(S.me.name, { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(S.me.name) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (nx.due ? (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'no deadline') : 'You have no open tasks.') + '</span></p></div>' + board(S.tasks); } });
   }
 
   // ---------- admin ----------
+  var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; };
   function subs(tab, list, body) { // a second row of tabs inside one tab
     if (!list[V.sub[tab]]) V.sub[tab] = Object.keys(list)[0];
     return '<nav class="subs" aria-label="' + esc({ books: 'Accounting', leads: 'CRM' }[tab] || 'Projects') + '">' + Object.keys(list).map(function (k) { return '<button type="button" data-sub="' + k + '"' + (V.sub[tab] === k ? ' aria-current="page"' : '') + '>' + list[k] + '</button>'; }).join('') + '</nav>' + body[V.sub[tab]]();
@@ -143,33 +112,20 @@
   function noClients() { return '<div class="empty-s"><h2>Add your first client</h2><p>Create the company first. Then add its plan, updates and reports, and invite the people who may log in.</p>' + btn('data-dlg="client"', 'New client', 'btn') + '</div>'; }
   function admin() {
     var q = queue(), fresh = S.audits.concat(S.trainings).filter(function (a) { return a.state === 'new'; }).length;
-    var mini = function (xs, none) { return xs.length ? '<ul class="minis">' + xs.map(function (x) { return '<li>' + btn('data-open="' + x.id + '"', x.name) + '<span>' + esc(by(S.clients, x.client_id).name) + ', ' + esc(person(x.who)) + ', due ' + day(x.due) + '</span></li>'; }).join('') + '</ul>' : '<p class="nil">' + none + '</p>'; };
     var body = {
       today: function () {
         if (!S.clients.length) return '<div class="intro"><h1>Welcome, ' + esc(S.me.name) + '</h1></div>' + follow() + noClients();
+        var wk = iso(new Date(Date.now() + 7 * 864e5)), live = S.clients.filter(function (c) { return c.state === 'active'; }), mine = S.tasks.filter(function (x) { return x.who === S.me.id && open1(x) && (x.top || x.state === 'doing' || (x.due && x.due <= wk)); }).sort(function (a, b) { return b.top - a.top; }), ms = []; live.forEach(function (c) { c.steps.forEach(function (s) { if (!s.done) ms.push({ c: c, s: s }); }); }); ms = ms.sort(function (a, b) { return a.s.due < b.s.due ? -1 : 1; }).slice(0, 6);
+        var from = S.clients.map(function (c) { var u = c.messages.filter(function (m) { return !m.ours && !m.seen; }), h = c.approvals.filter(function (a) { return a.state === 'change'; }); return u.map(function (m) { return '<li><div class="grow"><p class="read">' + esc(m.text.slice(0, 300)) + '</p><small>' + esc(c.name) + ', ' + when(m.at) + '</small></div>' + btn('data-client="' + c.id + '" data-to="talk"', 'Answer') + '</li>'; }).join('') + h.map(function (a) { return '<li><div class="grow"><p class="read">' + esc(a.note) + '</p><small>' + esc(c.name) + ', change to ' + esc(a.name) + '</small></div>' + btn('data-client="' + c.id + '"', 'Open') + '</li>'; }).join(''); }).join('');
         return '<div class="intro"><h1>Today, ' + day(today()) + '</h1></div>' + follow() + '<section class="ask' + (q.length ? '' : ' empty') + '"><h2>Updates from freelancers to check</h2>' + (q.map(function (o) { return '<form class="rev" data-rev="' + o.n.id + '"><p class="src"><b>' + esc(o.n.by_name) + '</b> on ' + esc(o.x.name) + ' (' + esc(by(S.clients, o.x.client_id).name) + ')</p><blockquote>' + esc(o.n.text) + '</blockquote>' + field('What the client will read, in their language', area('text', o.n.text, 3, 'required maxlength="3000"')) + '<div class="acts"><button class="btn">Send to client</button>' + btn('data-keep="' + o.n.id + '"', 'Keep it internal', 'btn line') + '</div></form>'; }).join('') || '<p>Nothing to check.</p>') + '</section>' +
-          '<section><h2>Clients</h2><div class="scroll"><table><thead><tr><th>Client</th><th>Market</th><th>Plan</th><th>Next deadline</th><th>Waiting for client</th><th></th></tr></thead><tbody>' + S.clients.map(function (c) {
-            var d = c.steps.filter(function (m) { return m.done; }).length, n = c.steps.filter(function (m) { return !m.done; })[0], w = c.approvals.filter(function (a) { return a.state === 'open'; }).length, ch = c.approvals.some(function (a) { return a.state === 'change'; });
-            return '<tr><td>' + btn('data-client="' + c.id + '"', c.name) + '</td><td>' + esc(c.market) + '</td><td class="prog">' + (c.steps.length ? bar(d, c.steps.length) + d + ' of ' + c.steps.length : 'No plan yet') + '</td><td>' + (n ? day(n.due) + ' ' + (late(n) ? tag('warn', 'Late') : '') : 'None') + '</td><td>' + (ch ? tag('warn', 'Asked for a change') : w ? w + (w > 1 ? ' approvals' : ' approval') : 'Nothing') + '</td><td>' + btn('data-as="' + c.id + '"', 'See as client') + '</td></tr>';
-          }).join('') + '</tbody></table></div></section><div class="two"><section><h2>Late tasks</h2>' + mini(S.tasks.filter(late), 'No late tasks.') + '</section><section><h2>Not assigned</h2>' + mini(S.tasks.filter(function (x) { return !x.who && x.state !== 'done'; }), 'Every task has someone on it.') + '</section></div>';
+          (from ? '<section class="box"><h2>From clients</h2><ul class="lines">' + from + '</ul></section>' : '') +
+          '<div class="two over"><section class="box"><div class="head"><h2>My tasks</h2></div>' + rowsOf(mine, 'Nothing for the next seven days.', true) + '</section><section class="box"><div class="head"><h2>Late, with someone else</h2></div>' + rowsOf(S.tasks.filter(function (x) { return late(x) && x.who !== S.me.id; }), 'Nothing is late.', true) + '</section><section class="box"><div class="head"><h2>Not assigned</h2></div>' + rowsOf(S.tasks.filter(function (x) { return !x.who && x.whose !== 'client' && open1(x); }).slice(0, 8), 'Every task has someone on it.', true) + '</section><section class="box"><div class="head"><h2>Next milestones</h2></div><ul class="lines">' + (ms.map(function (o) { return '<li><div class="grow">' + btn('data-client="' + o.c.id + '"', o.c.name) + '<small>' + esc(o.s.name) + ', ' + day(o.s.due) + '</small></div>' + (late(o.s) ? tag('warn', 'Late') : '') + '</li>'; }).join('') || '<li class="nil">None planned.</li>') + '</ul></section></div>';
       },
-      clients: function () {
-        var c = pick(V.client); if (!c) return '<div class="intro"><h1>Clients</h1></div>' + noClients(); V.client = c.id;
-        var ppl = S.users.filter(function (u) { return u.client_id === c.id; });
-        return '<div class="intro row"><h1>' + esc(c.name) + '</h1><div class="acts"><label class="mini">Client <select id="cl">' + clientsO(c.id) + '</select></label>' + btn('data-dlg="client" data-id="' + c.id + '"', 'Edit details', 'btn line') + btn('data-as="' + c.id + '"', 'See as client', 'btn line') + btn('data-dlg="client"', 'New client', 'btn') + '</div></div>' +
-          (c.goal ? '<p class="nil">Goal: ' + esc(c.goal) + '</p>' : '') +
-          c.approvals.filter(function (a) { return a.state === 'change'; }).map(function (a) { return '<section class="ask"><h2>The client asked for a change</h2><p><b>' + esc(a.name) + '</b></p><blockquote>' + esc(a.note) + '</blockquote>' + btn('data-again="' + a.id + '"', 'Changed, ask again', 'btn') + '</section>'; }).join('') +
-          '<div class="two"><section class="box"><div class="head"><h2>Plan and deadlines</h2>' + btn('data-dlg="step"', 'Add a step') + '</div><ul class="edit">' + (c.steps.map(function (m) { return '<li><label><input type="checkbox" data-ms="' + m.id + '"' + (m.done ? ' checked' : '') + '> <span>' + esc(m.name) + '<small> ' + CH.en[m.ch] + '</small></span></label><span>' + day(m.due) + ' ' + (late(m) ? tag('warn', 'Late') : '') + ' ' + btn('data-dlg="step" data-id="' + m.id + '"', 'Edit') + '</span></li>'; }).join('') || '<li class="nil">No steps yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Updates</h2>' + btn('data-dlg="update"', 'Write an update') + '</div><ul class="lines">' + (c.updates.slice(0, 12).map(function (u) { return '<li><div class="grow"><p>' + esc(u.text) + '</p><small>' + day(u.date) + ', ' + CH.en[u.ch] + '</small></div>' + btn('data-del="update.delete" data-id="' + u.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">No updates yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Reports</h2>' + btn('data-dlg="report"', 'New report') + '</div><ul class="lines">' + (c.reports.map(function (r) { return '<li><div class="grow">' + esc(r.title) + '<small>' + day(r.date) + '</small></div>' + btn('data-dlg="report" data-id="' + r.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No reports yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Numbers by week</h2>' + btn('data-dlg="week"', 'Add a week') + '</div><ul class="lines">' + (c.weeks.slice().reverse().slice(0, 12).map(function (w) { return '<li><div class="grow">Week of ' + day(w.week) + '<small>' + w.visits + ' visits, ' + w.replies + ' enquiries, ' + w.meetings + ' meetings</small></div>' + btn('data-dlg="week" data-id="' + w.week + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No numbers yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Approvals</h2>' + btn('data-dlg="ask"', 'Ask for approval') + '</div><ul class="lines">' + (c.approvals.map(function (a) { return '<li><div class="grow">' + esc(a.name) + '<small>' + { open: 'Waiting for the client', ok: 'Approved', change: 'Change requested' }[a.state] + '</small></div>' + btn('data-del="ask.delete" data-id="' + a.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">Nothing asked yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Who can log in</h2>' + btn('data-dlg="user" data-role="client"', 'Add a login') + '</div>' + people(ppl, 'Nobody yet.') + '</section></div>';
-      },
+      clients: function () { var c = V.client && by(S.clients, V.client); if (!c) V.client = ''; return c ? workspace(c) : tiles(); },
       tasks: function () {
         if (!S.clients.length) return '<div class="intro"><h1>Tasks</h1></div>' + noClients();
         var xs = S.tasks.filter(function (x) { return (!V.fc || x.client_id === V.fc) && (!V.fp || x.who === V.fp); });
-        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + clientsO(V.fc, 'All') + '</select></label><label class="mini">Freelancer <select id="fp">' + opts(free().map(function (p) { return [p.id, p.name]; }), V.fp, 'All') + '</select></label>' + btn('data-dlg="task"', 'New task', 'btn') + '</div></div>' + board(xs);
+        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + clientsO(V.fc, 'All') + '</select></label><label class="mini">For <select id="fp">' + opts(team(false), V.fp, 'Everyone') + '</select></label>' + btn('data-newtask=""', 'New task', 'btn') + '</div></div>' + boardOf(xs, true);
       },
       people: function () {
         return '<div class="intro row"><h1>Freelancers</h1>' + btn('data-dlg="user" data-role="freelancer"', 'Add a freelancer', 'btn') + '</div><section class="box">' + people(free(), 'No freelancers yet.') + '</section>';
@@ -198,11 +154,11 @@
         return '<div class="intro"><h1>Activity</h1><p class="lead">The last 200 logins and changes. Kept for one year.</p></div><div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP address</th></tr></thead><tbody>' + S.log.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.who) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail.slice(0, 70)) + '</td><td>' + esc(l.ip) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       },
     };
-    var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; }, fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
+    var fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
     body.projects = function () { return subs('projects', { clients: 'Clients', tasks: 'Tasks', people: 'Freelancers' }, body); };
     var newL = S.leads.filter(function (l) { return l.review === 'suggested' || isDue(l); }).length, newF = S.talent.filter(function (x) { return x.state === 'new'; }).length;
     body.leads = function () { return subs('leads', { leads: 'Leads' + em(newL), talent: 'Freelancer database' + em(newF) }, { leads: leads, talent: talent }); }; body.web = web; body.books = function () { return subs('books', { dash: 'Dashboard', overview: 'Checks' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
-    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects', leads: 'CRM' + em(newL + newF), books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
+    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects' + em(S.clients.reduce(function (n, c) { return n + unread(c); }, 0)), leads: 'CRM' + em(newL + newF), books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
   }
   var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
   function readers(k) { return S.subs.filter(function (x) { return x.lang === k && x.state === 'on'; }).length; }
@@ -222,22 +178,17 @@
     $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(title) + '</h2>' + (extra || '') + '<form class="form" data-do="' + form + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + fields + '<div class="foot"><button class="btn">' + esc(save) + '</button>' + (id && DEL[form] ? btn('data-del="' + DEL[form] + '" data-id="' + esc(id) + '"', 'Delete', 'link danger') : '') + '</div></form>';
     if (!$('#dlg').open) $('#dlg').showModal();
   }
-  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete', 'talent.save': 'talent.delete' };
+  var DEL = { 'step.save': 'step.delete', 'metric.save': 'metric.delete', 'file.save': 'file.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete', 'talent.save': 'talent.delete' };
   var REQ = 'required ', LO = function (v) { return '<select name="lang">' + opts(LANG.map(function (l) { return [l[0], l[2]]; }), v) + '</select>'; };
   var WIN = {
-    client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '' };
-      dialog(id ? 'Edit ' + c.name : 'New client', 'client.save', id, field('Company name', inp('name', c.name, REQ + 'maxlength="120"')) + field('Target market, in their language', inp('market', c.market, 'maxlength="120"')) + field('Language', LO(c.lang)) + field('Goal, in their language', area('goal', c.goal, 2, 'maxlength="600"'), true), 'Save');
+    client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '', state: 'active' };
+      dialog(id ? 'Edit ' + c.name : 'New client', 'client.save', id, field('Company name', inp('name', c.name, REQ + 'maxlength="120"')) + field('Target market, in their language', inp('market', c.market, 'maxlength="120"')) + field('Language', LO(c.lang)) + field('Status', '<select name="state">' + opts([['active', 'Active'], ['paused', 'Paused'], ['done', 'Finished']], c.state) + '</select>') + field('Goal, in their language', area('goal', c.goal, 2, 'maxlength="600"'), true), 'Save');
       if (id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-dlg="wipe" data-id="' + id + '"', 'Delete client', 'link danger')); },
-    wipe: function (id) { var c = by(S.clients, id); dialog('Delete ' + c.name + '?', 'client.delete', id, field('Type the company name to confirm', inp('confirm', '', REQ + 'autocomplete="off"'), true), 'Delete for good', '<p>This removes the company, its logins, plan, updates, numbers, reports and tasks.</p>'); },
-    step: function (id) { var m = id ? by(pick(V.client).steps, id) : { ch: 'plan', name: '', due: today(), done: 0 }; dialog(id ? 'Edit step' : 'Add a step', 'step.save', id, field('Step, in the client’s language', inp('name', m.name, REQ + 'maxlength="200"'), true) + field('Campaign', '<select name="ch">' + chans(m.ch) + '</select>') + field('Deadline', inp('due', m.due, REQ + 'type="date"')) + '<label class="chk full"><input type="checkbox" name="done"' + (m.done ? ' checked' : '') + '> Done</label>', 'Save'); },
-    update: function () { dialog('Write an update', 'update.add', '', field('Update, in the client’s language', area('text', '', 5, REQ + 'maxlength="3000"'), true) + field('Campaign', '<select name="ch">' + chans('plan') + '</select>') + field('Date', inp('date', today(), REQ + 'type="date"')), 'Publish'); },
-    report: function (id) { var r = id ? by(pick(V.client).reports, id) : { title: '', body: '', link: '', date: today() }; dialog(id ? 'Edit report' : 'New report', 'report.save', id, field('Title, in the client’s language', inp('title', r.title, REQ + 'maxlength="200"')) + field('Date', inp('date', r.date, REQ + 'type="date"')) + field('Report', area('body', r.body, 9, 'maxlength="20000"'), true) + field('Link to a file, for example a PDF in Google Drive (optional)', inp('link', r.link, 'type="url" placeholder="https://"'), true) + '<label class="chk full"><input type="checkbox" name="notify"' + (id ? '' : ' checked') + '> Email the client that this report is ready</label>', 'Publish'); },
-    week: function (id) { var w = id ? pick(V.client).weeks.filter(function (x) { return x.week === id; })[0] : { week: monday(), visits: '', replies: '', meetings: '' }, n = 'type="number" min="0" step="1" required'; dialog(id ? 'Edit numbers' : 'Add a week', 'week.save', id, field('Week starting on', inp('week', w.week, REQ + 'type="date"' + (id ? ' readonly' : ''))) + field('Website visits', inp('visits', w.visits, n)) + field('Enquiries from buyers', inp('replies', w.replies, n)) + field('Meetings booked', inp('meetings', w.meetings, n)), 'Save'); },
+    wipe: function (id) { var c = by(S.clients, id); dialog('Delete ' + c.name + '?', 'client.delete', id, field('Type the company name to confirm', inp('confirm', '', REQ + 'autocomplete="off"'), true), 'Delete for good', '<p>This removes the company, its logins, plan, tasks, mind maps, numbers, reports, messages and links.</p>'); },
+    step: function (id) { var m = id ? by(pick(V.client).steps, id) : { ch: 'plan', name: '', due: today(), done: 0 }; dialog(id ? 'Edit milestone' : 'Add a milestone', 'step.save', id, field('Milestone, in the client’s language', inp('name', m.name, REQ + 'maxlength="200"'), true) + field('Kind of work', '<select name="ch">' + chans(m.ch) + '</select>') + field('Deadline', inp('due', m.due, REQ + 'type="date"')) + '<label class="chk full"><input type="checkbox" name="done"' + (m.done ? ' checked' : '') + '> Done</label>', 'Save'); },
     ask: function () { dialog('Ask for approval', 'ask.save', '', field('What should they approve?', inp('name', '', REQ + 'maxlength="200"'), true) + field('Why, and until when', area('why', '', 2, 'maxlength="1000"'), true) + field('Link to the document (optional)', inp('link', '', 'type="url" placeholder="https://"'), true), 'Ask'); },
     user: function (id, role) { var u = id ? by(S.users, id) : { name: '', email: '', role: role, client_id: V.client, lang: role === 'client' ? pick(V.client).lang : 'en', langs: '', does: '', active: 1 }; role = u.role;
       dialog(id ? 'Edit ' + u.name : role === 'client' ? 'Add a login' : 'Add a freelancer', 'user.save', id, '<input type="hidden" name="role" value="' + role + '">' + field('Name', inp('name', u.name, REQ + 'maxlength="120"')) + field('Email', inp('email', u.email, REQ + 'type="email" maxlength="200"')) + (role === 'client' ? field('Company', '<select name="client">' + clientsO(u.client_id) + '</select>') + field('Language', LO(u.lang)) : '<input type="hidden" name="lang" value="en">' + field('Languages', inp('langs', u.langs, 'maxlength="200"')) + field('Does', inp('does', u.does, 'maxlength="200"'))) + '<label class="chk full"><input type="checkbox" name="active"' + (u.active ? ' checked' : '') + '> Can log in</label>', 'Save', id ? '' : '<p class="meta">Nothing is sent yet. Use “Send invitation” afterwards.</p>'); },
-    task: function (id) { var x = id ? by(S.tasks, id) : { client_id: V.fc || V.client || S.clients[0].id, ch: 'linkedin', who: V.fp, due: today(), state: 'todo', name: '', brief: '', notes: [] };
-      dialog(id ? 'Edit task' : 'New task', 'task.save', id, field('Task', inp('name', x.name, REQ + 'maxlength="200"'), true) + field('Client', '<select name="client">' + clientsO(x.client_id) + '</select>') + field('Campaign', '<select name="ch">' + chans(x.ch) + '</select>') + field('Assigned to', '<select name="who">' + opts(free().map(function (p) { return [p.id, p.name + (p.langs ? ' (' + p.langs + ')' : '')]; }), x.who, 'Nobody yet') + '</select>') + field('Deadline', inp('due', x.due, REQ + 'type="date"')) + field('Status', '<select name="state">' + opts(STATES, x.state) + '</select>') + field('Brief', area('brief', x.brief, 3, 'maxlength="5000"'), true) + field('Note for the freelancer (optional)', area('note', '', 2, 'maxlength="3000"'), true), 'Save', notes(x)); },
   };
   WIN.letter = function (id) { var l = id ? by(S.letters, id) : { lang: 'en', subject: '', body: '', state: 'draft' };
     if (l.state !== 'draft') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(l.subject) + '</h2><p class="meta">' + tagName(l.lang) + '</p><p class="read">' + esc(l.body) + '</p>'; $('#dlg').showModal(); return; }
@@ -275,6 +226,7 @@
     dialog(a.company, 'audit.state', id, field('Status', '<select name="state">' + opts([['new', 'New'], ['doing', 'In progress'], ['done', 'Done']], a.state) + '</select>'), 'Save', '<dl class="qa">' + a.rows.concat(who).map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><p>' + btn('data-brief="' + id + '"', 'Copy the brief for the report', 'btn') + '</p>');
     $('#dlg .foot').insertAdjacentHTML('beforeend', leadBtn('audit', id) + btn('data-del="audit.delete" data-id="' + id + '"', 'Delete', 'link danger')); };
   // @leads (widgets/src/portal/leads.js is put here by the build)
+  // (projects.js, maps.js, reports.js and client.js come after it)
 
   // ---------- freelancers who would like to work with us (/work-with-us) ----------
   var TAL = [['new', 'New'], ['pool', 'In the database'], ['no', 'Not a fit']], does = function (x) { return x.skills ? x.skills.split(',').map(function (k) { return S.skills[k] || k; }).join(', ') : ''; };
@@ -452,9 +404,9 @@
   function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
     if (S.me.role === 'admin') return WIN.task(id);
-    var x = by(S.tasks, id), info = '<p class="meta">' + esc(x.client_name) + ', ' + CH.en[x.ch] + ', due ' + day(x.due) + '</p><h3>Brief</h3><p>' + (esc(x.brief) || 'No brief yet.') + '</p>' + notes(x);
+    var x = by(S.tasks, id), info = '<p class="meta">' + esc(x.client_name) + ', ' + CH.en[x.ch] + (x.due ? ', due ' + day(x.due) : '') + '</p><h3>Brief</h3><p>' + (esc(x.brief) || 'No brief yet.') + '</p>' + notes(x);
     if (x.state === 'done') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(x.name) + '</h2>' + info; $('#dlg').showModal(); return; }
-    dialog(x.name, 'progress', id, field('Your update, in English', area('text', '', 3, 'maxlength="3000"'), true) + field('Status', '<select name="state">' + opts([['todo', 'To do'], ['doing', 'In progress'], ['review', 'Ready for Polylocal to check']], x.state) + '</select>'), 'Send', info);
+    dialog(x.name, 'progress', id, (x.checks.length ? '<fieldset class="full cks"><legend>Checklist</legend>' + x.checks.map(function (k, i) { return '<label class="chk"><input type="checkbox" name="ck' + i + '"' + (k.d ? ' checked' : '') + '> <span>' + esc(k.t) + '</span></label>'; }).join('') + '</fieldset>' : '') + field('Your update, in English', area('text', '', 3, 'maxlength="3000"'), true) + field('Status', '<select name="state">' + opts([['todo', 'To do'], ['doing', 'In progress'], ['review', 'Ready for Polylocal to check']], x.state) + '</select>'), 'Send', info);
   }
 
   // ---------- website statistics (worker/web.js) ----------
@@ -505,7 +457,7 @@
   function draw(top) {
     document.documentElement.lang = HTML[L()];
     var h; if (!S) h = login(); else if (S.me.role === 'client') h = client(S.client, false); else if (S.me.role === 'freelancer') h = freelancer(); else if (V.as && by(S.clients, V.as)) h = client(by(S.clients, V.as), true); else { V.as = ''; h = admin(); }
-    $('#app').innerHTML = h; size($('#app')); if (top) window.scrollTo(0, 0);
+    $('#app').innerHTML = h; size($('#app')); settle(); if (top) window.scrollTo(0, 0);
     var f = $('[autofocus]', $('#app')); if (f) f.focus();
   }
   var tt; function toast(m) { if (!m) return; var e = $('#toast'); e.textContent = m; if (e.showPopover) { e.popover = 'manual'; try { e.hidePopover(); } catch (x) {} e.showPopover(); } /* above an open window */ e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 4200); }
@@ -516,8 +468,8 @@
     else if ('close' in s) $('#dlg').close();
     else if ('back' in s) { V.as = ''; goClient(); draw(true); }
     else if (s.lang) { V.lang = s.lang; try { localStorage.setItem('pl-lang', s.lang); } catch (x) {} if (S && S.me.role === 'client') act('lang', { lang: s.lang }, ''); else draw(); }
-    else if (s.tab) { V.tab = s.tab; V.web = null; V.ids = null; draw(true); }
-    else if (s.sub) { V.sub[V.tab] = s.sub; V.ids = null; draw(true); }
+    else if (s.tab) { if (S.me.role === 'admin' && !V.as) V.client = ''; WS.rep = null; V.tab = s.tab; V.web = null; V.ids = null; draw(true); }
+    else if (s.sub) { V.client = ''; WS.rep = null; V.sub[V.tab] = s.sub; V.ids = null; draw(true); }
     else if (s.show) { var fl = S.books.flags.filter(function (f) { return f.key === s.show; })[0]; V.ids = fl.rows; V.note = fl.title; V.sub.books = 'moves'; draw(true); }
     else if ('pj' in s) { V.pj = s.pj; draw(b.closest('table')); }
     else if ('noproj' in s) { V.ids = S.books.rows.filter(function (r) { return !r.project && r.cat !== 'transfer' && r.cat !== 'owner'; }).map(function (r) { return r.id; }); V.note = 'Payments without a project'; V.sub.books = 'moves'; draw(true); }
@@ -530,10 +482,10 @@
     else if ('gsync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('web.sync', {}, 'Read from Google.').then(function () { V.web = null; if (V.tab === 'web') draw(); }); }
     else if ('year' in s) yearCsv();
     else if (s.as) { V.as = s.as; V.lang = by(S.clients, s.as).lang; V.tab = ''; draw(true); }
-    else if (s.client) { V.client = s.client; goClient(); draw(true); }
+    else if (s.client) { V.client = s.client; WS.tab = s.to || 'over'; WS.mapId = ''; WS.rep = null; goClient(); draw(true); }
     else if (s.open) openTask(s.open);
     else if (s.dlg) WIN[s.dlg](s.id || '', s.role);
-    else if (s.del) { if (s.sure) { b.disabled = true; act(s.del, s.del === 'week.delete' ? { client: V.client, week: s.id } : { id: s.id }, s.del === 'ticket.refund' ? 'Refunded. The person gets an email.' : 'Deleted.').then(function () { b.disabled = false; }); } else { s.sure = '1'; b.textContent = s.del === 'ticket.refund' ? 'Pay everything back? Click again' : 'Sure? Click again'; b.classList.add('danger'); } }
+    else if (s.del) { if (s.sure) { b.disabled = true; act(s.del, { id: s.id }, s.del === 'ticket.refund' ? 'Refunded. The person gets an email.' : 'Deleted.').then(function () { b.disabled = false; }); } else { s.sure = '1'; b.textContent = s.del === 'ticket.refund' ? 'Pay everything back? Click again' : 'Sure? Click again'; b.classList.add('danger'); } }
     else if ('csv' in s) csv();
     else if (s.mails) navigator.clipboard.writeText(by(S.events, s.mails).people.map(function (p) { return p.email; }).join(', ')).then(function () { toast('Copied. Paste them in the Bcc field, so people do not see each other.'); }, function () { toast('Your browser did not allow copying.'); });
     else if (s.brief) navigator.clipboard.writeText(by(S.audits, s.brief).brief).then(function () { toast('Copied. Paste it to Claude.'); b.textContent = 'Copied'; }, function () { toast('Your browser did not allow copying.'); });
@@ -553,7 +505,7 @@
   document.addEventListener('change', function (e) {
     var x = e.target;
     if (x.dataset.talentstate) act('talent.state', { id: x.dataset.talentstate, state: x.value }, 'Saved.'); else if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'days') { V.days = Number(x.value); V.web = null; draw(); } else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x); else if (x.id === 'pf') { if (x.files[0]) setPic(x.files[0], 'Press Save to use this poster.'); }
-    else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
+    else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); }
     else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
   });
@@ -564,8 +516,11 @@
     b.disabled = true;
     if (f.dataset.rev) { act('note.send', { id: f.dataset.rev, text: f.elements.text.value, date: today() }, 'Sent to the client.').then(free1); return; }
     var d = {}, a = f.dataset.do; Array.prototype.forEach.call(f.elements, function (i) { if (i.name) d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
-    if (f.dataset.id && a !== 'week.save') d.id = f.dataset.id;
-    if (!('client' in d) && /^(step|update|report|week|ask)\./.test(a)) d.client = V.client;
+    if (f.dataset.id) d.id = f.dataset.id;
+    if (!('client' in d) && /^(step|update|ask|metric|file|message)\./.test(a)) d.client = V.client;
+    if (a === 'task.save') d.checks = readChecks();
+    if (a === 'tpl') { useTpl(d).then(free1); return; } if (a === 'map.ms') { mapMilestone(d).then(free1); return; } if (a === 'rep.new') { newReport(d); return; } if (a === 'rep.pick') { pickBlock(d); return; } if (a === 'rep.out') { publish(d).then(free1); return; }
+    if (a === 'say') { act(a, d, PT[V.lang].sent).then(function () { WS.about = ''; free1(); }); return; }
     if (a === 'event.read') { call('do', { action: a, link: d.link }).then(function (j) { S = j; draw(); WIN.event('', '', j.page); }).catch(function (e) { toast(ERR[e.code] || T.en.e[e.code] || T.en.e.other); free1(); }); return; }
     if (a === 'event.save') { var had = d.id && by(S.events, d.id).poster; S.event = ''; act(a, d, 'Saved.').then(function () { free1(); if (!S || !S.event) return; if (pic) call('poster', { id: S.event, data: pic }).then(function (j) { S = j; draw(); }, function () { toast('The event is saved, but the poster is not. Open the event and add it again.'); }); else if (pic === '' && had) act('poster.delete', { id: S.event }, 'Saved.'); }); return; }
     if (a === 'letter.send') { d.count = Number(d.count); act(a, d, 'On its way.').then(function () { free1(); finish(d.id); }); return; }

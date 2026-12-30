@@ -14,13 +14,13 @@ import { TALENT, talentState } from './talent.js';
 import { LEADS, leadsState, leadDetail } from './leads.js';
 import { AGENT } from './agent.js';
 import { BOOKS, booksState, importWise } from './books.js';
+import { PROJECTS, FROM_CLIENT, CHANNELS, projectState, clientState, showImage, saveImage } from './projects.js';
 import { fetchEvent } from './page.js';
 import { TICKETS } from './tickets.js';
 import { WEB, webState } from './web.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
 const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
-const CHANNELS = ['plan', 'list', 'linkedin', 'email', 'seo', 'ads'];
 
 function sixDigits() { // no bias towards low numbers
   const a = new Uint32Array(1);
@@ -43,13 +43,16 @@ function readCookie(request, name) {
 export const MAIL = {
   en: { code: ['Your Polylocal login code: {x}', 'Your login code is', 'It works once, for 10 minutes, in the browser where you asked for it. We will never ask you for this code. If you did not try to log in, you can ignore this email.'],
     invite: ['Your Polylocal portal is ready', 'Hello {n},', 'You can now log in to the Polylocal portal with this email address. There is no password: each time you log in, we email you a six-digit code.', 'Open the portal'],
-    report: ['New report: {x}', 'Hello {n},', 'A new report is ready for you in the Polylocal portal: {x}.', 'Read the report'] },
+    report: ['New report: {x}', 'Hello {n},', 'A new report is ready for you in the Polylocal portal: {x}.', 'Read the report'],
+    message: ['New message from Polylocal', 'Hello {n},', 'There is a new message for you in the Polylocal portal.', 'Read the message'] },
   tw: { code: ['你的 Polylocal 登入驗證碼：{x}', '你的登入驗證碼是', '驗證碼 10 分鐘內有效，只能使用一次，且只能在提出登入的瀏覽器中使用。我們絕不會向你索取驗證碼。如果你沒有嘗試登入，請忽略這封郵件。'],
     invite: ['你的 Polylocal 專案平台已開通', '{n}，你好：', '你現在可以用這個電子郵件登入 Polylocal 專案平台。不需要密碼，每次登入時，我們會寄給你一組六位數驗證碼。', '開啟平台'],
-    report: ['新報告：{x}', '{n}，你好：', '新的報告已放上 Polylocal 專案平台：{x}。', '閱讀報告'] },
+    report: ['新報告：{x}', '{n}，你好：', '新的報告已放上 Polylocal 專案平台：{x}。', '閱讀報告'],
+    message: ['Polylocal 傳來新訊息', '{n}，你好：', '你在 Polylocal 專案平台有一則新訊息。', '閱讀訊息'] },
   cn: { code: ['你的 Polylocal 登录验证码：{x}', '你的登录验证码是', '验证码 10 分钟内有效，只能使用一次，且只能在发起登录的浏览器中使用。我们绝不会向你索取验证码。如果你没有尝试登录，请忽略这封邮件。'],
     invite: ['你的 Polylocal 项目平台已开通', '{n}，你好：', '你现在可以用这个邮箱登录 Polylocal 项目平台。不需要密码，每次登录时，我们会发给你一组六位数验证码。', '打开平台'],
-    report: ['新报告：{x}', '{n}，你好：', '新的报告已放到 Polylocal 项目平台：{x}。', '阅读报告'] },
+    report: ['新报告：{x}', '{n}，你好：', '新的报告已放到 Polylocal 项目平台：{x}。', '阅读报告'],
+    message: ['Polylocal 发来新消息', '{n}，你好：', '你在 Polylocal 项目平台有一条新消息。', '阅读消息'] },
 };
 // Lines are plain text, except { code: '123456' }, which is shown large. button is [label, address].
 export function layout(lines, button) {
@@ -123,36 +126,21 @@ const logRow = (db, user, action, detail, ip) => db.prepare('INSERT INTO log (at
 async function state(env, user) {
   const db = env.PORTAL, me = { name: user.name, role: user.role, lang: user.lang };
   if (user.role === 'client') {
-    const c = user.client_id;
-    const [cl, steps, asks, ups, weeks, reports] = (await db.batch([
-      db.prepare('SELECT id,name,market,lang,goal FROM clients WHERE id=?').bind(c),
-      db.prepare('SELECT id,ch,name,due,done FROM steps WHERE client_id=? ORDER BY due').bind(c),
-      db.prepare('SELECT id,name,why,link,state FROM approvals WHERE client_id=? ORDER BY created DESC').bind(c),
-      db.prepare('SELECT id,ch,date,text FROM updates WHERE client_id=? ORDER BY date DESC, created DESC LIMIT 60').bind(c),
-      db.prepare('SELECT week,visits,replies,meetings FROM weeks WHERE client_id=? ORDER BY week').bind(c),
-      db.prepare('SELECT id,date,title,body,link FROM reports WHERE client_id=? ORDER BY date DESC, created DESC').bind(c),
-    ])).map((r) => r.results);
-    return { me, client: { ...cl[0], steps, approvals: asks, updates: ups, weeks, reports } };
+    return { me, client: await clientState(db, user.client_id) };
   }
   if (user.role === 'freelancer') {
     const [tasks, notes] = (await db.batch([
-      db.prepare('SELECT t.id,t.ch,t.due,t.state,t.name,t.brief,c.name client_name FROM tasks t JOIN clients c ON c.id=t.client_id WHERE t.who=? ORDER BY t.due').bind(user.id),
+      db.prepare('SELECT t.id,t.ch,t.start,t.due,t.state,t.name,t.brief,t.top,t.checks,c.name client_name FROM tasks t JOIN clients c ON c.id=t.client_id WHERE t.who=? ORDER BY t.due=\'\', t.due').bind(user.id),
       db.prepare('SELECT n.task_id,n.by_name,n.text,n.created FROM notes n JOIN tasks t ON t.id=n.task_id WHERE t.who=? ORDER BY n.created').bind(user.id),
     ])).map((r) => r.results);
-    return { me, tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })) };
+    return { me, tasks: tasks.map((x) => ({ ...x, checks: JSON.parse(x.checks), notes: notes.filter((n) => n.task_id === x.id) })) };
   }
   if (user.role !== 'admin') throw new Refuse('forbidden', 403);
-  const [clients, steps, asks, ups, weeks, reports, tasks, notes, users, log] = (await db.batch([
-    db.prepare('SELECT id,name,market,lang,goal FROM clients ORDER BY name'), db.prepare('SELECT * FROM steps ORDER BY due'),
-    db.prepare('SELECT * FROM approvals ORDER BY created DESC'), db.prepare('SELECT * FROM updates ORDER BY date DESC, created DESC'),
-    db.prepare('SELECT * FROM weeks ORDER BY week'), db.prepare('SELECT * FROM reports ORDER BY date DESC, created DESC'),
-    db.prepare('SELECT * FROM tasks ORDER BY due'), db.prepare('SELECT id,task_id,by_name,text,queued,created FROM notes ORDER BY created'),
+  const [users, log] = (await db.batch([
     db.prepare('SELECT id,email,name,role,client_id,lang,langs,does,active,last_login FROM users ORDER BY name'),
     db.prepare('SELECT at,who,action,detail,ip FROM log ORDER BY id DESC LIMIT 200'),
   ])).map((r) => r.results);
-  const of = (list, c) => list.filter((x) => x.client_id === c.id);
-  return { me, clients: clients.map((c) => ({ ...c, steps: of(steps, c), approvals: of(asks, c), updates: of(ups, c), weeks: of(weeks, c), reports: of(reports, c) })),
-    tasks: tasks.map((x) => ({ ...x, notes: notes.filter((n) => n.task_id === x.id) })), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db, env)), ...(await leadsState(db)), ...(await talentState(db)), ...(await booksState(db, env)) };
+  return { me: { ...me, id: user.id }, ...(await projectState(db)), users, log, ...(await newsState(db)), ...(await auditState(db)), ...(await eventsState(db, env)), ...(await leadsState(db)), ...(await talentState(db)), ...(await booksState(db, env)) };
 }
 
 // ---------- what each role can change ----------
@@ -164,16 +152,17 @@ const ANYONE = {
   async lang(db, u, b) { await run(db.prepare('UPDATE users SET lang=? WHERE id=?').bind(one(b.lang, LANGS), u.id)); return null; },
 };
 const CLIENT = {
-  ...ANYONE,
+  ...ANYONE, ...FROM_CLIENT,
   async approve(db, u, b) { return must(await db.prepare("UPDATE approvals SET state='ok',note='' WHERE id=? AND client_id=? AND state='open' RETURNING name").bind(id(b.id), u.client_id).first()).name; },
   async change(db, u, b) { return must(await db.prepare("UPDATE approvals SET state='change',note=? WHERE id=? AND client_id=? AND state='open' RETURNING name").bind(text(b.text, 3000, true), id(b.id), u.client_id).first()).name; },
 };
 const FREELANCER = {
   ...ANYONE,
   async progress(db, u, b) {
-    const t = must(await db.prepare("SELECT id,name,state FROM tasks WHERE id=? AND who=? AND state<>'done'").bind(id(b.id), u.id).first());
+    const t = must(await db.prepare("SELECT id,name,state,checks FROM tasks WHERE id=? AND who=? AND state<>'done'").bind(id(b.id), u.id).first());
     const s = one(b.state, ['todo', 'doing', 'review']), note = text(b.text, 3000);
-    const q = [db.prepare('UPDATE tasks SET state=? WHERE id=? AND who=?').bind(s, t.id, u.id)];
+    const ck = JSON.parse(t.checks).map((c, i) => ({ ...c, d: typeof b[`ck${i}`] === 'boolean' ? Number(b[`ck${i}`]) : c.d })); // they tick the list, they do not change its text
+    const q = [db.prepare('UPDATE tasks SET state=?,checks=? WHERE id=? AND who=?').bind(s, JSON.stringify(ck), t.id, u.id)];
     if (note) q.push(db.prepare('INSERT INTO notes (id,task_id,user_id,by_name,text,queued,created) VALUES (?,?,?,?,?,1,?)').bind(uid(), t.id, u.id, u.name, note, now()));
     await db.batch(q); return `${t.name}: ${s}`;
   },
@@ -182,9 +171,9 @@ const del = (table) => async (db, u, b) => { await run(db.prepare(`DELETE FROM $
 const ADMIN = {
   ...ANYONE,
   async 'client.save'(db, u, b) {
-    const v = [text(b.name, 120, true), text(b.market, 120), one(b.lang, LANGS), text(b.goal, 600)];
-    if (b.id) await run(db.prepare('UPDATE clients SET name=?,market=?,lang=?,goal=? WHERE id=?').bind(...v, id(b.id)));
-    else await db.prepare('INSERT INTO clients (name,market,lang,goal,id,created) VALUES (?,?,?,?,?,?)').bind(...v, uid(), now()).run();
+    const v = [text(b.name, 120, true), text(b.market, 120), one(b.lang, LANGS), text(b.goal, 600), one(b.state || 'active', ['active', 'paused', 'done'])];
+    if (b.id) await run(db.prepare('UPDATE clients SET name=?,market=?,lang=?,goal=?,state=? WHERE id=?').bind(...v, id(b.id)));
+    else await db.prepare('INSERT INTO clients (name,market,lang,goal,state,id,created) VALUES (?,?,?,?,?,?,?)').bind(...v, uid(), now()).run();
     return v[0];
   },
   async 'client.delete'(db, u, b) { // removes the company, its logins and all its data
@@ -192,48 +181,11 @@ const ADMIN = {
     if (b.confirm !== c.name) throw new Refuse('name_differs');
     await db.prepare('DELETE FROM clients WHERE id=?').bind(c.id).run(); return c.name;
   },
-  async 'step.save'(db, u, b) {
-    const v = [one(b.ch, CHANNELS), text(b.name, 200, true), date(b.due), b.done ? 1 : 0];
-    if (b.id) await run(db.prepare('UPDATE steps SET ch=?,name=?,due=?,done=? WHERE id=?').bind(...v, id(b.id)));
-    else await db.prepare('INSERT INTO steps (ch,name,due,done,id,client_id) VALUES (?,?,?,?,?,?)').bind(...v, uid(), id(b.client)).run();
-    return `${v[1]}, ${v[2]}${v[3] ? ', done' : ''}`;
-  },
-  'step.delete': del('steps'),
   async 'ask.save'(db, u, b) { const n = text(b.name, 200, true); await db.prepare('INSERT INTO approvals (id,client_id,name,why,link,created) VALUES (?,?,?,?,?,?)').bind(uid(), id(b.client), n, text(b.why, 1000), link(b.link), now()).run(); return n; },
   async 'ask.again'(db, u, b) { return must(await db.prepare("UPDATE approvals SET state='open',note='' WHERE id=? RETURNING name").bind(id(b.id)).first()).name; },
   'ask.delete': del('approvals'),
-  async 'update.add'(db, u, b) { const t = text(b.text, 3000, true); await db.prepare('INSERT INTO updates (id,client_id,ch,date,text,created) VALUES (?,?,?,?,?,?)').bind(uid(), id(b.client), one(b.ch, CHANNELS), date(b.date), t, now()).run(); return t.slice(0, 80); },
+  async 'update.add'(db, u, b) { const t = text(b.text, 3000, true); await db.prepare('INSERT INTO updates (id,client_id,ch,date,text,created,mood) VALUES (?,?,?,?,?,?,?)').bind(uid(), id(b.client), one(b.ch, CHANNELS), date(b.date), t, now(), one(b.mood || '', ['', 'good', 'warn', 'bad'])).run(); return t.slice(0, 80); },
   'update.delete': del('updates'),
-  async 'week.save'(db, u, b) {
-    const v = [id(b.client), date(b.week), count(b.visits), count(b.replies), count(b.meetings)];
-    await db.prepare('INSERT INTO weeks (client_id,week,visits,replies,meetings) VALUES (?,?,?,?,?) ON CONFLICT(client_id,week) DO UPDATE SET visits=excluded.visits,replies=excluded.replies,meetings=excluded.meetings').bind(...v).run();
-    return `Week of ${v[1]}`;
-  },
-  async 'week.delete'(db, u, b) { await run(db.prepare('DELETE FROM weeks WHERE client_id=? AND week=?').bind(id(b.client), date(b.week))); return `Week of ${b.week}`; },
-  async 'report.save'(db, u, b, x) {
-    const c = must(await db.prepare('SELECT id FROM clients WHERE id=?').bind(id(b.client)).first());
-    const v = [date(b.date), text(b.title, 200, true), text(b.body, 20000), link(b.link)];
-    if (b.id) await run(db.prepare('UPDATE reports SET date=?,title=?,body=?,link=? WHERE id=? AND client_id=?').bind(...v, id(b.id), c.id));
-    else await db.prepare('INSERT INTO reports (date,title,body,link,id,client_id,created) VALUES (?,?,?,?,?,?,?)').bind(...v, uid(), c.id, now()).run();
-    if (b.notify) {
-      const to = (await db.prepare("SELECT email,name,lang FROM users WHERE client_id=? AND role='client' AND active=1").bind(c.id).all()).results;
-      let ok = to.length > 0;
-      for (const p of to) { const m = MAIL[p.lang].report, w = { x: v[1], n: p.name }; ok = (await send(x.env, p.email, fill(m[0], w), [fill(m[1], w), fill(m[2], w)], [m[3], `${x.origin}/portal`])) && ok; }
-      if (!ok) x.warn = to.length ? 'not_sent' : 'no_login';
-    }
-    return v[1];
-  },
-  'report.delete': del('reports'),
-  async 'task.save'(db, u, b) {
-    const who = b.who ? must(await db.prepare("SELECT id FROM users WHERE id=? AND role='freelancer'").bind(id(b.who)).first()).id : null;
-    const v = [id(b.client), one(b.ch, CHANNELS), who, date(b.due), one(b.state, ['todo', 'doing', 'review', 'done']), text(b.name, 200, true), text(b.brief, 5000)];
-    const tid = b.id ? id(b.id) : uid(), note = text(b.note, 3000);
-    if (b.id) await run(db.prepare('UPDATE tasks SET client_id=?,ch=?,who=?,due=?,state=?,name=?,brief=? WHERE id=?').bind(...v, tid));
-    else await db.prepare('INSERT INTO tasks (client_id,ch,who,due,state,name,brief,id,created) VALUES (?,?,?,?,?,?,?,?,?)').bind(...v, tid, now()).run();
-    if (note) await db.prepare('INSERT INTO notes (id,task_id,user_id,by_name,text,created) VALUES (?,?,?,?,?,?)').bind(uid(), tid, u.id, u.name, note, now()).run();
-    return `${v[5]}: ${v[4]}`;
-  },
-  'task.delete': del('tasks'),
   async 'note.send'(db, u, b) { // a freelancer's update, checked and passed on to the client
     const n = must(await db.prepare('SELECT n.id,t.client_id,t.ch FROM notes n JOIN tasks t ON t.id=n.task_id WHERE n.id=? AND n.queued=1').bind(id(b.id)).first()), t = text(b.text, 3000, true);
     await db.batch([db.prepare('UPDATE notes SET queued=0 WHERE id=?').bind(n.id), db.prepare('INSERT INTO updates (id,client_id,ch,date,text,created) VALUES (?,?,?,?,?,?)').bind(uid(), n.client_id, n.ch, date(b.date), t, now())]);
@@ -261,7 +213,18 @@ const ADMIN = {
 };
 // Reads the page of an event elsewhere and gives back what it says, to fill in the form. Nothing is saved.
 const READ = { async 'event.read'(db, u, b, x) { x.page = await fetchEvent(link(text(b.link, 500, true)), new URL(x.origin).hostname); return x.page.link; } };
-const CAN = { admin: { ...ADMIN, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...AGENT, ...TALENT, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
+const CAN = { admin: { ...ADMIN, ...PROJECTS, ...NEWS, ...AUDIT, ...EVENTS, ...LEADS, ...AGENT, ...TALENT, ...BOOKS, ...READ, ...WEB, ...TICKETS }, client: CLIENT, freelancer: FREELANCER };
+
+// Emails to the people of a client who may log in, and to the admin. They say that something is there, the rest is in the portal.
+async function tellClient(env, origin, c, kind, title) {
+  const to = (await env.PORTAL.prepare("SELECT email,name,lang FROM users WHERE client_id=? AND role='client' AND active=1").bind(c).all()).results; let ok = to.length > 0;
+  for (const p of to) { const m = MAIL[p.lang][kind], w = { x: title, n: p.name }; ok = (await send(env, p.email, fill(m[0], w), [fill(m[1], w), fill(m[2], w)], [m[3], `${origin}/portal`])) && ok; }
+  return ok ? undefined : to.length ? 'not_sent' : 'no_login';
+}
+async function tellAdmin(env, origin, u, subject, line) {
+  const to = (await env.PORTAL.prepare("SELECT email FROM users WHERE role='admin' AND active=1").all()).results, c = await env.PORTAL.prepare('SELECT name FROM clients WHERE id=?').bind(u.client_id).first();
+  for (const p of to) await send(env, p.email, `${subject.replace(/\s+/g, ' ').slice(0, 150)} (${c.name})`, [line], ['Open the portal', `${origin}/portal`]).catch(() => false);
+}
 
 // ---------- entry ----------
 export async function portalApi(request, env, ctx, url) {
@@ -276,6 +239,7 @@ export async function portalApi(request, env, ctx, url) {
       if (user.role !== 'admin') throw new Refuse('forbidden', 403);
       return reply(await leadDetail(env.PORTAL, url.searchParams.get('id')));
     }
+    if (what.startsWith('image/') && request.method === 'GET') { const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401); return await showImage(env.PORTAL, user, what.slice(6)); }
     if (what === 'web' && request.method === 'GET') { // website statistics, only for the admin
       const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
       if (user.role !== 'admin') throw new Refuse('forbidden', 403);
@@ -284,6 +248,13 @@ export async function portalApi(request, env, ctx, url) {
     if (request.method !== 'POST') throw new Refuse('method', 405);
     // Changes only from our own pages: other sites cannot send this combination with the cookie.
     if (request.headers.get('origin') !== url.origin || !(request.headers.get('content-type') || '').startsWith('application/json')) throw new Refuse('forbidden', 403);
+    if (what === 'image') { // a picture for a report
+      const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
+      if (user.role !== 'admin') throw new Refuse('forbidden', 403);
+      const raw = await request.text(); if (raw.length > 1.4e6) throw new Refuse('too_long', 413);
+      let body; try { body = JSON.parse(raw); } catch { throw new Refuse('invalid'); }
+      return reply({ made: await saveImage(env.PORTAL, body || {}) });
+    }
     if (what === 'poster') { // so is a poster
       const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
       if (user.role !== 'admin') throw new Refuse('forbidden', 403);
@@ -315,10 +286,10 @@ export async function portalApi(request, env, ctx, url) {
     const user = await whoIs(env, request); if (!user) return reply({ error: 'login' }, 401);
     const table = CAN[user.role];
     if (typeof body.action !== 'string' || !table || !Object.hasOwn(table, body.action)) throw new Refuse('forbidden', 403);
-    const x = { env, origin: url.origin, send, warn: '' };
+    const x = { env, origin: url.origin, send, warn: '', tellClient: (c, kind, title) => tellClient(env, url.origin, c, kind, title), tellAdmin: (u, subject, line) => tellAdmin(env, url.origin, u, subject, line) };
     const detail = await table[body.action](env.PORTAL, user, body, x);
     if (detail !== null) await logRow(env.PORTAL, user, body.action, detail, ip).run();
-    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page, event: x.event, key: x.key });
+    return reply({ ...(await state(env, body.action === 'lang' ? { ...user, lang: body.lang } : user)), warn: x.warn, page: x.page, event: x.event, key: x.key, made: x.made });
   } catch (e) {
     if (e instanceof Refuse) return reply({ error: e.code }, e.status);
     console.error('portal', what, e?.message);

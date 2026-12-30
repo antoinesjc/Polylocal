@@ -6,9 +6,9 @@
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var by = function (l, id) { return l.filter(function (x) { return x.id === id; })[0]; };
   var CH = {
-    en: { plan: 'Strategy', list: 'Buyer list', linkedin: 'LinkedIn', email: 'Email marketing', seo: 'SEO', ads: 'Paid ads' },
-    tw: { plan: '策略', list: '買家名單', linkedin: 'LinkedIn', email: '電子報行銷', seo: 'SEO', ads: '廣告投放' },
-    cn: { plan: '策略', list: '买家名单', linkedin: 'LinkedIn', email: '邮件营销', seo: '谷歌 SEO', ads: '广告投放' },
+    en: { plan: 'Strategy', content: 'Content', social: 'Social media', email: 'Email marketing', seo: 'SEO', ads: 'Paid ads', web: 'Website', event: 'Event', training: 'Training', linkedin: 'LinkedIn', list: 'Buyer list' },
+    tw: { plan: '策略', content: '內容', social: '社群經營', email: '電子報行銷', seo: 'SEO', ads: '廣告投放', web: '網站', event: '活動', training: '培訓', linkedin: 'LinkedIn', list: '買家名單' },
+    cn: { plan: '策略', content: '内容', social: '社交媒体', email: '邮件营销', seo: '谷歌 SEO', ads: '广告投放', web: '网站', event: '活动', training: '培训', linkedin: 'LinkedIn', list: '买家名单' },
   };
   var LANG = [['en', 'EN', 'English'], ['tw', '繁', '繁體中文'], ['cn', '简', '简体中文']], HTML = { en: 'en', tw: 'zh-TW', cn: 'zh-CN' }, LOC = { en: 'en-GB', tw: 'zh-TW', cn: 'zh-CN' };
   var T = {
@@ -22,7 +22,7 @@
       e: { wrong_code: '验证码不正确或已失效，请再确认一次，或重新获取验证码。', slow_down: '尝试次数过多，请等待 15 分钟后再试。', bad_email: '请输入有效的邮箱。', net: '无法连接，请再试一次。', other: '发生错误，请再试一次。' },
       tabs: ['总览', '计划', '成果', '报告'], goal: '我们的目标', track: '进度正常', behind: '进度稍有延迟', next: '下一个期限：', wait: '等待你的确认', none: '今天没有需要你处理的事项。', ok: '确认', change: '提出修改', changeQ: '你希望我们修改什么？', send: '提交', cancel: '取消', approved: '已确认，谢谢。', asked: '我们已收到你的修改需求。', see: '打开文件', camp: '营销活动', steps: '已完成 {a}／{b} 个步骤', news: '最新进度', noNews: '第一条进度更新会显示在这里。', planT: '战略计划与期限', noPlan: '我们正在准备你的计划，完成后会显示在这里。', done: '已完成', late: '延迟', res: '每周成果', noRes: '营销活动开始后，数据会显示在这里。', visits: '目标市场的网站访问量', replies: '买家询盘', meetings: '已安排的会议', total: '累计', week: '当周', table: '以表格显示数据', rep: '报告', noRep: '第一份报告会显示在这里。', out: '退出登录', sep: '，' },
   };
-  var ERR = { known_company: 'You already have this company, or one with the same website.', blocked_company: 'This company was rejected or must not be contacted.', bad_web: 'One of the web addresses is not right.', approve_company: 'Approve the company first.', dnc: 'This company must not be contacted.', china: 'No first message to mainland China, unless they wrote to you first.', email_there: 'This email address is already saved here.', already_sent: 'This was already noted as sent.', not_approved: 'Approve the text first.', missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', slow_down: 'That was done a moment ago. Please wait a little.', bad_amount: 'Please enter an amount, for example 125.50.', bad_country: 'Please use the two-letter country code, for example TW.', bad_slug: 'The address may only have small letters, numbers and hyphens, for example my-event-2027.', early_wrong: 'The early bird price must be lower than the normal price, and end before the event.', too_cheap: 'A ticket must cost at least €1, US$1 or NT$30.', link_or_price: 'Choose one: tickets paid on our website, or registration on another site.', refund_first: 'Tickets were sold for this. Refund them first.', not_refunded: 'Stripe did not refund this. Please look in Stripe.', no_google: 'The Google key is not saved in Cloudflare yet.', already_lead: 'This one is already in your leads.', already_client: 'This lead already has a client page.', page_unreadable: 'That page could not be read. Check the link, or fill in the form by hand.', no_keys: 'No account is connected yet. See Connections.', not_wise: 'This is not a Wise balance statement in CSV. In Wise, choose Statements and reports, then Statement, then CSV.', one_currency: 'Please upload one currency at a time.', wise_sums: 'The balances in this file do not add up, so nothing was added. Please download the statement again without changing it.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
+  var ERR = { start_late: 'The start is after the deadline.', known_company: 'You already have this company, or one with the same website.', blocked_company: 'This company was rejected or must not be contacted.', bad_web: 'One of the web addresses is not right.', approve_company: 'Approve the company first.', dnc: 'This company must not be contacted.', china: 'No first message to mainland China, unless they wrote to you first.', email_there: 'This email address is already saved here.', already_sent: 'This was already noted as sent.', not_approved: 'Approve the text first.', missing: 'Please fill in every required field.', too_long: 'That text is too long.', bad_date: 'Please choose a valid date.', bad_number: 'Please enter whole numbers.', bad_link: 'Links must start with https://', bad_email: 'Please enter a valid email address.', email_taken: 'Another login already uses this email address.', name_differs: 'The name does not match, so nothing was deleted.', not_found: 'This no longer exists. The page has been refreshed.', not_sent: 'The email could not be sent.', slow_down: 'That was done a moment ago. Please wait a little.', bad_amount: 'Please enter an amount, for example 125.50.', bad_country: 'Please use the two-letter country code, for example TW.', bad_slug: 'The address may only have small letters, numbers and hyphens, for example my-event-2027.', early_wrong: 'The early bird price must be lower than the normal price, and end before the event.', too_cheap: 'A ticket must cost at least €1, US$1 or NT$30.', link_or_price: 'Choose one: tickets paid on our website, or registration on another site.', refund_first: 'Tickets were sold for this. Refund them first.', not_refunded: 'Stripe did not refund this. Please look in Stripe.', no_google: 'The Google key is not saved in Cloudflare yet.', already_lead: 'This one is already in your leads.', already_client: 'This lead already has a client page.', page_unreadable: 'That page could not be read. Check the link, or fill in the form by hand.', no_keys: 'No account is connected yet. See Connections.', not_wise: 'This is not a Wise balance statement in CSV. In Wise, choose Statements and reports, then Statement, then CSV.', one_currency: 'Please upload one currency at a time.', wise_sums: 'The balances in this file do not add up, so nothing was added. Please download the statement again without changing it.', no_readers: 'Nobody has this tag yet, so there is no one to send to.', count_changed: 'The number of subscribers has just changed. Please check and send again.' };
 
   // The admin and freelancers work in English; a client (or the admin looking as a client) in the client's language.
   var LANG_MENU = [['en', 'English', 'en'], ['tw', '繁體中文', 'zh-TW'], ['cn', '简体中文', 'zh-CN']];
@@ -39,7 +39,7 @@
   function monday() { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
   function day(s) { var d = new Date(s + 'T12:00:00'), o = { day: 'numeric', month: L() === 'en' ? 'short' : 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(LOC[L()], o); }
   function when(t) { return t ? new Date(t * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'; }
-  var late = function (x) { return x.due < today() && !(x.done || x.state === 'done'); };
+  var late = function (x) { return !!x.due && x.due < today() && !(x.done || x.state === 'done'); };
   var STATES = [['todo', 'To do'], ['doing', 'In progress'], ['review', 'To review'], ['done', 'Done']];
   var free = function () { return S.users.filter(function (u) { return u.role === 'freelancer'; }); };
   var person = function (id) { var p = id && by(S.users, id); return p ? p.name : 'Nobody yet'; };
@@ -62,12 +62,12 @@
   function act(action, data, done, after) {
     var b = { action: action }; for (var k in data) b[k] = data[k];
     return call('do', b).then(function (j) {
-      S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); draw();
+      S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); if (/^task\.(save|delete)$/.test(action) && $('#tsk').open) $('#tsk').close(); if (action === 'report.delete') WS.rep = null; if (action === 'map.delete') { WS.mapId = ''; MM = null; } draw();
       if (action === 'draft.save') { LV.edit = null; LV.dirty = false; LV.ver = ''; }
       if ($('#side').open) { if (by(S.leads || [], LV.id)) loadPanel(); else { LV.dirty = false; $('#side').close(); } }
       toast(action.indexOf('letter.') === 0 && j.warn ? 'Sending stopped. Nobody gets it twice: click “Continue sending” to go on.' : j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
     }).catch(function (e) {
-      if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); if ($('#side').open) $('#side').close(); draw(); return; }
+      if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); if ($('#side').open) $('#side').close(); if ($('#tsk').open) $('#tsk').close(); draw(); return; }
       toast((L() === 'en' && ERR[e.code]) || T[L()].e[e.code] || T[L()].e.other);
       if (e.code === 'not_found') load();
     });
@@ -88,51 +88,20 @@
     var keys = Object.keys(tabs); if (keys.indexOf(V.tab) < 0) V.tab = keys[0];
     return '<header class="top"><div class="in"><img src="/assets/logos/polylocal.png" alt="Polylocal" width="128" height="32"><nav aria-label="Portal">' + keys.map(function (k) { return '<button type="button" data-tab="' + k + '"' + (V.tab === k ? ' aria-current="page"' : '') + '>' + tabs[k] + '</button>'; }).join('') + '</nav><div class="who">' + (extra || '') + '<span>' + esc(name) + '</span>' + (V.as ? '' : btn('data-out', T[L()].out)) + '</div></div></header><main class="in">' + body[V.tab]() + '</main>';
   }
-  function chart(c, key, name, t) {
-    var w = c.weeks.slice(-12), v = w.map(function (x) { return x[key]; }), W = 340, H = 150, max = Math.max.apply(null, v.concat([4])), n = v.length, step = W / n, bw = Math.min(24, step - 6);
-    var bars = v.map(function (x, i) {
-      var h = x / max * (H - 24), cx = i * step + step / 2, top = H - h, r = Math.min(4, h), d = 'M' + (cx - bw / 2) + ' ' + H + 'V' + (top + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + H + 'z', lab = t.week + ' ' + day(w[i].week);
-      return '<g class="col" tabindex="0" role="img" aria-label="' + esc(lab + ': ' + x) + '" data-tip="' + esc(lab) + '" data-val="' + x + '"><rect x="' + i * step + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"/>' + (h ? '<path d="' + d + '"/>' : '') + (i === n - 1 ? '<text x="' + cx + '" y="' + (top - 7) + '" text-anchor="middle">' + x + '</text>' : '') + '</g>';
-    }).join('');
-    var all = c.weeks.reduce(function (a, x) { return a + x[key]; }, 0);
-    return '<figure class="chart"><figcaption>' + esc(name) + '</figcaption><p class="big">' + all.toLocaleString('en') + ' <small>' + t.total + '</small></p><svg viewBox="0 0 ' + W + ' ' + (H + 22) + '"><path class="base" d="M0 ' + H + 'H' + W + '"/>' + bars + '<text class="ax" x="' + (n > 1 ? step / 2 : W / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[0].week) + '</text>' + (n > 1 ? '<text class="ax" x="' + (W - step / 2) + '" y="' + (H + 17) + '" text-anchor="middle">' + day(w[n - 1].week) + '</text>' : '') + '</svg></figure>';
-  }
-
-  // ---------- client ----------
-  function client(c, preview) {
-    var t = T[V.lang], open = c.steps.filter(function (m) { return !m.done; }), late1 = open.some(late);
-    var body = {
-      overview: function () {
-        var wait = c.approvals.filter(function (a) { return a.state === 'open'; }), ks = Object.keys(CH.en).filter(function (k) { return c.steps.some(function (m) { return m.ch === k; }); });
-        return '<div class="intro"><h1>' + esc(c.name) + (c.market ? t.sep + esc(c.market) : '') + '</h1>' + (c.steps.length ? '<p class="lead">' + tag(late1 ? 'warn' : 'good', late1 ? t.behind : t.track) + (open[0] ? '<span>' + t.next + '<b>' + day(open[0].due) + '</b>' + t.sep + esc(open[0].name) + '</span>' : '') + '</p>' : '') + '</div>' +
-          '<section class="ask' + (wait.length ? '' : ' empty') + '"><h2>' + t.wait + '</h2>' + (wait.map(function (a) { return '<div class="ask-row"><div><h3>' + esc(a.name) + '</h3><p>' + esc(a.why) + ' ' + ext(a.link, t.see) + '</p></div>' + (preview ? '' : '<div class="acts">' + btn('data-approve="' + a.id + '"', t.ok, 'btn') + btn('data-change="' + a.id + '"', t.change, 'btn line') + '</div>') + '</div>'; }).join('') || '<p>' + t.none + '</p>') + '</section>' +
-          '<div class="two"><section><h2>' + t.camp + '</h2>' + (ks.length ? '<ul class="camps">' + ks.map(function (k) { var ms = c.steps.filter(function (m) { return m.ch === k; }), d = ms.filter(function (m) { return m.done; }).length, nx = ms.filter(function (m) { return !m.done; })[0]; return '<li><div><b>' + esc(CH[V.lang][k]) + '</b><span>' + t.steps.replace('{a}', d).replace('{b}', ms.length) + '</span></div>' + bar(d, ms.length) + '<p>' + (nx ? esc(nx.name) + t.sep + day(nx.due) : t.done) + '</p></li>'; }).join('') + '</ul>' : '<p class="nil">' + t.noPlan + '</p>') + '</section>' +
-          '<section><h2>' + t.news + '</h2>' + (c.updates.length ? '<ol class="feed">' + c.updates.slice(0, 20).map(function (u) { return '<li><time>' + day(u.date) + '</time><div><b>' + esc(CH[V.lang][u.ch]) + '</b><p>' + esc(u.text) + '</p></div></li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noNews + '</p>') + '</section></div>';
-      },
-      plan: function () { return '<div class="intro"><h1>' + t.planT + '</h1>' + (c.goal ? '<p class="goal"><span>' + t.goal + '</span>' + esc(c.goal) + '</p>' : '') + '</div>' + (c.steps.length ? '<ol class="plan">' + c.steps.map(function (m) { return '<li class="' + (m.done ? 'done' : late(m) ? 'late' : '') + '"><time>' + day(m.due) + '</time><i aria-hidden="true"></i><div><b>' + esc(m.name) + '</b><span>' + esc(CH[V.lang][m.ch]) + '</span></div>' + (m.done ? tag('good', t.done) : late(m) ? tag('warn', t.late) : '') + '</li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noPlan + '</p>'); },
-      results: function () {
-        var K = ['visits', 'replies', 'meetings']; if (!c.weeks.length) return '<div class="intro"><h1>' + t.res + '</h1></div><p class="nil">' + t.noRes + '</p>';
-        return '<div class="intro"><h1>' + t.res + '</h1></div><div class="charts">' + K.map(function (k) { return chart(c, k, t[k], t); }).join('') + '</div><details class="tbl"><summary>' + t.table + '</summary><div class="scroll"><table><thead><tr><th>' + t.week + '</th>' + K.map(function (k) { return '<th class="n">' + t[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + c.weeks.map(function (w) { return '<tr><td>' + day(w.week) + '</td>' + K.map(function (k) { return '<td class="n">' + w[k] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
-      },
-      reports: function () { return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<div>' + c.reports.map(function (r) { return '<article class="report"><time>' + day(r.date) + '</time><h3>' + esc(r.title) + '</h3><p>' + esc(r.body) + '</p>' + (r.link ? '<p>' + ext(r.link, t.see) + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="nil">' + t.noRep + '</p>'); },
-    };
-    var langs = langMenu();
-    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: t.tabs[0], plan: t.tabs[1], results: t.tabs[2], reports: t.tabs[3] }, body, langs);
-  }
-
   // ---------- tasks ----------
   function card(x) {
-    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(x.client_name || by(S.clients, x.client_id).name) + ', ' + CH.en[x.ch] + '</p>' + (S.me.role === 'admin' ? '<p>' + esc(person(x.who)) + '</p>' : '') + '<p class="due">' + (x.state === 'done' ? 'Done' : (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due)) + '</p></li>';
+    return '<li class="card' + (late(x) ? ' late' : '') + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button><p>' + esc(x.client_name || by(S.clients, x.client_id).name) + ', ' + CH.en[x.ch] + '</p><p class="due">' + (x.state === 'done' ? 'Done' : x.due ? (late(x) ? '<b>Late</b>, was due ' : 'Due ') + day(x.due) : 'No deadline') + '</p></li>';
   }
   function board(list) {
     return '<div class="board">' + STATES.map(function (s) { var xs = list.filter(function (x) { return x.state === s[0]; }); return '<section><h2>' + (s[0] === 'review' && S.me.role !== 'admin' ? 'With Polylocal' : s[1]) + ' <span>' + xs.length + '</span></h2><ul>' + (xs.map(card).join('') || '<li class="nil">Nothing here</li>') + '</ul></section>'; }).join('') + '</div>';
   }
   function freelancer() {
     var nx = S.tasks.filter(function (x) { return x.state === 'todo' || x.state === 'doing'; })[0];
-    return shell(S.me.name, { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(S.me.name) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'You have no open tasks.') + '</span></p></div>' + board(S.tasks); } });
+    return shell(S.me.name, { board: 'My tasks' }, { board: function () { return '<div class="intro"><h1>Hello ' + esc(S.me.name) + '</h1><p class="lead"><span>' + (nx ? 'Next up: <b>' + esc(nx.name) + '</b>, ' + (nx.due ? (late(nx) ? 'was due ' : 'due ') + day(nx.due) : 'no deadline') : 'You have no open tasks.') + '</span></p></div>' + board(S.tasks); } });
   }
 
   // ---------- admin ----------
+  var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; };
   function subs(tab, list, body) { // a second row of tabs inside one tab
     if (!list[V.sub[tab]]) V.sub[tab] = Object.keys(list)[0];
     return '<nav class="subs" aria-label="' + esc({ books: 'Accounting', leads: 'CRM' }[tab] || 'Projects') + '">' + Object.keys(list).map(function (k) { return '<button type="button" data-sub="' + k + '"' + (V.sub[tab] === k ? ' aria-current="page"' : '') + '>' + list[k] + '</button>'; }).join('') + '</nav>' + body[V.sub[tab]]();
@@ -143,33 +112,20 @@
   function noClients() { return '<div class="empty-s"><h2>Add your first client</h2><p>Create the company first. Then add its plan, updates and reports, and invite the people who may log in.</p>' + btn('data-dlg="client"', 'New client', 'btn') + '</div>'; }
   function admin() {
     var q = queue(), fresh = S.audits.concat(S.trainings).filter(function (a) { return a.state === 'new'; }).length;
-    var mini = function (xs, none) { return xs.length ? '<ul class="minis">' + xs.map(function (x) { return '<li>' + btn('data-open="' + x.id + '"', x.name) + '<span>' + esc(by(S.clients, x.client_id).name) + ', ' + esc(person(x.who)) + ', due ' + day(x.due) + '</span></li>'; }).join('') + '</ul>' : '<p class="nil">' + none + '</p>'; };
     var body = {
       today: function () {
         if (!S.clients.length) return '<div class="intro"><h1>Welcome, ' + esc(S.me.name) + '</h1></div>' + follow() + noClients();
+        var wk = iso(new Date(Date.now() + 7 * 864e5)), live = S.clients.filter(function (c) { return c.state === 'active'; }), mine = S.tasks.filter(function (x) { return x.who === S.me.id && open1(x) && (x.top || x.state === 'doing' || (x.due && x.due <= wk)); }).sort(function (a, b) { return b.top - a.top; }), ms = []; live.forEach(function (c) { c.steps.forEach(function (s) { if (!s.done) ms.push({ c: c, s: s }); }); }); ms = ms.sort(function (a, b) { return a.s.due < b.s.due ? -1 : 1; }).slice(0, 6);
+        var from = S.clients.map(function (c) { var u = c.messages.filter(function (m) { return !m.ours && !m.seen; }), h = c.approvals.filter(function (a) { return a.state === 'change'; }); return u.map(function (m) { return '<li><div class="grow"><p class="read">' + esc(m.text.slice(0, 300)) + '</p><small>' + esc(c.name) + ', ' + when(m.at) + '</small></div>' + btn('data-client="' + c.id + '" data-to="talk"', 'Answer') + '</li>'; }).join('') + h.map(function (a) { return '<li><div class="grow"><p class="read">' + esc(a.note) + '</p><small>' + esc(c.name) + ', change to ' + esc(a.name) + '</small></div>' + btn('data-client="' + c.id + '"', 'Open') + '</li>'; }).join(''); }).join('');
         return '<div class="intro"><h1>Today, ' + day(today()) + '</h1></div>' + follow() + '<section class="ask' + (q.length ? '' : ' empty') + '"><h2>Updates from freelancers to check</h2>' + (q.map(function (o) { return '<form class="rev" data-rev="' + o.n.id + '"><p class="src"><b>' + esc(o.n.by_name) + '</b> on ' + esc(o.x.name) + ' (' + esc(by(S.clients, o.x.client_id).name) + ')</p><blockquote>' + esc(o.n.text) + '</blockquote>' + field('What the client will read, in their language', area('text', o.n.text, 3, 'required maxlength="3000"')) + '<div class="acts"><button class="btn">Send to client</button>' + btn('data-keep="' + o.n.id + '"', 'Keep it internal', 'btn line') + '</div></form>'; }).join('') || '<p>Nothing to check.</p>') + '</section>' +
-          '<section><h2>Clients</h2><div class="scroll"><table><thead><tr><th>Client</th><th>Market</th><th>Plan</th><th>Next deadline</th><th>Waiting for client</th><th></th></tr></thead><tbody>' + S.clients.map(function (c) {
-            var d = c.steps.filter(function (m) { return m.done; }).length, n = c.steps.filter(function (m) { return !m.done; })[0], w = c.approvals.filter(function (a) { return a.state === 'open'; }).length, ch = c.approvals.some(function (a) { return a.state === 'change'; });
-            return '<tr><td>' + btn('data-client="' + c.id + '"', c.name) + '</td><td>' + esc(c.market) + '</td><td class="prog">' + (c.steps.length ? bar(d, c.steps.length) + d + ' of ' + c.steps.length : 'No plan yet') + '</td><td>' + (n ? day(n.due) + ' ' + (late(n) ? tag('warn', 'Late') : '') : 'None') + '</td><td>' + (ch ? tag('warn', 'Asked for a change') : w ? w + (w > 1 ? ' approvals' : ' approval') : 'Nothing') + '</td><td>' + btn('data-as="' + c.id + '"', 'See as client') + '</td></tr>';
-          }).join('') + '</tbody></table></div></section><div class="two"><section><h2>Late tasks</h2>' + mini(S.tasks.filter(late), 'No late tasks.') + '</section><section><h2>Not assigned</h2>' + mini(S.tasks.filter(function (x) { return !x.who && x.state !== 'done'; }), 'Every task has someone on it.') + '</section></div>';
+          (from ? '<section class="box"><h2>From clients</h2><ul class="lines">' + from + '</ul></section>' : '') +
+          '<div class="two over"><section class="box"><div class="head"><h2>My tasks</h2></div>' + rowsOf(mine, 'Nothing for the next seven days.', true) + '</section><section class="box"><div class="head"><h2>Late, with someone else</h2></div>' + rowsOf(S.tasks.filter(function (x) { return late(x) && x.who !== S.me.id; }), 'Nothing is late.', true) + '</section><section class="box"><div class="head"><h2>Not assigned</h2></div>' + rowsOf(S.tasks.filter(function (x) { return !x.who && x.whose !== 'client' && open1(x); }).slice(0, 8), 'Every task has someone on it.', true) + '</section><section class="box"><div class="head"><h2>Next milestones</h2></div><ul class="lines">' + (ms.map(function (o) { return '<li><div class="grow">' + btn('data-client="' + o.c.id + '"', o.c.name) + '<small>' + esc(o.s.name) + ', ' + day(o.s.due) + '</small></div>' + (late(o.s) ? tag('warn', 'Late') : '') + '</li>'; }).join('') || '<li class="nil">None planned.</li>') + '</ul></section></div>';
       },
-      clients: function () {
-        var c = pick(V.client); if (!c) return '<div class="intro"><h1>Clients</h1></div>' + noClients(); V.client = c.id;
-        var ppl = S.users.filter(function (u) { return u.client_id === c.id; });
-        return '<div class="intro row"><h1>' + esc(c.name) + '</h1><div class="acts"><label class="mini">Client <select id="cl">' + clientsO(c.id) + '</select></label>' + btn('data-dlg="client" data-id="' + c.id + '"', 'Edit details', 'btn line') + btn('data-as="' + c.id + '"', 'See as client', 'btn line') + btn('data-dlg="client"', 'New client', 'btn') + '</div></div>' +
-          (c.goal ? '<p class="nil">Goal: ' + esc(c.goal) + '</p>' : '') +
-          c.approvals.filter(function (a) { return a.state === 'change'; }).map(function (a) { return '<section class="ask"><h2>The client asked for a change</h2><p><b>' + esc(a.name) + '</b></p><blockquote>' + esc(a.note) + '</blockquote>' + btn('data-again="' + a.id + '"', 'Changed, ask again', 'btn') + '</section>'; }).join('') +
-          '<div class="two"><section class="box"><div class="head"><h2>Plan and deadlines</h2>' + btn('data-dlg="step"', 'Add a step') + '</div><ul class="edit">' + (c.steps.map(function (m) { return '<li><label><input type="checkbox" data-ms="' + m.id + '"' + (m.done ? ' checked' : '') + '> <span>' + esc(m.name) + '<small> ' + CH.en[m.ch] + '</small></span></label><span>' + day(m.due) + ' ' + (late(m) ? tag('warn', 'Late') : '') + ' ' + btn('data-dlg="step" data-id="' + m.id + '"', 'Edit') + '</span></li>'; }).join('') || '<li class="nil">No steps yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Updates</h2>' + btn('data-dlg="update"', 'Write an update') + '</div><ul class="lines">' + (c.updates.slice(0, 12).map(function (u) { return '<li><div class="grow"><p>' + esc(u.text) + '</p><small>' + day(u.date) + ', ' + CH.en[u.ch] + '</small></div>' + btn('data-del="update.delete" data-id="' + u.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">No updates yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Reports</h2>' + btn('data-dlg="report"', 'New report') + '</div><ul class="lines">' + (c.reports.map(function (r) { return '<li><div class="grow">' + esc(r.title) + '<small>' + day(r.date) + '</small></div>' + btn('data-dlg="report" data-id="' + r.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No reports yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Numbers by week</h2>' + btn('data-dlg="week"', 'Add a week') + '</div><ul class="lines">' + (c.weeks.slice().reverse().slice(0, 12).map(function (w) { return '<li><div class="grow">Week of ' + day(w.week) + '<small>' + w.visits + ' visits, ' + w.replies + ' enquiries, ' + w.meetings + ' meetings</small></div>' + btn('data-dlg="week" data-id="' + w.week + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">No numbers yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Approvals</h2>' + btn('data-dlg="ask"', 'Ask for approval') + '</div><ul class="lines">' + (c.approvals.map(function (a) { return '<li><div class="grow">' + esc(a.name) + '<small>' + { open: 'Waiting for the client', ok: 'Approved', change: 'Change requested' }[a.state] + '</small></div>' + btn('data-del="ask.delete" data-id="' + a.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">Nothing asked yet.</li>') + '</ul></section>' +
-          '<section class="box"><div class="head"><h2>Who can log in</h2>' + btn('data-dlg="user" data-role="client"', 'Add a login') + '</div>' + people(ppl, 'Nobody yet.') + '</section></div>';
-      },
+      clients: function () { var c = V.client && by(S.clients, V.client); if (!c) V.client = ''; return c ? workspace(c) : tiles(); },
       tasks: function () {
         if (!S.clients.length) return '<div class="intro"><h1>Tasks</h1></div>' + noClients();
         var xs = S.tasks.filter(function (x) { return (!V.fc || x.client_id === V.fc) && (!V.fp || x.who === V.fp); });
-        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + clientsO(V.fc, 'All') + '</select></label><label class="mini">Freelancer <select id="fp">' + opts(free().map(function (p) { return [p.id, p.name]; }), V.fp, 'All') + '</select></label>' + btn('data-dlg="task"', 'New task', 'btn') + '</div></div>' + board(xs);
+        return '<div class="intro row"><h1>Tasks</h1><div class="acts"><label class="mini">Client <select id="fc">' + clientsO(V.fc, 'All') + '</select></label><label class="mini">For <select id="fp">' + opts(team(false), V.fp, 'Everyone') + '</select></label>' + btn('data-newtask=""', 'New task', 'btn') + '</div></div>' + boardOf(xs, true);
       },
       people: function () {
         return '<div class="intro row"><h1>Freelancers</h1>' + btn('data-dlg="user" data-role="freelancer"', 'Add a freelancer', 'btn') + '</div><section class="box">' + people(free(), 'No freelancers yet.') + '</section>';
@@ -198,11 +154,11 @@
         return '<div class="intro"><h1>Activity</h1><p class="lead">The last 200 logins and changes. Kept for one year.</p></div><div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>IP address</th></tr></thead><tbody>' + S.log.map(function (l) { return '<tr><td>' + when(l.at) + '</td><td>' + esc(l.who) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.detail.slice(0, 70)) + '</td><td>' + esc(l.ip) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       },
     };
-    var em = function (n) { return n ? ' <em>' + n + '</em>' : ''; }, fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
+    var fix = S.books.flags.filter(function (f) { return f.level === 'fix'; }).length, gaps = S.books.flags.reduce(function (n, f) { return f.key === 'doc' ? f.rows.length : n; }, 0);
     body.projects = function () { return subs('projects', { clients: 'Clients', tasks: 'Tasks', people: 'Freelancers' }, body); };
     var newL = S.leads.filter(function (l) { return l.review === 'suggested' || isDue(l); }).length, newF = S.talent.filter(function (x) { return x.state === 'new'; }).length;
     body.leads = function () { return subs('leads', { leads: 'Leads' + em(newL), talent: 'Freelancer database' + em(newF) }, { leads: leads, talent: talent }); }; body.web = web; body.books = function () { return subs('books', { dash: 'Dashboard', overview: 'Checks' + em(fix), docs: 'Invoices' + em(gaps), moves: 'Movements', connect: 'Connections' }, BOOK); };
-    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects', leads: 'CRM' + em(newL + newF), books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
+    return shell(S.me.name, { today: 'Today' + em(q.length), projects: 'Projects' + em(S.clients.reduce(function (n, c) { return n + unread(c); }, 0)), leads: 'CRM' + em(newL + newF), books: 'Accounting' + em(fix), events: 'Events', audits: 'Requests' + (fresh ? ' <em>' + fresh + '</em>' : ''), web: 'Website', news: 'Newsletter', log: 'Activity' }, body);
   }
   var TAGS = [['en', 'English'], ['tw', 'Traditional Chinese'], ['cn', 'Simplified Chinese']], tagName = function (k) { return TAGS.filter(function (t) { return t[0] === k; })[0][1]; };
   function readers(k) { return S.subs.filter(function (x) { return x.lang === k && x.state === 'on'; }).length; }
@@ -222,22 +178,17 @@
     $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(title) + '</h2>' + (extra || '') + '<form class="form" data-do="' + form + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + '>' + fields + '<div class="foot"><button class="btn">' + esc(save) + '</button>' + (id && DEL[form] ? btn('data-del="' + DEL[form] + '" data-id="' + esc(id) + '"', 'Delete', 'link danger') : '') + '</div></form>';
     if (!$('#dlg').open) $('#dlg').showModal();
   }
-  var DEL = { 'step.save': 'step.delete', 'report.save': 'report.delete', 'week.save': 'week.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete', 'talent.save': 'talent.delete' };
+  var DEL = { 'step.save': 'step.delete', 'metric.save': 'metric.delete', 'file.save': 'file.delete', 'task.save': 'task.delete', 'user.save': 'user.delete', 'letter.save': 'letter.delete', 'lead.save': 'lead.delete', 'talent.save': 'talent.delete' };
   var REQ = 'required ', LO = function (v) { return '<select name="lang">' + opts(LANG.map(function (l) { return [l[0], l[2]]; }), v) + '</select>'; };
   var WIN = {
-    client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '' };
-      dialog(id ? 'Edit ' + c.name : 'New client', 'client.save', id, field('Company name', inp('name', c.name, REQ + 'maxlength="120"')) + field('Target market, in their language', inp('market', c.market, 'maxlength="120"')) + field('Language', LO(c.lang)) + field('Goal, in their language', area('goal', c.goal, 2, 'maxlength="600"'), true), 'Save');
+    client: function (id) { var c = id ? by(S.clients, id) : { name: '', market: '', lang: 'tw', goal: '', state: 'active' };
+      dialog(id ? 'Edit ' + c.name : 'New client', 'client.save', id, field('Company name', inp('name', c.name, REQ + 'maxlength="120"')) + field('Target market, in their language', inp('market', c.market, 'maxlength="120"')) + field('Language', LO(c.lang)) + field('Status', '<select name="state">' + opts([['active', 'Active'], ['paused', 'Paused'], ['done', 'Finished']], c.state) + '</select>') + field('Goal, in their language', area('goal', c.goal, 2, 'maxlength="600"'), true), 'Save');
       if (id) $('#dlg .foot').insertAdjacentHTML('beforeend', btn('data-dlg="wipe" data-id="' + id + '"', 'Delete client', 'link danger')); },
-    wipe: function (id) { var c = by(S.clients, id); dialog('Delete ' + c.name + '?', 'client.delete', id, field('Type the company name to confirm', inp('confirm', '', REQ + 'autocomplete="off"'), true), 'Delete for good', '<p>This removes the company, its logins, plan, updates, numbers, reports and tasks.</p>'); },
-    step: function (id) { var m = id ? by(pick(V.client).steps, id) : { ch: 'plan', name: '', due: today(), done: 0 }; dialog(id ? 'Edit step' : 'Add a step', 'step.save', id, field('Step, in the client’s language', inp('name', m.name, REQ + 'maxlength="200"'), true) + field('Campaign', '<select name="ch">' + chans(m.ch) + '</select>') + field('Deadline', inp('due', m.due, REQ + 'type="date"')) + '<label class="chk full"><input type="checkbox" name="done"' + (m.done ? ' checked' : '') + '> Done</label>', 'Save'); },
-    update: function () { dialog('Write an update', 'update.add', '', field('Update, in the client’s language', area('text', '', 5, REQ + 'maxlength="3000"'), true) + field('Campaign', '<select name="ch">' + chans('plan') + '</select>') + field('Date', inp('date', today(), REQ + 'type="date"')), 'Publish'); },
-    report: function (id) { var r = id ? by(pick(V.client).reports, id) : { title: '', body: '', link: '', date: today() }; dialog(id ? 'Edit report' : 'New report', 'report.save', id, field('Title, in the client’s language', inp('title', r.title, REQ + 'maxlength="200"')) + field('Date', inp('date', r.date, REQ + 'type="date"')) + field('Report', area('body', r.body, 9, 'maxlength="20000"'), true) + field('Link to a file, for example a PDF in Google Drive (optional)', inp('link', r.link, 'type="url" placeholder="https://"'), true) + '<label class="chk full"><input type="checkbox" name="notify"' + (id ? '' : ' checked') + '> Email the client that this report is ready</label>', 'Publish'); },
-    week: function (id) { var w = id ? pick(V.client).weeks.filter(function (x) { return x.week === id; })[0] : { week: monday(), visits: '', replies: '', meetings: '' }, n = 'type="number" min="0" step="1" required'; dialog(id ? 'Edit numbers' : 'Add a week', 'week.save', id, field('Week starting on', inp('week', w.week, REQ + 'type="date"' + (id ? ' readonly' : ''))) + field('Website visits', inp('visits', w.visits, n)) + field('Enquiries from buyers', inp('replies', w.replies, n)) + field('Meetings booked', inp('meetings', w.meetings, n)), 'Save'); },
+    wipe: function (id) { var c = by(S.clients, id); dialog('Delete ' + c.name + '?', 'client.delete', id, field('Type the company name to confirm', inp('confirm', '', REQ + 'autocomplete="off"'), true), 'Delete for good', '<p>This removes the company, its logins, plan, tasks, mind maps, numbers, reports, messages and links.</p>'); },
+    step: function (id) { var m = id ? by(pick(V.client).steps, id) : { ch: 'plan', name: '', due: today(), done: 0 }; dialog(id ? 'Edit milestone' : 'Add a milestone', 'step.save', id, field('Milestone, in the client’s language', inp('name', m.name, REQ + 'maxlength="200"'), true) + field('Kind of work', '<select name="ch">' + chans(m.ch) + '</select>') + field('Deadline', inp('due', m.due, REQ + 'type="date"')) + '<label class="chk full"><input type="checkbox" name="done"' + (m.done ? ' checked' : '') + '> Done</label>', 'Save'); },
     ask: function () { dialog('Ask for approval', 'ask.save', '', field('What should they approve?', inp('name', '', REQ + 'maxlength="200"'), true) + field('Why, and until when', area('why', '', 2, 'maxlength="1000"'), true) + field('Link to the document (optional)', inp('link', '', 'type="url" placeholder="https://"'), true), 'Ask'); },
     user: function (id, role) { var u = id ? by(S.users, id) : { name: '', email: '', role: role, client_id: V.client, lang: role === 'client' ? pick(V.client).lang : 'en', langs: '', does: '', active: 1 }; role = u.role;
       dialog(id ? 'Edit ' + u.name : role === 'client' ? 'Add a login' : 'Add a freelancer', 'user.save', id, '<input type="hidden" name="role" value="' + role + '">' + field('Name', inp('name', u.name, REQ + 'maxlength="120"')) + field('Email', inp('email', u.email, REQ + 'type="email" maxlength="200"')) + (role === 'client' ? field('Company', '<select name="client">' + clientsO(u.client_id) + '</select>') + field('Language', LO(u.lang)) : '<input type="hidden" name="lang" value="en">' + field('Languages', inp('langs', u.langs, 'maxlength="200"')) + field('Does', inp('does', u.does, 'maxlength="200"'))) + '<label class="chk full"><input type="checkbox" name="active"' + (u.active ? ' checked' : '') + '> Can log in</label>', 'Save', id ? '' : '<p class="meta">Nothing is sent yet. Use “Send invitation” afterwards.</p>'); },
-    task: function (id) { var x = id ? by(S.tasks, id) : { client_id: V.fc || V.client || S.clients[0].id, ch: 'linkedin', who: V.fp, due: today(), state: 'todo', name: '', brief: '', notes: [] };
-      dialog(id ? 'Edit task' : 'New task', 'task.save', id, field('Task', inp('name', x.name, REQ + 'maxlength="200"'), true) + field('Client', '<select name="client">' + clientsO(x.client_id) + '</select>') + field('Campaign', '<select name="ch">' + chans(x.ch) + '</select>') + field('Assigned to', '<select name="who">' + opts(free().map(function (p) { return [p.id, p.name + (p.langs ? ' (' + p.langs + ')' : '')]; }), x.who, 'Nobody yet') + '</select>') + field('Deadline', inp('due', x.due, REQ + 'type="date"')) + field('Status', '<select name="state">' + opts(STATES, x.state) + '</select>') + field('Brief', area('brief', x.brief, 3, 'maxlength="5000"'), true) + field('Note for the freelancer (optional)', area('note', '', 2, 'maxlength="3000"'), true), 'Save', notes(x)); },
   };
   WIN.letter = function (id) { var l = id ? by(S.letters, id) : { lang: 'en', subject: '', body: '', state: 'draft' };
     if (l.state !== 'draft') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(l.subject) + '</h2><p class="meta">' + tagName(l.lang) + '</p><p class="read">' + esc(l.body) + '</p>'; $('#dlg').showModal(); return; }
@@ -451,7 +402,446 @@
     else if (x.id === 'lver') { LV.ver = x.value; panel(); }
     else if (x.name === 'type' && x.closest('#msg')) $('#ftn').hidden = x.value !== 'first';
   });
+  // ---------- clients and their projects ----------
+  // Put into portal.js by the build (at the line "@projects"). Server: worker/projects.js. The mind maps are in maps.js, the client's own view in client.js.
+  var WS = { tab: 'over', view: 'list', who: '', done: false, rep: null, mapId: '', editing: '', add: '' };
+  var MOOD = { good: ['good', 'On track'], warn: ['warn', 'Needs attention'], bad: ['bad', 'At risk'] };
+  var open1 = function (x) { return x.state !== 'done'; };
+  var own = function (c) { return S.tasks.filter(function (x) { return x.client_id === c.id; }); };
+  var unread = function (c) { return c.messages.filter(function (m) { return !m.ours && !m.seen; }).length; };
+  function whoName(x) { return x.whose === 'client' ? 'The client' : x.who === S.me.id ? 'Me' : person(x.who); }
+  function team(first) { return [[S.me.id, 'Me']].concat(free().map(function (p) { return [p.id, p.name]; }), first === false ? [] : [['client', 'The client']]); }
+  // How a client is doing: the last status that was written in the past month, otherwise what the dates say.
+  function mood(c) {
+    var ago = new Date(); ago.setDate(ago.getDate() - 31); var u = c.updates.filter(function (x) { return x.mood && x.date >= iso(ago); })[0]; if (u) return u.mood;
+    return c.steps.some(late) ? 'warn' : c.steps.length ? 'good' : '';
+  }
+  function reach(m) { return m.points.length ? (m.kind === 'sum' ? m.points.reduce(function (a, p) { return a + p[1]; }, 0) : m.points[m.points.length - 1][1]) : 0; }
+  var nr = function (n) { return Number(n).toLocaleString(L() === 'en' ? 'en-GB' : LOC[L()], { maximumFractionDigits: 2 }); };
+  function amount(m, v) { return /^[€$£]|^NT\$|^US\$/.test(m.unit) ? m.unit + nr(v) : nr(v) + (m.unit ? (m.unit === '%' ? '' : ' ') + m.unit : ''); }
+  var mainOf = function (c) { return c.metrics.filter(function (m) { return m.main; })[0] || c.metrics[0]; };
 
+  function tiles() {
+    var xs = S.clients.slice().sort(function (a, b) { return (a.state === 'active' ? 0 : 1) - (b.state === 'active' ? 0 : 1) || a.name.localeCompare(b.name); });
+    return '<div class="intro row"><h1>Clients</h1>' + (xs.length ? btn('data-dlg="client"', 'New client', 'btn') : '') + '</div>' + (!xs.length ? noClients() : '<ul class="ctiles">' + xs.map(function (c) {
+      var ts = own(c), op = ts.filter(open1), lt = op.filter(late).length + c.steps.filter(late).length, m = mainOf(c), md = mood(c), nx = c.steps.filter(function (s) { return !s.done; })[0], wait = c.approvals.filter(function (a) { return a.state === 'open'; }).length + op.filter(function (x) { return x.whose === 'client'; }).length, un = unread(c), ch = c.approvals.filter(function (a) { return a.state === 'change'; }).length, dn = c.steps.filter(function (s) { return s.done; }).length;
+      return '<li class="ctile' + (c.state === 'active' ? '' : ' off') + '"><div class="ct-h"><h2>' + btn('data-client="' + c.id + '"', c.name, 'ct-b') + '</h2>' + (c.state !== 'active' ? tag('off', c.state === 'paused' ? 'Paused' : 'Finished') : md ? tag(MOOD[md][0], MOOD[md][1]) : '') + '</div>' + (c.goal ? '<p class="ct-g">' + esc(c.goal) + '</p>' : '<p class="nil">No goal written down yet</p>') +
+        (m && m.target ? '<div class="ct-m"><p><b>' + esc(amount(m, reach(m))) + '</b> of ' + esc(amount(m, m.target)) + (m.unit ? '' : ' ' + esc(m.name.toLowerCase())) + '</p>' + bar(Math.min(reach(m), m.target), m.target) + '</div>' : c.steps.length ? '<div class="ct-m"><p><b>' + dn + '</b> of ' + c.steps.length + ' milestones</p>' + bar(dn, c.steps.length) + '</div>' : '') +
+        '<p class="ct-n">' + (nx ? '<span>Next</span> ' + esc(nx.name) + ', ' + day(nx.due) : 'No milestones planned') + '</p><ul class="ct-f"><li>' + op.length + (op.length === 1 ? ' open task' : ' open tasks') + '</li>' + (lt ? '<li class="w">' + lt + ' late</li>' : '') + (wait ? '<li>' + wait + ' waiting for the client</li>' : '') + (un ? '<li class="w">' + un + (un > 1 ? ' new messages' : ' new message') + '</li>' : '') + (ch ? '<li class="w">Change requested</li>' : '') + '</ul></li>';
+    }).join('') + '</ul>');
+  }
+
+  function workspace(c) {
+    var un = unread(c), T1 = { over: 'Overview', tasks: 'Plan and tasks', map: 'Mind maps', results: 'Results', reports: 'Reports', talk: 'Messages' + em(un), access: 'Logins' }, md = mood(c); if (!T1[WS.tab]) WS.tab = 'over';
+    var B = { over: wOver, tasks: wTasks, map: wMap, results: wResults, reports: wReports, talk: wTalk, access: wAccess };
+    return '<div class="wsh"><p>' + btn('data-allclients', 'All clients', 'link back') + '</p><div class="row"><div class="wst"><h1>' + esc(c.name) + '</h1>' + (md ? tag(MOOD[md][0], MOOD[md][1]) : '') + '</div><div class="acts">' + btn('data-dlg="client" data-id="' + c.id + '"', 'Edit details', 'btn line') + btn('data-as="' + c.id + '"', 'See as client', 'btn line') + '</div></div>' + (c.goal ? '<p class="wsg">' + esc(c.goal) + '</p>' : '') + '</div>' +
+      '<nav class="wsn" aria-label="' + esc(c.name) + '">' + Object.keys(T1).map(function (k) { return '<button type="button" data-ws="' + k + '"' + (WS.tab === k ? ' aria-current="page"' : '') + '>' + T1[k] + '</button>'; }).join('') + '</nav>' + B[WS.tab](c);
+  }
+
+  // ---- overview
+  function wOver(c) {
+    var ts = own(c), op = ts.filter(open1), m = mainOf(c), next = c.steps.filter(function (s) { return !s.done; }).slice(0, 4), lt = op.filter(late), asks = c.approvals.filter(function (a) { return a.state === 'open'; }), todo = op.filter(function (x) { return x.whose === 'client'; }), wk = iso(new Date(Date.now() - 14 * 864e5)), dn = ts.filter(function (x) { return x.state === 'done' && x.done_at && iso(new Date(x.done_at * 1000)) >= wk; });
+    var change = c.approvals.filter(function (a) { return a.state === 'change'; }).map(function (a) { return '<section class="ask"><h2>The client asked for a change</h2><p><b>' + esc(a.name) + '</b></p><blockquote>' + esc(a.note) + '</blockquote>' + btn('data-again="' + a.id + '"', 'Changed, ask again', 'btn') + '</section>'; }).join('');
+    if (!c.steps.length && !ts.length) change += '<section class="start1"><h2>Start with a plan</h2><p>Pick a ready-made plan and change it, think it through in a mind map, or add your first task.</p><div class="acts">' + btn('data-dlg="tpl"', 'Use a ready-made plan', 'btn') + btn('data-newmap', 'Start a mind map', 'btn line') + btn('data-ws="tasks"', 'Add tasks', 'btn line') + '</div></section>';
+    return change + '<div class="two over"><section class="box"><div class="head"><h2>' + (m ? esc(m.name) : 'Goal') + '</h2>' + btn('data-ws="results"', m ? 'All results' : 'Set up the numbers') + '</div>' + (m ? goalFig(m) : '<p class="nil">Choose what you count, for example tickets sold, and what you want to reach. The client sees the progress.</p>') + '</section>' +
+      '<section class="box"><div class="head"><h2>Next milestones</h2>' + btn('data-ws="tasks"', 'Open the plan') + '</div><ul class="lines">' + (next.map(function (s) { var k = ts.filter(function (x) { return x.step_id === s.id; }), d = k.filter(function (x) { return !open1(x); }).length; return '<li><div class="grow">' + esc(s.name) + '<small>' + day(s.due) + (k.length ? ', ' + d + ' of ' + k.length + ' tasks done' : '') + '</small></div>' + (late(s) ? tag('warn', 'Late') : '') + '</li>'; }).join('') || '<li class="nil">None planned.</li>') + '</ul></section>' +
+      '<section class="box"><div class="head"><h2>Late tasks</h2></div>' + rowsOf(lt, 'Nothing is late.') + '</section>' +
+      '<section class="box"><div class="head"><h2>Waiting for the client</h2>' + btn('data-dlg="ask"', 'Ask for approval') + '</div><ul class="lines">' + (asks.map(function (a) { return '<li><div class="grow">' + esc(a.name) + '<small>To approve ' + ext(a.link, 'Document') + '</small></div>' + btn('data-del="ask.delete" data-id="' + a.id + '"', 'Delete') + '</li>'; }).join('') + todo.map(function (x) { return '<li><div class="grow">' + btn('data-open="' + x.id + '"', x.name) + '<small>To do' + (x.due ? ', due ' + day(x.due) : '') + '</small></div></li>'; }).join('') || '<li class="nil">Nothing.</li>') + '</ul></section>' +
+      '<section class="box"><div class="head"><h2>Status updates</h2>' + btn('data-dlg="update"', 'Write an update') + '</div><ul class="lines">' + (c.updates.slice(0, 5).map(function (u) { return '<li><div class="grow"><p class="read">' + esc(u.text) + '</p><small>' + day(u.date) + ', ' + CH.en[u.ch] + '</small></div>' + (u.mood ? tag(MOOD[u.mood][0], MOOD[u.mood][1]) : '') + btn('data-del="update.delete" data-id="' + u.id + '"', 'Delete') + '</li>'; }).join('') || '<li class="nil">None yet. One or two sentences a week tell the client how it is going.</li>') + '</ul></section>' +
+      '<section class="box"><div class="head"><h2>Files and links</h2>' + btn('data-dlg="file"', 'Add a link') + '</div><ul class="lines">' + (c.files.map(function (f) { return '<li><div class="grow">' + ext(f.url, f.name) + '<small>' + (f.shared ? 'The client sees it' : 'Only for the team') + '</small></div>' + btn('data-dlg="file" data-id="' + f.id + '"', 'Edit') + '</li>'; }).join('') || '<li class="nil">Keep the links to Drive, Canva or the ticket shop here.</li>') + '</ul></section>' +
+      (dn.length ? '<section class="box"><div class="head"><h2>Done in the past two weeks</h2></div>' + rowsOf(dn.slice(0, 8), '') + '</section>' : '') + '</div>';
+  }
+  function rowsOf(xs, none, withClient) { return '<ul class="lines">' + (xs.map(function (x) { return '<li>' + check(x) + '<div class="grow">' + btn('data-open="' + x.id + '"', x.name) + '<small>' + (withClient ? esc(by(S.clients, x.client_id).name) + ', ' : '') + esc(whoName(x)) + (x.due ? ', ' + (late(x) ? 'was due ' : 'due ') + day(x.due) : '') + '</small></div></li>'; }).join('') || '<li class="nil">' + none + '</li>') + '</ul>'; }
+  function check(x) { return '<button type="button" class="tick1" data-tick="' + x.id + '" aria-pressed="' + (x.state === 'done') + '" aria-label="' + esc((x.state === 'done' ? 'Open again: ' : 'Mark as done: ') + x.name) + '"></button>'; }
+
+  // ---- plan and tasks: as a list, a board or a timeline
+  function wTasks(c) {
+    var all = own(c), xs = all.filter(function (x) { return !WS.who || (WS.who === 'none' ? !x.who && x.whose !== 'client' : WS.who === 'client' ? x.whose === 'client' : x.who === WS.who); }), hid = xs.filter(function (x) { return !open1(x); }).length;
+    var head = '<div class="tbar"><div class="pick">' + [['list', 'List'], ['board', 'Board'], ['time', 'Timeline']].map(function (v) { return '<button type="button" data-view="' + v[0] + '" aria-pressed="' + (WS.view === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div><label class="mini">For <select id="wwho">' + opts(team().concat([['none', 'Nobody yet']]), WS.who, 'Everyone') + '</select></label>' + (WS.view !== 'board' && hid ? '<label class="chk"><input type="checkbox" id="wdone"' + (WS.done ? ' checked' : '') + '> Show done (' + hid + ')</label>' : '') + '<div class="acts">' + btn('data-dlg="tpl"', 'Ready-made plan') + btn('data-dlg="step"', 'Add a milestone', 'btn line') + btn('data-newtask=""', 'Add a task', 'btn') + '</div></div>';
+    if (WS.view === 'board') return head + boardOf(xs);
+    if (WS.view === 'time') return head + timeline(c, xs.filter(function (x) { return WS.done || open1(x); }));
+    var sec = function (s) {
+      var ys = xs.filter(function (x) { return (x.step_id || '') === (s ? s.id : ''); }), show = ys.filter(function (x) { return WS.done || open1(x); }), d = ys.length - ys.filter(open1).length, k = s ? s.id : 'none';
+      if (!s && !ys.length && c.steps.length) return '';
+      return '<section class="tsec' + (s && s.done ? ' done' : '') + '" data-step="' + (s ? s.id : '') + '"><header>' + (s ? '<label class="ms"><input type="checkbox" data-ms="' + s.id + '"' + (s.done ? ' checked' : '') + ' aria-label="Milestone reached: ' + esc(s.name) + '"></label><h2>' + esc(s.name) + '</h2><span class="ms-d">' + day(s.due) + '</span>' + (late(s) ? tag('warn', 'Late') : '') : '<h2>' + (c.steps.length ? 'Without a milestone' : 'Tasks') + '</h2>') + (ys.length ? '<span class="ms-d">' + d + ' of ' + ys.length + ' done</span>' : '') + (s ? btn('data-dlg="step" data-id="' + s.id + '"', 'Edit') : '') + '</header><ul class="tl">' + show.map(trow).join('') + '</ul><form class="quick" data-quick="' + k + '"><input name="name" maxlength="200" placeholder="Add a task and press Enter" aria-label="Add a task' + (s ? ' to ' + esc(s.name) : '') + '" autocomplete="off"></form></section>';
+    };
+    return head + c.steps.map(sec).join('') + sec(null) + (c.steps.length || all.length ? '' : '<p class="nil">Milestones are what the client sees in the plan. Tasks are the work behind them.</p>');
+  }
+  function boardOf(xs, wide) { return '<div class="board dnd">' + STATES.map(function (s) { var ys = xs.filter(function (x) { return x.state === s[0]; }), n = ys.length; if (s[0] === 'done') ys = ys.sort(function (a, b) { return b.done_at - a.done_at; }).slice(0, 30); return '<section data-drop="' + s[0] + '"><h2>' + s[1] + ' <span>' + n + '</span></h2><ul>' + (ys.map(function (x) { return tcard(x, wide); }).join('') || '<li class="nil">Nothing here</li>') + '</ul></section>'; }).join('') + '</div>'; }
+  function none(h, p) { return '<div class="empty-s"><h2>' + h + '</h2><p>' + p + '</p></div>'; }
+  function settle() { // after every drawing: maps, long texts, and the timeline at today
+    stills($('#app')); if ($('#mview')) remap(); document.querySelectorAll('.write textarea').forEach(tall); var g = $('#gs'); if (g) g.scrollLeft = Number(g.dataset.x);
+  }
+  function marks(x) { var n = x.checks.length, d = x.checks.filter(function (k) { return k.d; }).length; return (x.top ? tag('warn', 'Important') : '') + (n ? '<span class="mk">' + d + '/' + n + '</span>' : '') + (x.shared ? '<span class="mk eye">Client sees it</span>' : '') + (x.every ? '<span class="mk">Every ' + x.every + '</span>' : '') + (x.notes.length ? '<span class="mk">' + x.notes.length + (x.notes.length > 1 ? ' notes' : ' note') + '</span>' : ''); }
+  function trow(x) {
+    return '<li class="tr' + (late(x) ? ' late' : '') + (open1(x) ? '' : ' dn') + '" draggable="true" data-drag="' + x.id + '">' + check(x) + '<div class="tn">' + btn('data-open="' + x.id + '"', x.name, 'tname') + '<span class="mks">' + marks(x) + '</span></div><label><span class="sr">Who does ' + esc(x.name) + '</span><select data-tset="who" data-id="' + x.id + '">' + opts(team(), x.whose === 'client' ? 'client' : x.who, 'Nobody yet') + '</select></label><label><span class="sr">Deadline of ' + esc(x.name) + '</span><input type="date" data-tset="due" data-id="' + x.id + '" value="' + esc(x.due) + '"></label><label><span class="sr">Status of ' + esc(x.name) + '</span><select data-tset="state" data-id="' + x.id + '">' + opts(STATES, x.state) + '</select></label></li>';
+  }
+  function tcard(x, wide) { var s = x.step_id && by(by(S.clients, x.client_id).steps, x.step_id); return '<li class="card' + (late(x) ? ' late' : '') + '" draggable="true" data-drag="' + x.id + '"><button type="button" data-open="' + x.id + '">' + esc(x.name) + '</button>' + (wide ? '<p>' + esc(by(S.clients, x.client_id).name) + '</p>' : s ? '<p>' + esc(s.name) + '</p>' : '') + '<p>' + esc(whoName(x)) + '</p>' + (x.due ? '<p class="due">' + (late(x) ? '<b>Late</b>, was due ' : open1(x) ? 'Due ' : '') + day(x.due) + '</p>' : '') + '<p class="mks">' + marks(x) + '</p><label class="phone"><span class="sr">Status</span><select data-tset="state" data-id="' + x.id + '">' + opts(STATES, x.state) + '</select></label></li>'; }
+  function timeline(c, xs) {
+    var D = 864e5, ms = function (d) { return Date.parse(d + 'T00:00:00Z'); }, rows = [], use = function (s) { var ys = xs.filter(function (x) { return (x.step_id || '') === (s ? s.id : '') && (x.due || x.start); }); if (s && (WS.done || !s.done)) rows.push({ m: 1, id: s.id, name: s.name, a: s.due, b: s.due, x: s }); ys.forEach(function (x) { rows.push({ id: x.id, name: x.name, a: x.start || x.due, b: x.due || x.start, x: x }); }); };
+    c.steps.forEach(use); use(null); var no = xs.filter(function (x) { return !x.due && !x.start; }).length;
+    if (!rows.length) return '<p class="nil">Nothing has a date yet. Give your tasks a deadline, and a start date for longer ones.</p>';
+    var a0 = Math.min.apply(null, rows.map(function (r) { return ms(r.a); }).concat([ms(today())])) - 3 * D, b0 = Math.max.apply(null, rows.map(function (r) { return ms(r.b); }).concat([ms(today()) + 14 * D])) + 10 * D; a0 -= ((new Date(a0).getUTCDay() + 6) % 7) * D;
+    var days = Math.round((b0 - a0) / D), px = days > 220 ? 5 : days > 110 ? 8 : 14, W = days * px, R = 40, H = rows.length * R + 46, X = function (d) { return (ms(d) - a0) / D * px; }, g = '', every = px === 5 ? 28 : px === 8 ? 14 : 7;
+    for (var i = 0; i < days; i += every) { var dt = new Date(a0 + i * D).toISOString().slice(0, 10); g += '<path class="gr" d="M' + i * px + ' 30V' + H + '"/><text class="ax" x="' + (i * px + 5) + '" y="20">' + day(dt) + '</text>'; }
+    var tx = X(today()) + px / 2;
+    return '<div class="gantt"><ul>' + rows.map(function (r) { return '<li class="' + (r.m ? 'gm' : '') + '">' + btn(r.m ? 'data-dlg="step" data-id="' + r.id + '"' : 'data-open="' + r.id + '"', r.name, 'gname') + '</li>'; }).join('') + '</ul><div class="gs" id="gs" data-x="' + Math.max(0, tx - 160) + '"><svg width="' + W + '" height="' + H + '" role="img" aria-label="Timeline of the plan">' + g + '<path class="now" d="M' + tx + ' 30V' + H + '"/><text class="nowt" x="' + (tx + 6) + '" y="42">Today</text>' + rows.map(function (r, n) {
+      var y = 46 + n * R, x1 = X(r.a), x2 = X(r.b) + px, cl = (r.m ? r.x.done : !open1(r.x)) ? 'dn' : late(r.x) ? 'lt' : ''; return r.m ? '<path class="dia ' + cl + '" d="M' + (x2 - px / 2) + ' ' + (y + 9) + 'l11 11l-11 11l-11 -11z"/><text x="' + (x2 + 14) + '" y="' + (y + 25) + '">' + day(r.b) + '</text>' : '<rect class="gb ' + cl + '" x="' + x1 + '" y="' + (y + 10) + '" width="' + Math.max(px, x2 - x1) + '" height="20" rx="5"/><text x="' + (x2 + 8) + '" y="' + (y + 25) + '">' + esc(whoName(r.x)) + '</text>'; }).join('') + '</svg></div></div>' + (no ? '<p class="nil">' + no + (no > 1 ? ' tasks have' : ' task has') + ' no date and ' + (no > 1 ? 'are' : 'is') + ' only in the list.</p>' : '');
+  }
+  function taskPanel(id, start) {
+    var c0 = pick(V.client || V.fc), x = id ? by(S.tasks, id) : { client_id: c0.id, ch: 'plan', who: S.me.id, due: '', start: '', state: 'todo', name: '', brief: '', notes: [], checks: [], step_id: start || null, top: 0, shared: 0, whose: 'team', every: '' }, c = by(S.clients, x.client_id), talk = id ? c.messages.filter(function (m) { return m.task_id === id; }) : [];
+    $('#tsk').innerHTML = '<button type="button" class="x" data-tclose aria-label="Close">×</button><form class="form" data-do="task.save"' + (id ? ' data-id="' + id + '"' : '') + '><h2 class="full" id="tsk-t">' + (id ? 'Task' : 'New task') + '</h2>' + field('Task', inp('name', x.name, REQ + 'maxlength="200"'), true) + field('Client', '<select name="client" id="tcl">' + clientsO(x.client_id) + '</select>') + field('Milestone', '<select name="step">' + opts(c.steps.map(function (s) { return [s.id, s.name]; }), x.step_id, 'None') + '</select>') +
+      field('Who does it', '<select name="who">' + opts(team(), x.whose === 'client' ? 'client' : x.who, 'Nobody yet') + '</select>') + field('Status', '<select name="state">' + opts(STATES, x.state) + '</select>') + field('Starts (optional)', inp('start', x.start, 'type="date"')) + field('Deadline', inp('due', x.due, 'type="date"')) + field('Kind of work', '<select name="ch">' + chans(x.ch) + '</select>') + field('Comes back', '<select name="every">' + opts([['week', 'Every week'], ['month', 'Every month']], x.every, 'No') + '</select>') +
+      '<div class="full ticks2"><label class="chk"><input type="checkbox" name="top"' + (x.top ? ' checked' : '') + '> Important</label><label class="chk"><input type="checkbox" name="shared"' + (x.shared ? ' checked' : '') + '> The client sees this task (name, dates and status)</label></div>' + field('Description. Only a client who has to do the task sees it.', area('brief', x.brief, 4, 'maxlength="5000"'), true) +
+      '<fieldset class="full cks"><legend>Checklist</legend><ul id="cks">' + x.checks.map(ckRow).join('') + '</ul><input id="ckn" maxlength="300" placeholder="Add a point and press Enter" aria-label="Add a point to the checklist" autocomplete="off"></fieldset>' +
+      (x.notes.length ? '<div class="full"><h3>Notes in the team</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + ' <time>' + when(n.created) + '</time></li>'; }).join('') + '</ul></div>' : '') + field('Add a note for the team (the client never sees it)', area('note', '', 2, 'maxlength="3000"'), true) +
+      (talk.length ? '<div class="full"><h3>With the client</h3><ul class="log">' + talk.map(function (m) { return '<li><b>' + esc(m.by_name) + '</b> ' + esc(m.text) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="foot"><button class="btn">Save</button>' + (id ? btn('data-del="task.delete" data-id="' + id + '"', 'Delete', 'link danger') : '') + '</div></form>';
+    if (!$('#tsk').open) $('#tsk').showModal(); if (!id) $('#tsk [name=name]').focus();
+  }
+  function ckRow(k) { return '<li><label class="chk"><input type="checkbox"' + (k.d ? ' checked' : '') + '> <span>' + esc(k.t) + '</span></label>' + btn('data-ckx aria-label="Remove ' + esc(k.t) + '"', '×', 'ckx') + '</li>'; }
+  function readChecks() { return Array.prototype.map.call(document.querySelectorAll('#cks li'), function (l) { return { t: $('span', l).textContent, d: $('input', l).checked ? 1 : 0 }; }); }
+
+  // ---- ready-made plans. The names of the milestones are in the client's language, because the client reads them.
+  var TPLS = {
+    event: { name: 'Sell tickets for an event', ask: 'Day of the event', steps: [
+      [-84, 'plan', ['Goal, audience and messages agreed', '目標、受眾與主要訊息確認', '目标、受众与主要信息确认'], ['Agree on the ticket goal and prices', 'Write down who comes and why', 'Look at the numbers of the last edition', 'Write the three key messages', 'List partners, communities and speakers who can share it']],
+      [-70, 'web', ['Website and ticket page ready', '網站與售票頁面完成', '网站与售票页面完成'], ['Buy a test ticket on a phone', 'Measure where ticket buyers come from', 'Publish the programme and the speakers', 'Answer the usual questions on the page']],
+      [-49, 'email', ['Early bird campaign', '早鳥票宣傳', '早鸟票宣传'], ['Email last year’s visitors', 'Announce the early bird price on social media', 'Give partners a ready-made text and picture', 'Remind people two days before the price goes up']],
+      [-14, 'social', ['Main campaign', '主要宣傳期', '主要宣传期'], ['Introduce one speaker a week', 'Start ads for the best audience', 'Write to communities and media', 'Check the ticket numbers every week and adjust']],
+      [-2, 'email', ['Last call', '最後倒數', '最后倒数'], ['Send the last-chance email', 'Send practical information to ticket holders', 'Prepare photos and quotes to collect on the day']],
+      [14, 'plan', ['Thank-you and final report', '感謝信與結案報告', '感谢信与总结报告'], ['Send a thank-you email with photos', 'Ask visitors three questions', 'Write the final report', 'Note what to do differently next time']]] },
+    three: { name: 'Three-month marketing plan', ask: 'Start of the work', steps: [
+      [21, 'plan', ['Prepare', '準備', '准备'], ['Kick-off call: goal, audience, what worked before', 'Get access to the website, ads and email tool', 'Choose what we count and note today’s numbers', 'Research what people search for and what others offer']],
+      [42, 'content', ['Launch', '啟動', '启动'], ['Improve the most important pages', 'Write the first texts in the local language', 'Set up the newsletter or the first ads', 'Get the client’s approval']],
+      [84, 'plan', ['Improve', '優化', '优化'], ['Compare the numbers with the goal', 'Stop what does not work, do more of what does', 'Try one new idea', 'Final report and advice for the next three months']]] },
+  };
+
+  // ---- results
+  function goalFig(m, big) {
+    var v = reach(m), p = m.target ? Math.round(v / m.target * 100) : 0;
+    return '<div class="gfig"><p class="gn"><b>' + esc(amount(m, v)) + '</b>' + (m.target ? ' ' + PT[L()].of.replace('{x}', esc(amount(m, m.target))) + ' <span>' + p + '%</span>' : '') + '</p>' + (m.target ? bar(Math.max(0, Math.min(v, m.target)), m.target) : '') + (m.points.length ? curve(m) : '<p class="nil">' + PT[L()].noNum + '</p>') + (big || '') + '</div>';
+  }
+  function curve(m) { // the number over time, with the goal as a dashed line
+    var a = 0, pts = m.points.map(function (p) { a = m.kind === 'sum' ? a + p[1] : p[1]; return [Date.parse(p[0] + 'T00:00:00Z'), a, p[0]]; }), W = 560, H = 170, ys = pts.map(function (p) { return p[1]; }), top = Math.max.apply(null, ys.concat([m.target || 0, 1])) * 1.08, low = Math.min(0, Math.min.apply(null, ys)), x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+    var X = function (t) { return pts.length < 2 ? W / 2 : 8 + (t - x0) / (x1 - x0) * (W - 16); }, Y = function (v) { return H - 4 - (v - low) / (top - low) * (H - 22); }, d = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('');
+    return '<svg class="curve" viewBox="0 0 ' + W + ' ' + (H + 24) + '" role="img" aria-label="' + esc(m.name + ': ' + amount(m, reach(m))) + '"><path class="base" d="M0 ' + Y(low) + 'H' + W + '"/>' + (m.target ? '<path class="goal1" d="M0 ' + Y(m.target) + 'H' + W + '"/><text class="ax" x="' + W + '" y="' + (Y(m.target) - 6) + '" text-anchor="end">' + PT[L()].goal + ' ' + esc(amount(m, m.target)) + '</text>' : '') + (pts.length > 1 ? '<path class="fillc" d="' + d + 'L' + X(x1).toFixed(1) + ' ' + Y(low) + 'L' + X(x0).toFixed(1) + ' ' + Y(low) + 'z"/><path class="ln" d="' + d + '"/>' : '') +
+      pts.map(function (p) { return '<g class="col" tabindex="0" role="img" aria-label="' + esc(day(p[2]) + ': ' + amount(m, p[1])) + '" data-tip="' + esc(day(p[2])) + '" data-val="' + esc(amount(m, p[1])) + '"><circle class="hit" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="14"/><circle class="dot" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="4.5"/></g>'; }).join('') + '<text class="ax" x="' + (pts.length < 2 ? W / 2 : 0) + '" y="' + (H + 18) + '"' + (pts.length < 2 ? ' text-anchor="middle"' : '') + '>' + day(pts[0][2]) + '</text>' + (pts.length > 1 ? '<text class="ax" x="' + W + '" y="' + (H + 18) + '" text-anchor="end">' + day(pts[pts.length - 1][2]) + '</text>' : '') + '</svg>';
+  }
+  function wResults(c) {
+    return '<div class="row"><p class="nil">The client sees these numbers. Add them as often as you like, for example every Monday.</p>' + btn('data-dlg="metric"', 'Count something', 'btn') + '</div>' + (c.metrics.length ? '<div class="two mets">' + c.metrics.map(function (m) {
+      return '<section class="box"><div class="head"><h2>' + esc(m.name) + (m.main ? ' ' + tag('good', 'Main goal') : '') + '</h2>' + btn('data-dlg="metric" data-id="' + m.id + '"', 'Edit') + '</div>' + goalFig(m) + '<form class="ptf" data-do="point.save"><input type="hidden" name="metric" value="' + m.id + '">' + field('Day', inp('date', today(), REQ + 'type="date"')) + field(m.kind === 'sum' ? 'New since last time' : 'Total so far', inp('value', '', REQ + 'inputmode="decimal" maxlength="16" autocomplete="off"')) + '<button class="btn">Add</button></form>' + (m.points.length ? '<details class="src"><summary>All numbers (' + m.points.length + ')</summary><ul class="lines">' + m.points.slice().reverse().map(function (p) { return '<li><div class="grow">' + esc(amount(m, p[1])) + '<small>' + day(p[0]) + '</small></div>' + btn('data-delpt="' + p[0] + '" data-id="' + m.id + '"', 'Delete') + '</li>'; }).join('') + '</ul></details>' : '') + '</section>'; }).join('') + '</div>' : none('Nothing to count yet', 'Start with the number that matters most, for example tickets sold, with the goal you agreed on.'));
+  }
+
+  // ---- messages and logins
+  function wTalk(c) {
+    return '<section class="talk"><p class="nil">Everyone at ' + esc(c.name) + ' who can log in reads this. You get an email when they write.</p>' + bubbles(c, true) + '<form class="form" data-do="message.send">' + field('Your message, in their language', area('text', '', 3, REQ + 'maxlength="5000"'), true) + '<label class="chk full"><input type="checkbox" name="notify" checked> Tell them by email that there is a message</label><div class="foot"><button class="btn">Send</button></div></form></section>';
+  }
+  function bubbles(c, admin1) { return c.messages.length ? '<ol class="bub">' + c.messages.map(function (m) { var t = m.task_id && by(admin1 ? S.tasks : c.tasks, m.task_id); return '<li class="' + ((admin1 ? m.ours : !m.ours) ? 'me' : '') + '"><p class="hd"><b>' + esc(m.by_name) + '</b> <time>' + stamp(m.at) + '</time></p>' + (t ? '<p class="re">' + esc(t.name) + '</p>' : '') + '<p class="read">' + esc(m.text) + '</p>' + (admin1 && m.ours ? btn('data-del="message.delete" data-id="' + m.id + '"', 'Delete') : '') + '</li>'; }).join('') + '</ol>' : ''; }
+  var stamp = function (t) { return new Date(t * 1000).toLocaleString(LOC[L()], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  function wAccess(c) { return '<section class="box"><div class="head"><h2>Who can log in</h2>' + btn('data-dlg="user" data-role="client"', 'Add a login') + '</div>' + people(S.users.filter(function (u) { return u.client_id === c.id; }), 'Nobody yet. Add a login, then send the invitation.') + '</section>'; }
+
+  // ---- windows
+  WIN.task = function (id) { taskPanel(id); };
+  WIN.update = function () { dialog('Write an update', 'update.add', '', field('How is it going?', '<select name="mood">' + opts([['good', 'On track'], ['warn', 'Needs attention'], ['bad', 'At risk']], mood(pick(V.client)) || 'good', 'Do not say') + '</select>') + field('Kind of work', '<select name="ch">' + chans('plan') + '</select>') + field('Update, in the client’s language', area('text', '', 5, REQ + 'maxlength="3000"'), true) + field('Date', inp('date', today(), REQ + 'type="date"')), 'Publish'); };
+  WIN.file = function (id) { var f = id ? by(pick(V.client).files, id) : { name: '', url: '', shared: 0 }; dialog(id ? 'Edit link' : 'Add a link', 'file.save', id, field('Name', inp('name', f.name, REQ + 'maxlength="200"'), true) + field('Address', inp('url', f.url, REQ + 'type="url" placeholder="https://"'), true) + '<label class="chk full"><input type="checkbox" name="shared"' + (f.shared ? ' checked' : '') + '> The client sees it</label>', 'Save'); };
+  WIN.metric = function (id) { var m = id ? by(pick(V.client).metrics, id) : { name: '', unit: '', target: 0, kind: 'last', main: 0 }; dialog(id ? 'Edit' : 'Count something', 'metric.save', id, field('What do you count? In the client’s language', inp('name', m.name, REQ + 'maxlength="120" placeholder="Tickets sold"'), true) + field('Goal (optional)', inp('target', m.target || '', 'inputmode="decimal" maxlength="16"')) + field('Unit (optional)', inp('unit', m.unit, 'maxlength="20" placeholder="€, %, tickets"')) + field('What will you type in?', '<select name="kind">' + opts([['last', 'The total so far, for example 84 tickets sold'], ['sum', 'What is new each time, for example visits this week']], m.kind) + '</select>', true) + '<label class="chk full"><input type="checkbox" name="main"' + (m.main ? ' checked' : '') + '> This is the main goal of the project</label>', 'Save'); };
+  WIN.tpl = function () { dialog('Use a ready-made plan', 'tpl', '', field('Plan', '<select name="kind" id="tpk">' + opts(Object.keys(TPLS).map(function (k) { return [k, TPLS[k].name]; }), 'event') + '</select>', true) + '<label class="full"><span id="tpa">' + TPLS.event.ask + '</span>' + inp('day', '', REQ + 'type="date"') + '</label><div class="full" id="tpv">' + tplView('event') + '</div>', 'Add to the plan', '<p>You can change, move or delete everything afterwards. The client sees the milestones, not the tasks.</p>'); };
+  function tplView(k) { return '<ol class="tpv">' + TPLS[k].steps.map(function (s) { return '<li><b>' + esc(s[2][0]) + '</b><small>' + s[3].length + ' tasks</small></li>'; }).join('') + '</ol>'; }
+  function useTpl(d) { // dates count back from the event, or on from the start
+    var c = pick(V.client), n = ['en', 'tw', 'cn'].indexOf(c.lang), t0 = Date.parse(d.day + 'T12:00:00Z'), min = Date.now() + 2 * 864e5;
+    return act('plan.add', { client: c.id, steps: TPLS[d.kind].steps.map(function (s, i) { return { ch: s[1], name: s[2][n], due: new Date(Math.max(t0 + s[0] * 864e5, min + i * 864e5)).toISOString().slice(0, 10), tasks: s[3].map(function (x) { return { name: x }; }) }; }) }, 'The plan is ready. Now give the tasks to someone.').then(function () { WS.tab = 'tasks'; WS.view = 'list'; draw(true); });
+  }
+
+  // ---- what happens on a click, a change or a drop
+  function setTask(id, key, value, msg) { return act('task.set', { id: id, key: key, value: value }, msg || ''); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !S || S.me.role !== 'admin') return; var s = b.dataset;
+    if ('allclients' in s) leaveMap(function () { leaveRep(function () { V.client = ''; WS.rep = null; draw(true); }); });
+    else if (s.ws) leaveMap(function () { leaveRep(function () { WS.tab = s.ws; WS.rep = null; WS.mapId = ''; draw(true); var c = pick(V.client); if (s.ws === 'talk' && c && unread(c)) call('do', { action: 'message.seen', client: c.id }).then(function (j) { S = j; }, function () {}); }); });
+    else if (s.view) { WS.view = s.view; draw(); }
+    else if (s.tick) { var x = by(S.tasks, s.tick), to = x.state === 'done' ? 'todo' : 'done'; b.setAttribute('aria-pressed', to === 'done'); setTask(x.id, 'state', to, to === 'done' ? (x.every ? 'Done. It comes back next ' + x.every + '.' : 'Done.') : 'Open again.'); }
+    else if ('newtask' in s) taskPanel('', s.newtask);
+    else if ('tclose' in s) $('#tsk').close();
+    else if ('ckx' in s) b.closest('li').remove();
+    else if (s.delpt) act('point.delete', { metric: s.id, date: s.delpt }, 'Deleted.');
+  });
+  document.addEventListener('keydown', function (e) { if (e.target.id !== 'ckn' || e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); var v = e.target.value.trim(); if (!v) return; $('#cks').insertAdjacentHTML('beforeend', ckRow({ t: v, d: 0 })); e.target.value = ''; });
+  document.addEventListener('change', function (e) {
+    var x = e.target; if (x.dataset.tset) setTask(x.dataset.id, x.dataset.tset, x.value);
+    else if (x.id === 'wwho') { WS.who = x.value; draw(); } else if (x.id === 'wdone') { WS.done = x.checked; draw(); }
+    else if (x.id === 'tpk') { $('#tpv').innerHTML = tplView(x.value); $('#tpa').textContent = TPLS[x.value].ask; }
+    else if (x.id === 'tcl') $('#tsk [name=step]').innerHTML = opts(by(S.clients, x.value).steps.map(function (s) { return [s.id, s.name]; }), '', 'None');
+  });
+  document.addEventListener('submit', function (e) { // adding tasks one after the other, without a window
+    var f = e.target; if (!f.dataset.quick) return; e.preventDefault(); e.stopImmediatePropagation(); var n = f.elements.name.value.trim(), k = f.dataset.quick; if (!n) return; f.elements.name.disabled = true;
+    act('plan.add', { client: V.client, tasks: [{ name: n, step: k === 'none' ? '' : k }] }, '').then(function () { var i = $('[data-quick="' + k + '"] input'); if (i) { i.disabled = false; i.focus(); } });
+  }, true);
+  var drag = '';
+  document.addEventListener('dragstart', function (e) { var d = e.target.closest && e.target.closest('[data-drag]'); if (!d) return; drag = d.dataset.drag; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag); d.classList.add('lift'); });
+  document.addEventListener('dragend', function () { drag = ''; document.querySelectorAll('.lift,.over').forEach(function (x) { x.classList.remove('lift', 'over'); }); });
+  var spot = function (e) { return drag && e.target.closest ? e.target.closest('[data-drop],[data-step]') : null; };
+  document.addEventListener('dragover', function (e) { var z = spot(e); document.querySelectorAll('.over').forEach(function (x) { if (x !== z) x.classList.remove('over'); }); if (z) { e.preventDefault(); z.classList.add('over'); } });
+  document.addEventListener('drop', function (e) { var z = spot(e); if (!z) return; e.preventDefault(); var x = by(S.tasks, drag); if (z.dataset.drop) { if (x.state !== z.dataset.drop) setTask(x.id, 'state', z.dataset.drop); } else if ((x.step_id || '') !== z.dataset.step) setTask(x.id, 'step', z.dataset.step); });
+  // ---------- mind maps ----------
+  // A map is a tree: {t: text, k: branches, c: colour, s: folded, task: the task made from it}. The first half of the main branches stands on the right, the rest on the left.
+  // paint() also draws maps that can only be read, in reports and for clients.
+  var MM = null, mmNext = 1;
+  function grow(n) { n._i = mmNext++; (n.k || []).forEach(grow); return n; }
+  function plain(n) { var o = { t: n.t }; if (n.k && n.k.length) o.k = n.k.map(plain); if (n.c) o.c = n.c; if (n.s) o.s = 1; if (n.task) o.task = n.task; return o; }
+  function walk(n, f, up, depth) { f(n, up, depth || 0); (n.k || []).forEach(function (x) { walk(x, f, n, (depth || 0) + 1); }); }
+  function nodeOf(i) { var r = null; walk(MM.tree, function (n, up) { if (n._i === i) r = { n: n, up: up }; }); return r; }
+  function paint(host, tree, edit) { // measures the words first, then gives every branch its place
+    host.textContent = ''; var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), G = [], GX = 46, GY = 12; svg.setAttribute('aria-hidden', 'true'); host.appendChild(svg);
+    (function add(n, up, depth, side, col) {
+      var d = document.createElement('div'); d.className = 'mn d' + Math.min(depth, 2) + ' c' + col + (edit && MM.sel === n._i ? ' sel' : ''); d.textContent = n.t || (edit ? '' : '…'); if (edit) { d.dataset.n = n._i; d.setAttribute('role', 'treeitem'); d.setAttribute('aria-selected', MM.sel === n._i); if (!n.t) d.classList.add('mt'); }
+      var tk = edit && n.task && by(S.tasks, n.task); if (tk) { d.classList.add('tk'); d.dataset.state = tk.state; d.title = 'Task: ' + STATES.filter(function (s) { return s[0] === tk.state; })[0][1]; }
+      host.appendChild(d); var g = { d: d, w: d.offsetWidth, h: d.offsetHeight, side: side, col: col, depth: depth, k: [], n: n }; G.push(g); var k = n.k || [];
+      if (n.s && k.length && depth) { var m = document.createElement(edit ? 'button' : 'span'); m.className = 'mf'; m.textContent = '+' + k.length; if (edit) { m.type = 'button'; m.dataset.unfold = n._i; m.setAttribute('aria-label', 'Open ' + k.length + ' branches of ' + n.t); } host.appendChild(m); g.f = m; }
+      else k.forEach(function (x, i) { g.k.push(add(x, n, depth + 1, depth ? side : i < Math.ceil(k.length / 2) ? 1 : -1, x.c || (depth ? col : i % 6 + 1))); });
+      return g;
+    })(tree, null, 0, 1, 0);
+    var root = G[0], tall = function (g, xs) { var s = xs.reduce(function (a, x) { return a + tall(x, x.k) + GY; }, 0) - (xs.length ? GY : 0); g.t = Math.max(g.h, s); return g.t; };
+    var put = function (g, x, cy) { g.x = g.side > 0 ? x : x - g.w; g.y = cy - g.h / 2; var s = g.k.reduce(function (a, c) { return a + c.t + GY; }, -GY), y = cy - s / 2; g.k.forEach(function (c) { put(c, g.side > 0 ? g.x + g.w + GX : g.x - GX, y + c.t / 2); y += c.t + GY; }); };
+    G.slice().forEach(function (g) { if (g !== root) tall(g, g.k); }); root.x = -root.w / 2; root.y = -root.h / 2;
+    [1, -1].forEach(function (sd) { var xs = root.k.filter(function (c) { return c.side === sd; }), y = -(xs.reduce(function (a, c) { return a + c.t + GY * 1.6; }, -GY * 1.6)) / 2; xs.forEach(function (c) { put(c, sd * (root.w / 2 + GX * 1.3), y + c.t / 2); y += c.t + GY * 1.6; }); });
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; G.forEach(function (g) { x0 = Math.min(x0, g.x - 34); x1 = Math.max(x1, g.x + g.w + 34); y0 = Math.min(y0, g.y - 8); y1 = Math.max(y1, g.y + g.h + 8); });
+    G.forEach(function (g) {
+      g.d.style.left = g.x - x0 + 'px'; g.d.style.top = g.y - y0 + 'px'; if (g.f) { g.f.style.left = (g.side > 0 ? g.x + g.w + 4 : g.x - 34) - x0 + 'px'; g.f.style.top = g.y + g.h / 2 - 12 - y0 + 'px'; }
+      g.k.forEach(function (c) { var p = document.createElementNS(NS, 'path'), a = (g === root ? (c.side > 0 ? g.x + g.w - 8 : g.x + 8) : c.side > 0 ? g.x + g.w : g.x) - x0, b = (c.side > 0 ? c.x : c.x + c.w) - x0, ya = g.y + g.h / 2 - y0, yb = c.y + c.h / 2 - y0, m = (a + b) / 2; p.setAttribute('d', 'M' + a + ' ' + ya + 'C' + m + ' ' + ya + ' ' + m + ' ' + yb + ' ' + b + ' ' + yb); p.setAttribute('class', 'c' + c.col + (g === root ? ' th' : '')); svg.appendChild(p); });
+    });
+    var W = Math.ceil(x1 - x0), H = Math.ceil(y1 - y0); svg.setAttribute('width', W); svg.setAttribute('height', H); host.style.width = W + 'px'; host.style.height = H + 'px'; return { w: W, h: H, x: -x0, y: -y0 };
+  }
+  function still(tree, name) { return '<div class="mstill" role="img" aria-label="' + esc(name + ': ' + words(tree)) + '" data-still="' + esc(JSON.stringify(tree)) + '"><div class="mhost"></div></div>'; }
+  function words(n) { var a = []; walk(n, function (x) { if (x.t) a.push(x.t); }); return a.join(', '); }
+  function stills(root) { root.querySelectorAll('[data-still]').forEach(function (b) { var h = b.firstChild, s = paint(h, grow(JSON.parse(b.dataset.still))), k = Math.min(1, b.clientWidth / s.w); h.style.transform = 'scale(' + k + ')'; b.style.height = Math.ceil(s.h * k) + 'px'; h.style.left = Math.max(0, (b.clientWidth - s.w * k) / 2) + 'px'; }); }
+
+  function wMap(c) {
+    var m = WS.mapId && by(c.maps, WS.mapId);
+    if (!m) return '<div class="row"><p class="nil">Think a project through before you plan it. Any branch can become a task or a milestone.</p>' + btn('data-newmap', 'New mind map', 'btn') + '</div>' + (c.maps.length ? '<ul class="mlist">' + c.maps.map(function (x) { return '<li class="box"><div class="head"><h2>' + btn('data-openmap="' + x.id + '"', x.name, 'ct-b') + '</h2>' + (x.shared ? '<span class="mk eye">Client sees it</span>' : '') + '</div>' + still(plain(x.data), x.name) + '</li>'; }).join('') + '</ul>' : none('No mind maps yet', 'Start with the goal in the middle. Add branches for the audience, the channels, the content and the risks.'));
+    if (!MM || MM.id !== m.id) MM = { id: m.id, name: m.name, shared: m.shared, tree: grow(plain(m.data)), sel: 0, z: 1, x: 0, y: 0, fit: true, old: [], neu: [], dirty: false };
+    if (!MM.sel) MM.sel = MM.tree._i;
+    return '<div class="mapbar"><div class="row"><div class="mname">' + btn('data-closemap', 'All mind maps') + '<input id="mname" aria-label="Name of the mind map" maxlength="160" value="' + esc(MM.name) + '"></div><div class="acts"><span class="nil" id="msaved" role="status">Saved</span><label class="chk"><input type="checkbox" id="mshare"' + (MM.shared ? ' checked' : '') + '> The client sees it</label>' + btn('data-del="map.delete" data-id="' + m.id + '"', 'Delete', 'link danger') + '</div></div>' +
+      '<div class="mtools">' + btn('data-m="child"', 'Add branch', 'btn line') + btn('data-m="next"', 'Add beside', 'btn line') + btn('data-m="edit"', 'Rename', 'btn line') + btn('data-m="fold"', 'Fold or open', 'btn line') + btn('data-m="del"', 'Remove', 'btn line') + '<span class="cols" role="group" aria-label="Colour">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<button type="button" class="c' + n + '" data-mc="' + n + '" aria-label="Colour ' + n + '"></button>'; }).join('') + '</span>' + btn('data-m="task"', 'Make a task', 'btn') + btn('data-m="ms"', 'Make a milestone with tasks', 'btn') + '</div></div>' +
+      '<div class="mview" id="mview" tabindex="0" role="tree" aria-label="' + esc(MM.name) + '"><div class="mhost" id="mhost"></div><div class="mz">' + btn('data-mz="0.8" aria-label="Smaller"', '−') + btn('data-mz="1.25" aria-label="Larger"', '+') + btn('data-mz="fit"', 'Show all') + '</div></div><p class="nil mhelp">Tab adds a branch, Enter adds one beside it, and typing renames the chosen one. Drag a branch onto another one to move it. Ctrl or ⌘ with Z takes a step back.</p>';
+  }
+  // Draws the open map again. The chosen branch stays where it is on the screen.
+  function remap(keep) {
+    var v = $('#mview'), h = $('#mhost'); if (!v || !MM) return; var s0 = $('.sel', h), r0 = s0 && s0.getBoundingClientRect(), k = paint(h, MM.tree, true); MM.w = k.w; MM.h = k.h;
+    if (MM.fit) { MM.z = Math.min(1, (v.clientWidth - 40) / k.w, (v.clientHeight - 40) / k.h); if (v.clientWidth < 600 && MM.z < 0.6) { MM.z = 0.6; MM.x = v.clientWidth / 2 - k.x * MM.z; } else MM.x = (v.clientWidth - k.w * MM.z) / 2; MM.y = (v.clientHeight - k.h * MM.z) / 2; }
+    place(); if (!MM.fit && keep !== false) { var s = $('.sel', h); if (!s) return; var r = s.getBoundingClientRect(), b = v.getBoundingClientRect(); if (r0 && r0.width) { MM.x += r0.left - r.left; MM.y += r0.top - r.top; place(); r = s.getBoundingClientRect(); } MM.x += Math.max(0, b.left + 20 - r.left) - Math.max(0, r.right - b.right + 20); MM.y += Math.max(0, b.top + 20 - r.top) - Math.max(0, r.bottom - b.bottom + 20); place(); }
+  }
+  function place() { $('#mhost').style.transform = 'translate(' + MM.x + 'px,' + MM.y + 'px) scale(' + MM.z + ')'; }
+  function zoom(f, cx, cy) { var z = Math.min(2, Math.max(0.2, MM.z * f)); f = z / MM.z; MM.x = cx - (cx - MM.x) * f; MM.y = cy - (cy - MM.y) * f; MM.z = z; MM.fit = false; place(); }
+  function remember() { MM.old.push(JSON.stringify(plain(MM.tree))); if (MM.old.length > 80) MM.old.shift(); MM.neu = []; }
+  function changed() { MM.dirty = true; if (MM.id === WS.mapId && $('#msaved')) $('#msaved').textContent = 'Saving…'; clearTimeout(MM.t); var m = MM; MM.t = setTimeout(function () { store(m); }, 900); }
+  function store(m) { // kept while you work. A failed save is tried again with the next change, and when you leave.
+    clearTimeout(m.t); m.dirty = false; var say = function (t) { if (MM === m && $('#msaved')) $('#msaved').textContent = t; };
+    m.go = (m.go || Promise.resolve()).then(function () { return call('do', { action: 'map.save', id: m.id, name: m.name.trim() || 'Mind map', shared: !!m.shared, data: plain(m.tree) }); }).then(function (j) { S = j; if (!m.dirty) say('Saved'); }, function (e) { m.dirty = true; say('Not saved'); toast(e.status === 401 ? 'You were logged out. Log in again in another tab, then change something here to save it.' : ERR[e.code] || T.en.e[e.code] || T.en.e.other); }); return m.go;
+  }
+  function leaveMap(fn) { if (MM && MM.dirty) store(MM).then(function () { if (MM && !MM.dirty) MM = null; fn(); }); else { MM = null; fn(); } }
+  window.addEventListener('beforeunload', function (e) { if ((MM && MM.dirty) || (WS.rep && WS.rep.dirty)) e.preventDefault(); });
+  function edit(all) {
+    var d = $('#mhost .sel'); if (!d) return; var n = nodeOf(MM.sel).n, was = JSON.stringify(plain(MM.tree)), done = false; try { d.contentEditable = 'plaintext-only'; } catch (x) { d.contentEditable = 'true'; } d.classList.add('ed'); d.classList.remove('mt'); if (all === '') d.textContent = '';
+    d.focus(); var r = document.createRange(); r.selectNodeContents(d); if (all === '') r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r);
+    var end = function (then) { if (done) return; done = true; var t = d.textContent.replace(/\s+/g, ' ').trim().slice(0, 300); if (t !== n.t) { MM.old.push(was); MM.neu = []; n.t = t; changed(); } remap(); if (then !== 'blur') $('#mview').focus({ preventScroll: true }); if (then === 'child' || then === 'next') mapDo(then); };
+    d.addEventListener('blur', function () { end('blur'); });
+    d.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'Tab') { e.preventDefault(); end('child'); } });
+  }
+  function mapDo(what) {
+    var f = nodeOf(MM.sel) || { n: MM.tree }, n = f.n, up = f.up;
+    if (what === 'edit') { edit(); return; }
+    if (what === 'child' || (what === 'next' && !up)) { remember(); var a = grow({ t: '' }); (n.k = n.k || []).push(a); delete n.s; MM.sel = a._i; changed(); remap(); edit(''); }
+    else if (what === 'next') { remember(); var b = grow({ t: '' }); up.k.splice(up.k.indexOf(n) + 1, 0, b); MM.sel = b._i; changed(); remap(); edit(''); }
+    else if (what === 'del') { if (!up) return; remember(); var i = up.k.indexOf(n); up.k.splice(i, 1); MM.sel = (up.k[i] || up.k[i - 1] || up)._i; changed(); remap(); }
+    else if (what === 'fold') { if (!up || !(n.k || []).length) return; remember(); if (n.s) delete n.s; else n.s = 1; changed(); remap(); }
+    else if (what === 'undo' || what === 'redo') { var A = what === 'undo' ? MM.old : MM.neu, B = what === 'undo' ? MM.neu : MM.old; if (!A.length) return; B.push(JSON.stringify(plain(MM.tree))); MM.tree = grow(JSON.parse(A.pop())); MM.sel = MM.tree._i; changed(); remap(); }
+    else if (what === 'task') { var old = n.task && by(S.tasks, n.task); if (old) { taskPanel(old.id); return; } if (!n.t) { toast('Give this branch a name first.'); return; }
+      var id = crypto.randomUUID(); act('plan.add', { client: V.client, tasks: [{ id: id, name: n.t.slice(0, 200) }] }, 'Added to the tasks.').then(function () { if (S && by(S.tasks, id)) { remember(); n.task = id; changed(); remap(); taskPanel(id); } }); }
+    else if (what === 'ms') { if (!n.t || !(n.k || []).length) { toast('Choose a branch that has branches of its own. They become the tasks.'); return; } dialog('Make a milestone with tasks', 'map.ms', '', field('Milestone, in the client’s language', inp('name', n.t.slice(0, 200), REQ + 'maxlength="200"'), true) + field('Deadline', inp('due', '', REQ + 'type="date"')) + field('Kind of work', '<select name="ch">' + chans('plan') + '</select>'), 'Add to the plan', '<p>These branches become its tasks: ' + esc(n.k.filter(function (x) { return x.t; }).map(function (x) { return x.t; }).join(', ')) + '.</p>'); }
+  }
+  function mapMilestone(d) {
+    var n = nodeOf(MM.sel).n, xs = n.k.filter(function (x) { return x.t && !(x.task && by(S.tasks, x.task)); }).map(function (x) { return { x: x, id: crypto.randomUUID() }; });
+    return act('plan.add', { client: V.client, steps: [{ name: d.name, due: d.due, ch: d.ch, tasks: xs.map(function (o) { return { id: o.id, name: o.x.t.slice(0, 200) }; }) }] }, 'Added to the plan.').then(function () { if (!S || !xs.every(function (o) { return by(S.tasks, o.id); })) return; remember(); xs.forEach(function (o) { o.x.task = o.id; }); changed(); remap(); });
+  }
+  var held = null; // moving a branch, or the whole map
+  document.addEventListener('pointerdown', function (e) {
+    var v = e.target.closest && e.target.closest('#mview'); if (!v || e.button || e.target.closest('button,.ed')) return; var d = e.target.closest('.mn');
+    if (d) { var i = Number(d.dataset.n), same = MM.sel === i; if (!same) { MM.sel = i; $('#mhost').querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-selected', 'false'); }); d.classList.add('sel'); d.setAttribute('aria-selected', 'true'); } held = { d: d, i: i, x: e.clientX, y: e.clientY, same: same }; }
+    else held = { pan: true, x: e.clientX, y: e.clientY, mx: MM.x, my: MM.y };
+    v.focus({ preventScroll: true }); e.preventDefault();
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!held) return; var dx = e.clientX - held.x, dy = e.clientY - held.y; if (!held.on && Math.abs(dx) + Math.abs(dy) < 6) return; held.on = true;
+    if (held.pan) { MM.fit = false; MM.x = held.mx + dx; MM.y = held.my + dy; place(); return; }
+    if (held.i === MM.tree._i) return; held.d.classList.add('fly'); held.d.style.transform = 'translate(' + dx / MM.z + 'px,' + dy / MM.z + 'px)';
+    document.querySelectorAll('.mn.into,.mn.above,.mn.below').forEach(function (x) { x.classList.remove('into', 'above', 'below'); }); held.to = null;
+    var t = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.classList && x.classList.contains('mn') && x !== held.d; })[0]; if (!t) return; var inside = false, i = Number(t.dataset.n); walk(nodeOf(held.i).n, function (n) { if (n._i === i) inside = true; }); if (inside) return;
+    var r = t.getBoundingClientRect(), p = (e.clientY - r.top) / r.height, how = i === MM.tree._i ? 'into' : p < 0.28 ? 'above' : p > 0.72 ? 'below' : 'into'; t.classList.add(how); held.to = { i: i, how: how };
+  });
+  document.addEventListener('pointerup', function () {
+    var h = held; held = null; if (!h || h.pan) return; if (!h.on) { if (h.same) edit(); return; }
+    if (h.to) { remember(); var a = nodeOf(h.i); a.up.k.splice(a.up.k.indexOf(a.n), 1); var b = nodeOf(h.to.i); if (h.to.how === 'into') { (b.n.k = b.n.k || []).push(a.n); delete b.n.s; } else b.up.k.splice(b.up.k.indexOf(b.n) + (h.to.how === 'below' ? 1 : 0), 0, a.n); changed(); } remap();
+  });
+  document.addEventListener('pointercancel', function () { held = null; if ($('#mhost')) remap(); });
+  document.addEventListener('wheel', function (e) { var v = e.target.closest && e.target.closest('#mview'); if (!v || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); var r = v.getBoundingClientRect(); zoom(Math.exp(-e.deltaY / 300), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.id !== 'mview' || e.isComposing) return; var k = e.key, f = nodeOf(MM.sel); if (!f) return; var go = function (n) { if (n) { MM.sel = n._i; MM.fit = false; remap(); } }, sib = function (d) { return f.up && f.up.k[f.up.k.indexOf(f.n) + d]; };
+    if (e.ctrlKey || e.metaKey) { if (k.toLowerCase() === 'z') { e.preventDefault(); mapDo(e.shiftKey ? 'redo' : 'undo'); } return; }
+    if (k === 'Tab' && !e.shiftKey) { e.preventDefault(); mapDo('child'); } else if (k === 'Enter') { e.preventDefault(); mapDo('next'); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); mapDo('del'); } else if (k === 'F2') mapDo('edit');
+    else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); var o = sib(k === 'ArrowDown' ? 1 : -1); if (e.altKey && o) { remember(); var i = f.up.k.indexOf(f.n), j = f.up.k.indexOf(o); f.up.k[i] = o; f.up.k[j] = f.n; changed(); remap(); } else go(o); }
+    else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); var h = $('#mhost').getBoundingClientRect(), left = f.up && $('#mhost .sel').getBoundingClientRect().left < $('#mhost .d0').getBoundingClientRect().left, out = (k === 'ArrowRight') !== !!left, ks = f.n.s ? [] : f.n.k || []; if (!f.up) go(k === 'ArrowRight' ? ks[0] : ks[Math.ceil(ks.length / 2)]); else go(out ? ks[0] : f.up); if (!h) return; }
+    else if (k.length === 1 && !e.altKey) { e.preventDefault(); edit(''); document.execCommand('insertText', false, k); }
+  });
+  // Chinese is typed through an input method: renaming then starts with the first keystroke.
+  document.addEventListener('keydown', function (e) { if (e.target.id === 'mview' && (e.isComposing || e.key === 'Process')) edit(''); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var s = b.dataset;
+    if ('newmap' in s) { var c = pick(V.client); act('map.save', { client: c.id, name: 'New mind map', data: { t: c.name.slice(0, 200) } }, '').then(function () { if (!S || !S.made) return; WS.tab = 'map'; WS.mapId = S.made; MM = null; draw(true); $('.mapbar').scrollIntoView(); $('#mname').focus({ preventScroll: true }); $('#mname').select(); }); }
+    else if (s.openmap) { WS.mapId = s.openmap; draw(true); $('.mapbar').scrollIntoView(); $('#mview').focus({ preventScroll: true }); }
+    else if ('closemap' in s) leaveMap(function () { WS.mapId = ''; draw(true); });
+    else if (s.m && MM) mapDo(s.m);
+    else if (s.mc && MM) { var f = nodeOf(MM.sel); if (!f || !f.up) return; remember(); f.n.c = Number(s.mc); changed(); remap(); }
+    else if (s.unfold) { MM.sel = Number(s.unfold); mapDo('fold'); }
+    else if (s.mz) { if (s.mz === 'fit') { MM.fit = true; remap(); } else { var v = $('#mview'); zoom(Number(s.mz), v.clientWidth / 2, v.clientHeight / 2); } }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'mname') { MM.name = e.target.value; changed(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'mshare') { MM.shared = e.target.checked ? 1 : 0; changed(); } });
+  // ---------- reports, written in the portal ----------
+  // A report is a list of blocks (see BLOCK in worker/projects.js). Charts and mind maps are kept as they were on the day of the report.
+  var ADD = [['p', 'Text'], ['h', 'Heading'], ['chart', 'Numbers'], ['list', 'List'], ['tab', 'Table'], ['img', 'Picture'], ['map', 'Mind map'], ['say', 'Highlight'], ['link', 'Link']];
+  function rich(x) { // **bold**, [words](https://address), lines with "- " are a list, an empty line starts a new paragraph
+    var inl = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'); };
+    return String(x || '').split(/\n\s*\n/).map(function (p) { var ls = p.split('\n').filter(function (l) { return l.trim(); }), out = '', li = [], tx = [], fl = function () { if (tx.length) out += '<p>' + tx.map(inl).join('<br>') + '</p>'; if (li.length) out += '<ul class="rl dot">' + li.map(function (l) { return '<li>' + inl(l) + '</li>'; }).join('') + '</ul>'; li = []; tx = []; };
+      ls.forEach(function (l) { var m = l.match(/^\s*[-•]\s+(.*)/); if (m) { if (tx.length) fl(); li.push(m[1]); } else { if (li.length) fl(); tx.push(l); } }); fl(); return out; }).join('');
+  }
+  function cells(x) { return String(x || '').split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return l.split(l.indexOf('\t') >= 0 ? '\t' : '|').map(function (c) { return c.trim(); }); }); }
+  function blockView(b) {
+    if (b.t === 'h') return b.x ? '<h2>' + esc(b.x) + '</h2>' : ''; if (b.t === 'p') return rich(b.x); if (b.t === 'say') return b.x ? '<aside class="rsay">' + rich(b.x) + '</aside>' : '';
+    if (b.t === 'list') { var ls = b.x.split('\n').filter(function (l) { return l.trim(); }); return ls.length ? '<section>' + (b.h ? '<h3>' + esc(b.h) + '</h3>' : '') + '<ul class="rl ' + b.i + '">' + ls.map(function (l) { return '<li>' + esc(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul></section>' : ''; }
+    if (b.t === 'tab') { var r = cells(b.x), num = function (i) { return r.length > 1 && r.slice(1).every(function (x) { return !x[i] || /^[^a-z\u4e00-\u9fff]*\d[^a-z\u4e00-\u9fff]*$/i.test(x[i]); }); }, W = r.reduce(function (a, x) { return Math.max(a, x.length); }, 0), row = function (x, t) { var o = ''; for (var i = 0; i < W; i++) o += '<' + t + (num(i) ? ' class="n"' : '') + '>' + esc(x[i] || '') + '</' + t + '>'; return '<tr>' + o + '</tr>'; }; return r.length ? '<div class="scroll"><table><thead>' + row(r[0], 'th') + '</thead><tbody>' + r.slice(1).map(function (x) { return row(x, 'td'); }).join('') + '</tbody></table></div>' : ''; }
+    if (b.t === 'chart') return '<figure class="rfig"><figcaption>' + esc(b.name) + '</figcaption>' + goalFig({ name: b.name, unit: b.unit, target: b.target, kind: b.kind, points: b.pts }) + (b.x ? rich(b.x) : '') + '</figure>';
+    if (b.t === 'img') return '<figure class="rfig pict"><img src="/api/portal/image/' + esc(b.id) + '" alt="' + esc(b.x) + '">' + (b.x ? '<figcaption>' + esc(b.x) + '</figcaption>' : '') + '</figure>';
+    if (b.t === 'map') return '<figure class="rfig"><figcaption>' + esc(b.name) + '</figcaption>' + still(b.tree, b.name) + '</figure>';
+    return b.t === 'link' ? '<p>' + ext(b.u, b.x || b.u) + '</p>' : '';
+  }
+  function reportView(r, c) { return '<article class="paper"><header><img src="/assets/logos/polylocal.png" alt="Polylocal" width="116" height="29"><p>' + esc(c.name) + '</p></header><h1>' + esc(r.title) + '</h1><p class="rdate">' + (r.since ? day(r.since) + PT[L()].until + day(r.date) : day(r.date)) + '</p>' + (r.body ? '<p class="read">' + esc(r.body) + '</p>' : '') + (r.link ? '<p>' + ext(r.link, T[L()].see) + '</p>' : '') + r.blocks.map(blockView).join('') + '</article>'; }
+  function printIt(title) { var t = document.title; document.title = 'Polylocal, ' + title; window.print(); document.title = t; }
+
+  function wReports(c) {
+    var r = WS.rep; if (r) return r.look ? '<div class="row noprint">' + btn('data-rlook', 'Back to writing', 'btn line') + btn('data-rprint', 'Print or save as PDF', 'btn line') + '</div>' + reportView(r, c) : editor(r);
+    return '<div class="row"><p class="nil">Write the report here. The client reads it in the portal and can save it as a PDF.</p>' + btn('data-dlg="report"', 'New report', 'btn') + '</div>' + (c.reports.length ? '<ul class="lines box">' + c.reports.map(function (x) { return '<li><div class="grow">' + btn('data-editrep="' + x.id + '"', x.title) + '<small>' + day(x.date) + '</small></div>' + (x.state === 'published' ? tag('good', 'Published') : tag('off', 'Draft')) + btn('data-seerep="' + x.id + '"', 'Read') + btn('data-copyrep="' + x.id + '"', 'Use again') + '</li>'; }).join('') + '</ul>' : none('No reports yet', 'A monthly report starts with your numbers, what was done and what comes next. You only add your view.'));
+  }
+  function editor(r) {
+    var ta = function (i, k, v, ph, cl, max) { return '<textarea rows="1" class="' + cl + '" data-rb="' + i + '" data-rk="' + k + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" maxlength="' + max + '">' + esc(v) + '</textarea>'; };
+    return '<div class="rbar noprint"><div class="acts">' + btn('data-rclose', 'All reports') + '<span class="nil" id="rsaved" role="status">' + (r.state === 'published' ? (r.dirty ? 'Not published yet' : 'Published') : r.dirty ? 'Saving…' : 'Draft, saved') + '</span></div><div class="acts">' + btn('data-rlook', 'Preview', 'btn line') + (r.id ? btn('data-del="report.delete" data-id="' + r.id + '"', 'Delete', 'link danger') : '') + btn('data-dlg="publish"', r.state === 'published' ? 'Publish the changes' : 'Publish', 'btn') + '</div></div>' +
+      '<div class="paper write"><textarea rows="1" class="w1" data-rt="title" maxlength="200" placeholder="Title" aria-label="Title">' + esc(r.title) + '</textarea><div class="rdates"><label>From <input type="date" data-rt="since" value="' + esc(r.since) + '"></label><label>To <input type="date" data-rt="date" value="' + esc(r.date) + '" required></label></div><ol class="blocks">' + r.blocks.map(function (b, i) {
+        var f = b.t === 'h' ? ta(i, 'x', b.x, 'Heading', 'w2', 200) : b.t === 'p' ? ta(i, 'x', b.x, b.ph || 'Write here. Use **bold** for bold words and “- ” for a list.', 'wp', 8000) : b.t === 'say' ? '<div class="rsay">' + ta(i, 'x', b.x, 'The one thing they should remember', 'wp', 2000) + '</div>' : b.t === 'list' ? ta(i, 'h', b.h, 'Title of the list', 'w3', 200) + ta(i, 'x', b.x, 'One point on each line', 'wp wl ' + b.i, 6000) + '<label class="mini">Signs <select data-rb="' + i + '" data-rk="i">' + opts([['dot', 'Dots'], ['done', 'Done'], ['next', 'What comes next'], ['you', 'For the client to do']], b.i) + '</select></label>' :
+          b.t === 'tab' ? ta(i, 'x', b.x, 'Paste cells from a spreadsheet, or write: Channel | Visitors | Tickets', 'wp', 6000) + '<div class="tprev">' + blockView(b) + '</div>' : b.t === 'chart' ? blockView({ t: 'chart', name: b.name, unit: b.unit, target: b.target, kind: b.kind, pts: b.pts, x: '' }) + ta(i, 'x', b.x, 'What do these numbers mean?', 'wp', 1500) : b.t === 'img' ? blockView({ t: 'img', id: b.id, x: '' }) + ta(i, 'x', b.x, 'Caption', 'wp', 300) : b.t === 'map' ? blockView(b) : '<div class="form">' + field('Words', '<input data-rb="' + i + '" data-rk="x" maxlength="200" value="' + esc(b.x) + '">') + field('Address', '<input data-rb="' + i + '" data-rk="u" type="url" placeholder="https://" maxlength="500" value="' + esc(b.u) + '">') + '</div>';
+        return '<li><div class="bb">' + btn('data-rup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled'), '↑') + btn('data-rdown="' + i + '" aria-label="Move down"' + (i < r.blocks.length - 1 ? '' : ' disabled'), '↓') + btn('data-rdel="' + i + '" aria-label="Remove this part"', '×') + '<select data-radd="' + (i + 1) + '" aria-label="Add something below">' + opts(ADD, '', '+') + '</select></div><div class="bc">' + f + '</div></li>'; }).join('') + '</ol><div class="radd"><p>Add</p>' + ADD.map(function (a) { return '<button type="button" data-raddb="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div></div><input type="file" id="rpic" accept="image/jpeg,image/png,image/webp" hidden>';
+  }
+  // The report starts with what the portal already knows. RT: headings in the client's language.
+  var RT = {
+    en: { title: 'Report', sum: 'In short', nums: 'The numbers', did: 'What we did', next: 'What comes next', you: 'What we need from you' },
+    tw: { title: '成果報告', sum: '重點摘要', nums: '數據成果', did: '我們完成的工作', next: '接下來的計畫', you: '需要你協助的事項' },
+    cn: { title: '成果报告', sum: '重点摘要', nums: '数据成果', did: '我们完成的工作', next: '接下来的计划', you: '需要你协助的事项' },
+  };
+  function chartOf(m, to) { return { t: 'chart', m: m.id, name: m.name, unit: m.unit, target: m.target, kind: m.kind, pts: m.points.filter(function (p) { return !to || p[0] <= to; }).slice(-400), x: '' }; }
+  WIN.report = function () { var d = new Date(), a = iso(new Date(d.getFullYear(), d.getMonth() - (d.getDate() < 15 ? 1 : 0), 1)), z = iso(new Date(d.getFullYear(), d.getMonth() + (d.getDate() < 15 ? 0 : 1), 0)); if (z > today()) z = today(), a = iso(new Date(d.getFullYear(), d.getMonth(), 1)); var c = pick(V.client);
+    dialog('New report', 'rep.new', '', field('Title, in the client’s language', inp('title', RT[c.lang].title, REQ + 'maxlength="200"'), true) + field('From', inp('since', a, 'type="date"')) + field('To', inp('date', z, REQ + 'type="date"')) + field('Start with', '<select name="kind">' + opts([['full', 'The numbers, what was done, what comes next'], ['none', 'An empty page']], 'full') + '</select>', true) + '<label class="chk full"><input type="checkbox" name="all"> Also list finished tasks that the client does not see yet</label>', 'Start writing'); };
+  function newReport(d) {
+    var c = pick(V.client), t = RT[c.lang], B = [], ts = own(c), at = function (x) { return x ? iso(new Date(x * 1000)) : ''; }, within = function (x) { return x && x >= (d.since || '') && x <= d.date; }, li = function (h, i, xs) { if (xs.length) B.push({ t: 'list', h: h, i: i, x: xs.join('\n') }); }, dl = function (x) { return x.name + (x.due ? ' (' + new Date(x.due + 'T12:00:00').toLocaleDateString(LOC[c.lang], { day: 'numeric', month: 'long' }) + ')' : ''); };
+    if (d.kind === 'full') {
+      B.push({ t: 'h', x: t.sum }, { t: 'p', x: '', ph: 'Two or three sentences: how is it going, and why?' }); if (c.metrics.length) { B.push({ t: 'h', x: t.nums }); c.metrics.forEach(function (m) { B.push(chartOf(m, d.date)); }); }
+      li(t.did, 'done', c.steps.filter(function (s) { return s.done && within(at(s.done_at) || s.due); }).map(function (s) { return s.name; }).concat(ts.filter(function (x) { return x.state === 'done' && within(at(x.done_at)) && x.whose !== 'client' && (x.shared || d.all); }).map(function (x) { return x.name; })));
+      li(t.next, 'next', c.steps.filter(function (s) { return !s.done; }).slice(0, 5).map(dl)); li(t.you, 'you', c.approvals.filter(function (a) { return a.state === 'open'; }).map(function (a) { return a.name; }).concat(ts.filter(function (x) { return x.whose === 'client' && open1(x); }).map(dl)));
+    } else B.push({ t: 'p', x: '' });
+    WS.rep = { id: '', title: d.title, since: d.since, date: d.date, state: 'draft', body: '', link: '', blocks: B, client: c.id }; WS.tab = 'reports'; $('#dlg').close(); keep(); draw(true);
+  }
+  function openRep(id, look) { var x = JSON.parse(JSON.stringify(by(pick(V.client).reports, id))); x.client = V.client; if (x.body) { x.blocks.unshift({ t: 'p', x: x.body }); x.body = ''; } if (x.link) { x.blocks.push({ t: 'link', x: '', u: x.link }); x.link = ''; } x.look = look; WS.rep = x; draw(true); }
+  function pack(r) { return { client: r.client, id: r.id || undefined, title: r.title.trim() || 'Report', since: r.since, date: r.date || today(), blocks: r.blocks.filter(function (b) { return b.t !== 'link' || /^https:\/\/\S+\.\S/.test(b.u); }).map(function (b) { var o = {}; Object.keys(b).forEach(function (k) { if (k !== 'ph') o[k] = b[k]; }); return o; }) }; }
+  function keep() { // drafts are kept while you write. A published report changes only when you publish again.
+    var r = WS.rep; if (!r) return; r.dirty = true; var say = function (t) { if (WS.rep === r && $('#rsaved')) $('#rsaved').textContent = t; }; if (r.state === 'published') { say('Not published yet'); return; } say('Saving…'); clearTimeout(r.t); r.t = setTimeout(function () { saveRep(r, say); }, 900);
+  }
+  function saveRep(r, say) { clearTimeout(r.t); r.go = (r.go || Promise.resolve()).then(function () { r.dirty = false; var b = pack(r); b.action = 'report.save'; b.state = 'draft'; return call('do', b); }).then(function (j) { S = j; if (!r.id) r.id = j.made; say(r.dirty ? 'Saving…' : 'Draft, saved'); }, function (e) { r.dirty = true; say('Not saved'); toast(e.status === 401 ? 'You were logged out. Log in again in another tab, then change something here to save it.' : ERR[e.code] || T.en.e[e.code] || T.en.e.other); }); return r.go; }
+  WIN.publish = function () { dialog('Publish this report?', 'rep.out', '', '<label class="chk full"><input type="checkbox" name="notify"' + (WS.rep.state === 'published' ? '' : ' checked') + '> Tell the client by email that it is ready</label>', 'Publish', '<p>The client sees it straight away. You can still change it later.</p>'); };
+  function publish(d) { var r = WS.rep; clearTimeout(r.t); return (r.go || Promise.resolve()).then(function () { var b = pack(r); b.state = 'published'; b.notify = d.notify; return act('report.save', b, 'Published. The client can read it now.').then(function () { var x = S && by(S.clients, r.client).reports.filter(function (y) { return y.id === (r.id || S.made); })[0]; if (x && x.state === 'published' && x.title === b.title) { r.dirty = false; WS.rep = null; draw(true); } }); }); }
+  function leaveRep(fn) { var r = WS.rep; if (r && r.dirty && r.state === 'draft') saveRep(r, function () {}).then(fn); else fn(); }
+  function tall(e) { e.style.height = 'auto'; e.style.height = e.scrollHeight + 2 + 'px'; }
+  function addBlock(t, i) {
+    var r = WS.rep, c = pick(V.client), put = function (b) { r.blocks.splice(i, 0, b); keep(); draw(); var f = document.querySelector('[data-rb="' + i + '"]'); if (f) f.focus(); };
+    if (t === 'chart') { if (!c.metrics.length) toast('Add numbers under Results first.'); else if (c.metrics.length === 1) put(chartOf(c.metrics[0], r.date)); else dialog('Which numbers?', 'rep.pick', String(i), '<input type="hidden" name="t" value="chart">' + field('Numbers', '<select name="v">' + opts(c.metrics.map(function (m) { return [m.id, m.name]; }), '') + '</select>', true), 'Add'); }
+    else if (t === 'map') { if (!c.maps.length) toast('This client has no mind maps yet.'); else dialog('Which mind map?', 'rep.pick', String(i), '<input type="hidden" name="t" value="map">' + field('Mind map', '<select name="v">' + opts(c.maps.map(function (m) { return [m.id, m.name]; }), '') + '</select>', true), 'Add'); }
+    else if (t === 'img') { WS.at = i; $('#rpic').click(); }
+    else put(t === 'list' ? { t: t, h: '', x: '', i: 'dot' } : t === 'link' ? { t: t, x: '', u: '' } : { t: t, x: '' });
+  }
+  function pickBlock(d) { var c = pick(V.client), m; if (d.t === 'chart') m = chartOf(by(c.metrics, d.v), WS.rep.date); else { m = by(c.maps, d.v); m = { t: 'map', m: m.id, name: m.name, tree: JSON.parse(JSON.stringify(m.data)) }; walk(m.tree, function (n) { delete n.task; delete n._i; }); } WS.rep.blocks.splice(Number(d.id), 0, m); $('#dlg').close(); keep(); draw(); }
+  function addPicture(file) { // made smaller here, so reports open fast
+    createImageBitmap(file).then(function (b) {
+      var k = Math.min(1, 1500 / b.width, 1500 / b.height), c = document.createElement('canvas'), x = c.getContext('2d'), q = 0.85, d; c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); do { d = c.toDataURL('image/jpeg', q).split(',')[1]; q -= 0.12; } while (d.length > 1.2e6 && q > 0.3);
+      toast('Adding the picture…'); return call('image', { client: V.client, data: d }).then(function (j) { WS.rep.blocks.splice(WS.at, 0, { t: 'img', id: j.made, x: '' }); keep(); draw(); }, function (e) { toast(ERR[e.code] || T.en.e.other); });
+    }, function () { toast('That picture could not be read. Please choose a JPG, PNG or WebP file.'); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !S) return; var s = b.dataset, r = WS.rep, mv = function (i, j) { var x = r.blocks[i]; r.blocks[i] = r.blocks[j]; r.blocks[j] = x; keep(); draw(); };
+    if (s.editrep) openRep(s.editrep); else if (s.seerep) openRep(s.seerep, true); else if ('rprint' in s) printIt((r || CR).title);
+    else if (s.copyrep) { openRep(s.copyrep); r = WS.rep; r.id = ''; r.state = 'draft'; r.date = today(); r.since = ''; r.blocks.forEach(function (x) { var m = x.t === 'chart' && by(pick(V.client).metrics, x.m); if (m) x.pts = chartOf(m).pts; }); keep(); draw(true); toast('A copy with today’s numbers.'); }
+    else if (r) { if ('rclose' in s) { if (r.dirty && r.state === 'published' && !s.sure) { s.sure = '1'; b.textContent = 'Leave without publishing? Click again'; return; } leaveRep(function () { WS.rep = null; draw(true); }); }
+      else if ('rlook' in s) { r.look = !r.look; draw(true); } else if (s.rup) mv(Number(s.rup), s.rup - 1); else if (s.rdown) mv(Number(s.rdown), Number(s.rdown) + 1); else if (s.rdel) { r.blocks.splice(Number(s.rdel), 1); keep(); draw(); } else if (s.raddb) addBlock(s.raddb, r.blocks.length); }
+  });
+  document.addEventListener('input', function (e) { var x = e.target, s = x.dataset, r = WS.rep; if (!r || !(s.rb || s.rt)) return; if (s.rt) r[s.rt] = x.value; else { r.blocks[s.rb][s.rk] = x.value; if (r.blocks[s.rb].t === 'tab') $('.tprev', x.parentNode).innerHTML = blockView(r.blocks[s.rb]); } if (x.tagName === 'TEXTAREA') tall(x); keep(); });
+  document.addEventListener('change', function (e) { var x = e.target; if (!WS.rep) return; if (x.dataset.radd) addBlock(x.value, Number(x.dataset.radd)); else if (x.dataset.rk === 'i') draw(); else if (x.id === 'rpic' && x.files[0]) { addPicture(x.files[0]); x.value = ''; } });
+  // ---------- what a client sees ----------
+  // Built from what clientState() in worker/projects.js sends. PT: the texts, in the client's language.
+  var CR = null;
+  var PT = {
+    en: { of: 'of {x}', goal: 'Goal', noNum: 'The first number appears here soon.', until: ' to ', tabs: ['Overview', 'Plan', 'Results', 'Reports', 'Messages'], mood: { good: 'On track', warn: 'Needs attention', bad: 'At risk' }, need: 'We need this from you', todo: 'Mark as done', thanks: 'Thank you, we have been told.', due: 'by {x}', ask: 'Ask a question', now: 'What we are working on', noNow: 'Nothing is running right now.', recent: 'Done recently', noRecent: 'Finished work appears here.', nextM: 'Next milestones', plan: 'See the whole plan', newRep: 'New report', read: 'Read the report', files: 'Files and links', maps: 'How it fits together', reps: 'All reports', pdf: 'Save as PDF', msg: 'Messages', msgP: 'Ask us anything about the project. We answer here, and you get an email when we do.', write: 'Your message', sent: 'Sent. We will answer here.', last: 'Polylocal wrote to you', reply: 'Read and answer', all: 'All results', more: 'Also part of the plan', numbers: 'Show the numbers as a table', day: 'Date' },
+    tw: { of: '／{x}', goal: '目標', noNum: '第一筆數據很快會顯示在這裡。', until: ' 至 ', tabs: ['總覽', '計畫', '成果', '報告', '訊息'], mood: { good: '進度正常', warn: '需要留意', bad: '有風險' }, need: '需要你協助的事項', todo: '標示為完成', thanks: '謝謝，我們已收到通知。', due: '{x} 前', ask: '提出問題', now: '目前進行中', noNow: '目前沒有進行中的工作。', recent: '最近完成', noRecent: '完成的工作會顯示在這裡。', nextM: '接下來的里程碑', plan: '查看完整計畫', newRep: '最新報告', read: '閱讀報告', files: '檔案與連結', maps: '專案架構', reps: '所有報告', pdf: '儲存為 PDF', msg: '訊息', msgP: '對專案有任何問題，都可以在這裡詢問。我們回覆後，你會收到電子郵件通知。', write: '你的訊息', sent: '已送出，我們會在這裡回覆。', last: 'Polylocal 傳來的訊息', reply: '查看並回覆', all: '查看所有成果', more: '計畫中的其他工作', numbers: '以表格顯示數據', day: '日期' },
+    cn: { of: '／{x}', goal: '目标', noNum: '第一条数据很快会显示在这里。', until: ' 至 ', tabs: ['总览', '计划', '成果', '报告', '消息'], mood: { good: '进度正常', warn: '需要留意', bad: '有风险' }, need: '需要你协助的事项', todo: '标记为完成', thanks: '谢谢，我们已收到通知。', due: '{x} 前', ask: '提出问题', now: '目前进行中', noNow: '目前没有进行中的工作。', recent: '最近完成', noRecent: '完成的工作会显示在这里。', nextM: '接下来的里程碑', plan: '查看完整计划', newRep: '最新报告', read: '阅读报告', files: '文件与链接', maps: '项目架构', reps: '所有报告', pdf: '保存为 PDF', msg: '消息', msgP: '对项目有任何问题，都可以在这里提问。我们回复后，你会收到邮件通知。', write: '你的消息', sent: '已发送，我们会在这里回复。', last: 'Polylocal 发来的消息', reply: '查看并回复', all: '查看所有成果', more: '计划中的其他工作', numbers: '以表格显示数据', day: '日期' },
+  };
+  function asClient(c) { // the admin looking as a client gets the same choice as the server makes
+    var o = {}; for (var k in c) o[k] = c[k]; o.tasks = own(c).filter(function (x) { return x.shared || x.whose === 'client'; }).map(function (x) { return { id: x.id, step_id: x.step_id, ch: x.ch, name: x.name, start: x.start, due: x.due, state: x.state, whose: x.whose, done_at: x.done_at, brief: x.whose === 'client' ? x.brief : '' }; });
+    o.reports = c.reports.filter(function (r) { return r.state === 'published'; }); o.maps = c.maps.filter(function (m) { return m.shared; }); o.files = c.files.filter(function (f) { return f.shared; }); return o;
+  }
+  function client(c, preview) {
+    var l = V.lang, t = T[l], p = PT[l]; if (preview) c = asClient(c);
+    var wait = c.approvals.filter(function (a) { return a.state === 'open'; }), todo = c.tasks.filter(function (x) { return x.whose === 'client' && open1(x); }), ours = c.tasks.filter(function (x) { return x.whose !== 'client'; }), md = mood(c), m = mainOf(c), news = c.updates[0], n = wait.length + todo.length, lastM = c.messages[c.messages.length - 1], when1 = function (x) { return x.done_at ? iso(new Date(x.done_at * 1000)) : x.due; };
+    var row = function (x, d) { return '<li' + (x.state === 'done' || x.done ? ' class="dn"' : '') + '><i aria-hidden="true"></i><div>' + esc(x.name) + (d ? '<small>' + day(d) + '</small>' : '') + '</div>' + (x.state === 'done' || x.done ? '' : late(x) ? tag('warn', t.late) : '') + '</li>'; };
+    var body = {
+      overview: function () {
+        var now = ours.filter(function (x) { return x.state === 'doing' || x.state === 'review'; }), old = c.steps.filter(function (s) { return s.done; }).concat(ours.filter(function (x) { return x.state === 'done'; })).sort(function (a, b) { return when1(a) < when1(b) ? 1 : -1; }).slice(0, 5), next = c.steps.filter(function (s) { return !s.done; }).slice(0, 3), r = c.reports[0];
+        return '<div class="intro"><h1>' + esc(c.name) + '</h1>' + (md ? '<p class="lead">' + tag(md, p.mood[md]) + (news ? '<span>' + esc(news.text) + '</span>' : '') + '</p>' : '') + '</div>' +
+          '<section class="ask' + (n ? '' : ' empty') + '"><h2>' + (n ? p.need : t.wait) + '</h2>' + (wait.map(function (a) { return '<div class="ask-row"><div><h3>' + esc(a.name) + '</h3><p>' + esc(a.why) + ' ' + ext(a.link, t.see) + '</p></div>' + (preview ? '' : '<div class="acts">' + btn('data-approve="' + a.id + '"', t.ok, 'btn') + btn('data-change="' + a.id + '"', t.change, 'btn line') + '</div>') + '</div>'; }).join('') + todo.map(function (x) { return '<div class="ask-row"><div><h3>' + esc(x.name) + '</h3>' + (x.due ? '<p>' + p.due.replace('{x}', day(x.due)) + (late(x) ? ' ' + tag('warn', t.late) : '') + '</p>' : '') + (x.brief ? '<p class="read">' + esc(x.brief) + '</p>' : '') + '</div>' + (preview ? '' : '<div class="acts">' + btn('data-todo="' + x.id + '"', p.todo, 'btn') + btn('data-talkto="' + x.id + '"', p.ask, 'btn line') + '</div>') + '</div>'; }).join('') || '<p>' + t.none + '</p>') + '</section>' +
+          (lastM && lastM.ours && Date.now() / 1000 - lastM.at < 14 * 86400 ? '<section class="box lastm"><h2>' + p.last + '</h2><p class="read">' + esc(lastM.text.length > 280 ? lastM.text.slice(0, 280) + '…' : lastM.text) + '</p>' + btn('data-tab="talk"', p.reply) + '</section>' : '') +
+          '<div class="two over">' + (m ? '<section class="box"><div class="head"><h2>' + esc(m.name) + '</h2>' + (c.metrics.length > 1 ? btn('data-tab="results"', p.all) : '') + '</div>' + goalFig(m) + '</section>' : c.goal ? '<section class="box"><h2>' + t.goal + '</h2><p class="goal">' + esc(c.goal) + '</p></section>' : '') +
+          '<section class="box"><div class="head"><h2>' + p.nextM + '</h2>' + btn('data-tab="plan"', p.plan) + '</div>' + (next.length ? '<ul class="ways">' + next.map(function (s) { return row(s, s.due); }).join('') + '</ul>' : '<p class="nil">' + t.noPlan + '</p>') + '</section>' +
+          '<section class="box"><h2>' + p.now + '</h2>' + (now.length ? '<ul class="ways">' + now.map(function (x) { return row(x, x.due); }).join('') + '</ul>' : '<p class="nil">' + p.noNow + '</p>') + '</section><section class="box"><h2>' + p.recent + '</h2>' + (old.length ? '<ul class="ways">' + old.map(function (x) { return row(x, when1(x)); }).join('') + '</ul>' : '<p class="nil">' + p.noRecent + '</p>') + '</section>' +
+          (r ? '<section class="box"><h2>' + p.newRep + '</h2><p class="goal">' + esc(r.title) + '<span>' + day(r.date) + '</span></p><p class="acts">' + btn('data-cr="' + r.id + '"', p.read, 'btn') + '</p></section>' : '') + (c.files.length ? '<section class="box"><h2>' + p.files + '</h2><ul class="lines">' + c.files.map(function (f) { return '<li><div class="grow">' + ext(f.url, f.name) + '</div></li>'; }).join('') + '</ul></section>' : '') + '</div>' +
+          (c.updates.length > (md ? 1 : 0) ? '<section><h2>' + t.news + '</h2><ol class="feed">' + c.updates.slice(md ? 1 : 0, 16).map(function (u) { return '<li><time>' + day(u.date) + '</time><div><b>' + esc(CH[l][u.ch]) + '</b><p>' + esc(u.text) + '</p></div></li>'; }).join('') + '</ol></section>' : '');
+      },
+      plan: function () {
+        var rest = ours.filter(function (x) { return !x.step_id || !by(c.steps, x.step_id); }), sub = function (xs) { return xs.length ? '<ul class="ways">' + xs.map(function (x) { return row(x, x.due); }).join('') + '</ul>' : ''; };
+        return '<div class="intro"><h1>' + t.planT + '</h1>' + (c.goal ? '<p class="goal"><span>' + t.goal + '</span>' + esc(c.goal) + '</p>' : '') + '</div>' + (c.steps.length ? '<ol class="plan mine">' + c.steps.map(function (s) { return '<li class="' + (s.done ? 'done' : late(s) ? 'late' : '') + '"><time>' + day(s.due) + '</time><i aria-hidden="true"></i><div><b>' + esc(s.name) + '</b><span>' + esc(CH[l][s.ch]) + '</span>' + sub(ours.filter(function (x) { return x.step_id === s.id; })) + '</div>' + (s.done ? tag('good', t.done) : late(s) ? tag('warn', t.late) : '') + '</li>'; }).join('') + '</ol>' : '<p class="nil">' + t.noPlan + '</p>') +
+          (rest.length ? '<section class="box"><h2>' + p.more + '</h2>' + sub(rest) + '</section>' : '') + c.maps.map(function (x) { return '<section class="box"><h2>' + esc(x.name) + '</h2>' + still(x.data, x.name) + '</section>'; }).join('');
+      },
+      results: function () { return '<div class="intro"><h1>' + t.tabs[2] + '</h1></div>' + (c.metrics.length ? '<div class="two mets">' + c.metrics.map(function (x) { return '<section class="box"><h2>' + esc(x.name) + '</h2>' + goalFig(x) + (x.points.length ? '<details class="tbl"><summary>' + p.numbers + '</summary><table><thead><tr><th>' + p.day + '</th><th class="n">' + esc(x.name) + '</th></tr></thead><tbody>' + x.points.slice().reverse().map(function (q) { return '<tr><td>' + day(q[0]) + '</td><td class="n">' + esc(amount(x, q[1])) + '</td></tr>'; }).join('') + '</tbody></table></details>' : '') + '</section>'; }).join('') + '</div>' : '<p class="nil">' + t.noRes + '</p>'); },
+      reports: function () {
+        var r = CR && by(c.reports, CR.id); if (r) return '<div class="row noprint">' + btn('data-crx', p.reps, 'btn line') + btn('data-rprint', p.pdf, 'btn') + '</div>' + reportView(r, c);
+        return '<div class="intro"><h1>' + t.rep + '</h1></div>' + (c.reports.length ? '<ul class="lines box reps">' + c.reports.map(function (x) { return '<li><div class="grow"><h2>' + esc(x.title) + '</h2><small>' + (x.since ? day(x.since) + p.until : '') + day(x.date) + '</small></div>' + btn('data-cr="' + x.id + '"', p.read, 'btn line') + '</li>'; }).join('') + '</ul>' : '<p class="nil">' + t.noRep + '</p>');
+      },
+      talk: function () { return '<div class="intro"><h1>' + p.msg + '</h1><p class="lead"><span>' + p.msgP + '</span></p></div><section class="talk">' + bubbles(c, false) + (preview ? '' : '<form class="form" data-do="say">' + (WS.about && by(c.tasks, WS.about) ? '<input type="hidden" name="task" value="' + WS.about + '"><p class="re full">' + esc(by(c.tasks, WS.about).name) + '</p>' : '') + field(p.write, area('text', '', 4, 'required maxlength="5000"'), true) + '<div class="foot"><button class="btn">' + t.send + '</button></div></form>') + '</section>'; },
+    };
+    return (preview ? '<div class="as in">You are seeing what ' + esc(c.name) + ' sees. ' + btn('data-back', 'Back to admin') + '</div>' : '') + shell(preview ? c.name : S.me.name, { overview: p.tabs[0], plan: p.tabs[1], results: p.tabs[2], reports: p.tabs[3], talk: p.tabs[4] }, body, langMenu());
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !S) return; var s = b.dataset;
+    if (s.cr) { CR = by((S.client || by(S.clients, V.as)).reports, s.cr); V.tab = 'reports'; draw(true); } else if ('crx' in s) { CR = null; draw(true); }
+    else if (s.tab) { CR = null; WS.about = ''; }
+    else if (s.todo) { b.disabled = true; act('todo.done', { id: s.todo }, PT[V.lang].thanks); }
+    else if (s.talkto) { WS.about = s.talkto; V.tab = 'talk'; draw(true); var i = $('[data-do=say] textarea'); if (i) i.focus(); }
+  });
+
+  // (projects.js, maps.js, reports.js and client.js come after it)
 
   // ---------- freelancers who would like to work with us (/work-with-us) ----------
   var TAL = [['new', 'New'], ['pool', 'In the database'], ['no', 'Not a fit']], does = function (x) { return x.skills ? x.skills.split(',').map(function (k) { return S.skills[k] || k; }).join(', ') : ''; };
@@ -629,9 +1019,9 @@
   function notes(x) { return x.notes.length ? '<h3>Notes</h3><ul class="log">' + x.notes.map(function (n) { return '<li><b>' + esc(n.by_name) + '</b> ' + esc(n.text) + '</li>'; }).join('') + '</ul>' : ''; }
   function openTask(id) {
     if (S.me.role === 'admin') return WIN.task(id);
-    var x = by(S.tasks, id), info = '<p class="meta">' + esc(x.client_name) + ', ' + CH.en[x.ch] + ', due ' + day(x.due) + '</p><h3>Brief</h3><p>' + (esc(x.brief) || 'No brief yet.') + '</p>' + notes(x);
+    var x = by(S.tasks, id), info = '<p class="meta">' + esc(x.client_name) + ', ' + CH.en[x.ch] + (x.due ? ', due ' + day(x.due) : '') + '</p><h3>Brief</h3><p>' + (esc(x.brief) || 'No brief yet.') + '</p>' + notes(x);
     if (x.state === 'done') { $('#dlg').innerHTML = '<button type="button" class="x" data-close aria-label="Close">×</button><h2 id="dlg-t">' + esc(x.name) + '</h2>' + info; $('#dlg').showModal(); return; }
-    dialog(x.name, 'progress', id, field('Your update, in English', area('text', '', 3, 'maxlength="3000"'), true) + field('Status', '<select name="state">' + opts([['todo', 'To do'], ['doing', 'In progress'], ['review', 'Ready for Polylocal to check']], x.state) + '</select>'), 'Send', info);
+    dialog(x.name, 'progress', id, (x.checks.length ? '<fieldset class="full cks"><legend>Checklist</legend>' + x.checks.map(function (k, i) { return '<label class="chk"><input type="checkbox" name="ck' + i + '"' + (k.d ? ' checked' : '') + '> <span>' + esc(k.t) + '</span></label>'; }).join('') + '</fieldset>' : '') + field('Your update, in English', area('text', '', 3, 'maxlength="3000"'), true) + field('Status', '<select name="state">' + opts([['todo', 'To do'], ['doing', 'In progress'], ['review', 'Ready for Polylocal to check']], x.state) + '</select>'), 'Send', info);
   }
 
   // ---------- website statistics (worker/web.js) ----------
@@ -682,7 +1072,7 @@
   function draw(top) {
     document.documentElement.lang = HTML[L()];
     var h; if (!S) h = login(); else if (S.me.role === 'client') h = client(S.client, false); else if (S.me.role === 'freelancer') h = freelancer(); else if (V.as && by(S.clients, V.as)) h = client(by(S.clients, V.as), true); else { V.as = ''; h = admin(); }
-    $('#app').innerHTML = h; size($('#app')); if (top) window.scrollTo(0, 0);
+    $('#app').innerHTML = h; size($('#app')); settle(); if (top) window.scrollTo(0, 0);
     var f = $('[autofocus]', $('#app')); if (f) f.focus();
   }
   var tt; function toast(m) { if (!m) return; var e = $('#toast'); e.textContent = m; if (e.showPopover) { e.popover = 'manual'; try { e.hidePopover(); } catch (x) {} e.showPopover(); } /* above an open window */ e.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { e.className = ''; }, 4200); }
@@ -693,8 +1083,8 @@
     else if ('close' in s) $('#dlg').close();
     else if ('back' in s) { V.as = ''; goClient(); draw(true); }
     else if (s.lang) { V.lang = s.lang; try { localStorage.setItem('pl-lang', s.lang); } catch (x) {} if (S && S.me.role === 'client') act('lang', { lang: s.lang }, ''); else draw(); }
-    else if (s.tab) { V.tab = s.tab; V.web = null; V.ids = null; draw(true); }
-    else if (s.sub) { V.sub[V.tab] = s.sub; V.ids = null; draw(true); }
+    else if (s.tab) { if (S.me.role === 'admin' && !V.as) V.client = ''; WS.rep = null; V.tab = s.tab; V.web = null; V.ids = null; draw(true); }
+    else if (s.sub) { V.client = ''; WS.rep = null; V.sub[V.tab] = s.sub; V.ids = null; draw(true); }
     else if (s.show) { var fl = S.books.flags.filter(function (f) { return f.key === s.show; })[0]; V.ids = fl.rows; V.note = fl.title; V.sub.books = 'moves'; draw(true); }
     else if ('pj' in s) { V.pj = s.pj; draw(b.closest('table')); }
     else if ('noproj' in s) { V.ids = S.books.rows.filter(function (r) { return !r.project && r.cat !== 'transfer' && r.cat !== 'owner'; }).map(function (r) { return r.id; }); V.note = 'Payments without a project'; V.sub.books = 'moves'; draw(true); }
@@ -707,10 +1097,10 @@
     else if ('gsync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('web.sync', {}, 'Read from Google.').then(function () { V.web = null; if (V.tab === 'web') draw(); }); }
     else if ('year' in s) yearCsv();
     else if (s.as) { V.as = s.as; V.lang = by(S.clients, s.as).lang; V.tab = ''; draw(true); }
-    else if (s.client) { V.client = s.client; goClient(); draw(true); }
+    else if (s.client) { V.client = s.client; WS.tab = s.to || 'over'; WS.mapId = ''; WS.rep = null; goClient(); draw(true); }
     else if (s.open) openTask(s.open);
     else if (s.dlg) WIN[s.dlg](s.id || '', s.role);
-    else if (s.del) { if (s.sure) { b.disabled = true; act(s.del, s.del === 'week.delete' ? { client: V.client, week: s.id } : { id: s.id }, s.del === 'ticket.refund' ? 'Refunded. The person gets an email.' : 'Deleted.').then(function () { b.disabled = false; }); } else { s.sure = '1'; b.textContent = s.del === 'ticket.refund' ? 'Pay everything back? Click again' : 'Sure? Click again'; b.classList.add('danger'); } }
+    else if (s.del) { if (s.sure) { b.disabled = true; act(s.del, { id: s.id }, s.del === 'ticket.refund' ? 'Refunded. The person gets an email.' : 'Deleted.').then(function () { b.disabled = false; }); } else { s.sure = '1'; b.textContent = s.del === 'ticket.refund' ? 'Pay everything back? Click again' : 'Sure? Click again'; b.classList.add('danger'); } }
     else if ('csv' in s) csv();
     else if (s.mails) navigator.clipboard.writeText(by(S.events, s.mails).people.map(function (p) { return p.email; }).join(', ')).then(function () { toast('Copied. Paste them in the Bcc field, so people do not see each other.'); }, function () { toast('Your browser did not allow copying.'); });
     else if (s.brief) navigator.clipboard.writeText(by(S.audits, s.brief).brief).then(function () { toast('Copied. Paste it to Claude.'); b.textContent = 'Copied'; }, function () { toast('Your browser did not allow copying.'); });
@@ -730,7 +1120,7 @@
   document.addEventListener('change', function (e) {
     var x = e.target;
     if (x.dataset.talentstate) act('talent.state', { id: x.dataset.talentstate, state: x.value }, 'Saved.'); else if (x.dataset.leadstate) act('lead.state', { id: x.dataset.leadstate, state: x.value }, 'Saved.'); else if (x.id === 'days') { V.days = Number(x.value); V.web = null; draw(); } else if (x.id === 'per') { V.per = x.value; draw(); } else if (x.id === 'yr') { V.yr = x.value; draw(); } else if (x.id === 'src') { V.src = x.value; draw(); } else if (x.id === 'cat') { V.cat = x.value; draw(); } else if (x.id === 'file') upload(x); else if (x.id === 'pf') { if (x.files[0]) setPic(x.files[0], 'Press Save to use this poster.'); }
-    else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); } else if (x.id === 'cl') { V.client = x.value; draw(); }
+    else if (x.id === 'fc') { V.fc = x.value; draw(); } else if (x.id === 'fp') { V.fp = x.value; draw(); }
     else if (x.dataset.tag) act('sub.tag', { id: x.dataset.tag, lang: x.value }, 'Tag changed to ' + tagName(x.value) + '.');
     else if (x.dataset.ms) { var m = by(pick(V.client).steps, x.dataset.ms); act('step.save', { id: m.id, ch: m.ch, name: m.name, due: m.due, done: x.checked }, 'Plan updated. The client sees it straight away.'); }
   });
@@ -741,8 +1131,11 @@
     b.disabled = true;
     if (f.dataset.rev) { act('note.send', { id: f.dataset.rev, text: f.elements.text.value, date: today() }, 'Sent to the client.').then(free1); return; }
     var d = {}, a = f.dataset.do; Array.prototype.forEach.call(f.elements, function (i) { if (i.name) d[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
-    if (f.dataset.id && a !== 'week.save') d.id = f.dataset.id;
-    if (!('client' in d) && /^(step|update|report|week|ask)\./.test(a)) d.client = V.client;
+    if (f.dataset.id) d.id = f.dataset.id;
+    if (!('client' in d) && /^(step|update|ask|metric|file|message)\./.test(a)) d.client = V.client;
+    if (a === 'task.save') d.checks = readChecks();
+    if (a === 'tpl') { useTpl(d).then(free1); return; } if (a === 'map.ms') { mapMilestone(d).then(free1); return; } if (a === 'rep.new') { newReport(d); return; } if (a === 'rep.pick') { pickBlock(d); return; } if (a === 'rep.out') { publish(d).then(free1); return; }
+    if (a === 'say') { act(a, d, PT[V.lang].sent).then(function () { WS.about = ''; free1(); }); return; }
     if (a === 'event.read') { call('do', { action: a, link: d.link }).then(function (j) { S = j; draw(); WIN.event('', '', j.page); }).catch(function (e) { toast(ERR[e.code] || T.en.e[e.code] || T.en.e.other); free1(); }); return; }
     if (a === 'event.save') { var had = d.id && by(S.events, d.id).poster; S.event = ''; act(a, d, 'Saved.').then(function () { free1(); if (!S || !S.event) return; if (pic) call('poster', { id: S.event, data: pic }).then(function (j) { S = j; draw(); }, function () { toast('The event is saved, but the poster is not. Open the event and add it again.'); }); else if (pic === '' && had) act('poster.delete', { id: S.event }, 'Saved.'); }); return; }
     if (a === 'letter.send') { d.count = Number(d.count); act(a, d, 'On its way.').then(function () { free1(); finish(d.id); }); return; }
