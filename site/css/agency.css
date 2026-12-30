@@ -722,5 +722,5 @@ html[lang^="zh"] .pl-agency .mz-start h2,html[lang^="zh"] .pl-agency .mz-town h2
 @media (max-width:720px){.pl-agency .x-steps.three,.pl-agency .x-checks>div{grid-template-columns:minmax(0,1fr)}}
 
 /* partners */
-.pl-agency .x-partners+.x-pressbar{padding-top:0}.pl-agency .x-partners a{display:block;border-radius:4px}.pl-agency .x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.pl-agency .x-partners img{display:block;width:auto}.pl-agency .x-partners .fz{height:26px}.pl-agency .x-partners .bti{height:46px}
+.pl-agency .x-partners+.x-pressbar{padding-top:0}.pl-agency .x-partners a{display:block;border-radius:4px}.pl-agency .x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.pl-agency .x-partners img{display:block;width:auto}.pl-agency .x-partners .fz{height:26px}.pl-agency .x-partners .bti{height:46px}.pl-agency .x-partners .ce{height:72px}
 .pl-agency .x-pressbar .x-press p{min-width:92px}

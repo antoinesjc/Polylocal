@@ -30,8 +30,8 @@ export function trainingExtra(lang, to) {
 
 // Partners: name, website, logo file and its size. One quiet row like "Featured in", so every logo is one colour (#182129) on transparent.
 // To add one, add a line here and its logo in widgets/assets/logos; its height is set in agency-pages.css under "partners".
-const PARTNERS = [['Founduz', 'https://www.founduz.com/', 'partner-founduz.png', 815, 120, 'fz'], ['Bubble Tea Island', 'https://www.bubbleteaisland.com/', 'partner-bubble-tea-island.png', 710, 300, 'bti']];
-export const partners = (lang) => `<section class="x-pressbar x-partners"><div class="wrap x-press"><p>${esc(NEW[lang].partT)}</p>${PARTNERS.map(([n, url, img, w, h, c]) => `<a href="${url}" target="_blank" rel="noopener"><img class="${c}" src="/assets/logos/${img}" alt="${n}" width="${w}" height="${h}" loading="lazy"></a>`).join('')}</div></section>`;
+const PARTNERS = [['Founduz', 'https://www.founduz.com/', 'partner-founduz.png', 815, 120, 'fz'], ['Bubble Tea Island', 'https://www.bubbleteaisland.com/', 'partner-bubble-tea-island.png', 710, 300, 'bti'], ['Círculo Empresarial', '', 'partner-circulo-empresarial.png', 534, 606, 'ce']]; // without an address the logo is not a link
+export const partners = (lang) => `<section class="x-pressbar x-partners"><div class="wrap x-press"><p>${esc(NEW[lang].partT)}</p>${PARTNERS.map(([n, url, img, w, h, c]) => { const i = `<img class="${c}" src="/assets/logos/${img}" alt="${n}" width="${w}" height="${h}" loading="lazy">`; return url ? `<a href="${url}" target="_blank" rel="noopener">${i}</a>` : i; }).join('')}</div></section>`;
 
 export function newPages(lang, to, band, faq, add) {
   const N = NEW[lang];

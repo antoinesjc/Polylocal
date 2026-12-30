@@ -395,5 +395,5 @@ figure.mz-cut{--under:#17222A;margin:0;align-self:center}
 @media (max-width:720px){.x-steps.three,.x-checks>div{grid-template-columns:minmax(0,1fr)}}
 
 /* partners */
-.x-partners+.x-pressbar{padding-top:0}.x-partners a{display:block;border-radius:4px}.x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.x-partners img{display:block;width:auto}.x-partners .fz{height:26px}.x-partners .bti{height:46px}
+.x-partners+.x-pressbar{padding-top:0}.x-partners a{display:block;border-radius:4px}.x-partners a:focus-visible{outline:3px solid #81AEC4;outline-offset:6px}.x-partners img{display:block;width:auto}.x-partners .fz{height:26px}.x-partners .bti{height:46px}.x-partners .ce{height:72px}
 .x-pressbar .x-press p{min-width:92px}
