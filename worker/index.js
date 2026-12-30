@@ -30,7 +30,8 @@ function legacy(path) {
   // Pages of the site before December 2026
   if (['/digital-marketing', '/b2b-lead-generation', '/pricing'].includes(path)) return '/services';
   if (path === '/services/cold-email') return '/services/email-marketing';
-  if (path === '/services/linkedin-outreach') return '/services/linkedin-optimization';
+  if (path === '/services/buyer-lists') return '/services'; // no longer offered (30 Dec 2026)
+  if (['/services/linkedin-outreach', '/services/linkedin-optimization'].includes(path)) return '/services/social-media';
   // Blog listings, tags and older posts that were not carried over all land on Insights
   const post = path.match(/^\/blog\/[^/]+\/.*-(\d+)$/);
   if (post && POSTS[post[1]] && POSTS[post[1]] !== path) return POSTS[post[1]];

@@ -1,38 +1,38 @@
-// Realistic examples of the work, one per service: what a client or a buyer would really see.
-// The companies and people are invented, web addresses end in .example, and each one is labelled as an example.
-// The words a buyer reads stay in the buyer's language; the caption explains them.
+// Realistic examples of the work, one per service: what a school, a student or a parent would really see.
+// The schools are invented, web addresses end in .example, and each one is labelled as an example.
+// The words a student reads stay in the student's language; the caption explains them.
 const NOTE = {
-  en: { ex: 'Example, with invented companies.',
-    cols: ['Company', 'Who decides', 'Why this one'], file: 'Buyers for aluminium housings, Germany and neighbours',
-    rows: [['Kessberg Antriebe', 'Leipzig, Germany', 'Head of Purchasing', 'Opens a second plant in 2027'], ['Nordvik Pumper', 'Aarhus, Denmark', 'Sourcing Manager', 'Buys housings abroad already'], ['Delmare Automazione', 'Bologna, Italy', 'Owner', 'Looking for a second supplier'], ['Vaudrel Vannes', 'Lyon, France', 'Technical Buyer', 'New product line this spring']],
-    cap: ['Each row is a real reason to write to someone, and you see where we found it.', 'The same salesperson, before and after. A buyer now sees what she makes, for whom, and how to start.', 'A French newsletter with one useful topic, and the emails every new subscriber receives by themselves.', 'A German buyer looks for a maker of custom aluminium housings. You are named in the AI answer and come first in the results.', 'A Spanish ad for custom housings, and the page behind it: one product, one button to ask for a sample.', 'A half-day workshop on LinkedIn, planned around the work of one sales team.'],
-    was: 'Before', now: 'After', day: ['LinkedIn for our sales team', 'Half a day, 8 people, at your office', [['9:00', 'What buyers see when they look you up'], ['9:45', 'Rewrite your own profile'], ['11:00', 'Write a first post, with feedback'], ['12:15', 'A plan for the next four weeks']]], flow: [['Day 0', 'Welcome'], ['Day 4', 'Offer a sample'], ['Every month', 'Newsletter']] },
-  'zh-TW': { ex: '範例，公司皆為虛構。',
-    cols: ['公司', '決策者', '為什麼選它'], file: '鋁製外殼買家，德國與鄰近國家',
-    rows: [['Kessberg Antriebe', '德國萊比錫', '採購主管', '2027 年第二座工廠啟用'], ['Nordvik Pumper', '丹麥奧胡斯', '採購經理', '已向海外採購外殼'], ['Delmare Automazione', '義大利波隆那', '老闆', '正在找第二家供應商'], ['Vaudrel Vannes', '法國里昂', '技術採購', '今年春天推出新產品線']],
-    cap: ['每一列都是聯絡對方的具體理由，也看得到資料來源。', '同一位業務，改寫前後。買家一眼就知道她做什麼、為誰而做，以及如何開始。', '一封法文電子報，只談一個實用主題，以及每位新訂閱者會自動收到的郵件。', '德國買家搜尋「訂製鋁製外殼製造商」：AI 的回答提到你，搜尋結果第一名也是你。', '西班牙文廣告與它連到的頁面：一項產品，一個索取樣品的按鈕。', '半天的 LinkedIn 工作坊，依照一個業務團隊的日常工作設計。'],
-    was: '改寫前', now: '改寫後', day: ['業務團隊的 LinkedIn 工作坊', '半天，8 人，在你的公司進行', [['9:00', '買家查你時看到什麼'], ['9:45', '改寫自己的個人檔案'], ['11:00', '寫出第一篇貼文並當場回饋'], ['12:15', '訂出接下來四週的計畫']]], flow: [['當天', '歡迎信'], ['第 4 天', '提供樣品'], ['每個月', '電子報']] },
-  'zh-CN': { ex: '示例，公司均为虚构。',
-    cols: ['公司', '决策人', '为什么选它'], file: '铝制外壳买家，德国及周边国家',
-    rows: [['Kessberg Antriebe', '德国莱比锡', '采购主管', '2027 年第二座工厂投产'], ['Nordvik Pumper', '丹麦奥胡斯', '采购经理', '已从海外采购外壳'], ['Delmare Automazione', '意大利博洛尼亚', '老板', '正在找第二家供应商'], ['Vaudrel Vannes', '法国里昂', '技术采购', '今年春天推出新产品线']],
-    cap: ['每一行都是联系对方的具体理由，也看得到信息来源。', '同一位业务员，改写前后。买家一眼就知道她做什么、为谁而做，以及如何开始。', '一封法语电子报，只谈一个实用主题，以及每位新订阅者会自动收到的邮件。', '德国买家搜索“定制铝制外壳制造商”：AI 的回答提到你，搜索结果第一名也是你。', '西班牙语广告和它链接到的页面：一个产品，一个索取样品的按钮。', '半天的 LinkedIn 工作坊，按照一个业务团队的日常工作设计。'],
-    was: '改写前', now: '改写后', day: ['业务团队的 LinkedIn 工作坊', '半天，8 人，在你的公司进行', [['9:00', '买家查你时看到什么'], ['9:45', '改写自己的个人主页'], ['11:00', '写出第一篇帖子并当场反馈'], ['12:15', '定出接下来四周的计划']]], flow: [['当天', '欢迎邮件'], ['第 4 天', '提供样品'], ['每个月', '电子报']] },
+  en: { ex: 'Example, with invented schools.',
+    cols: ['Post', 'For whom', 'What it should do'], file: 'Posts for the summer course, four weeks before enrolment closes',
+    rows: [['A morning in class', 'Short video', 'Students, 18 to 25', 'Show how a lesson feels'], ['Where you will live', 'Photo series', 'Parents', 'Answer the first question they ask'], ['My first week here', 'Short video', 'Students, 18 to 25', 'Let a former student tell it'], ['Five places left', 'Single post', 'People who wrote to us', 'Lead to the enrolment page']],
+    cap: ['A language school in Lyon, before and after. A family in Taipei now reads in Chinese how long the course is, who is in the class and where students live.', 'Each post has a reader and a job, and the plan follows your enrolment dates.', 'A French newsletter with one useful topic, and the emails every new subscriber receives by themselves.', 'Someone in Germany looks for a Chinese course in Taipei. Your school is named in the AI answer and comes first in the results.', 'A Spanish ad for a Chinese course in Taipei, and the page behind it: one course, one button to book a trial lesson.', 'A half-day workshop on social media, planned around the work of one school.'],
+    was: 'Before', now: 'After', day: ['Social media for our school', 'Half a day, 8 people, at your school', [['9:00', 'What students see when they look you up'], ['9:45', 'Choose three themes for your account'], ['11:00', 'Make a first post, with feedback'], ['12:15', 'A plan for the next four weeks']]], flow: [['Day 0', 'Welcome'], ['Day 4', 'Offer a trial lesson'], ['Every month', 'Newsletter']] },
+  'zh-TW': { ex: '範例，學校皆為虛構。',
+    cols: ['貼文', '寫給誰', '目的'], file: '暑期課程貼文，報名截止前四週',
+    rows: [['課堂上的一個早晨', '短影音', '18 至 25 歲學生', '讓人感受上課的氣氛'], ['你會住在哪裡', '系列照片', '家長', '回答他們最先問的問題'], ['我在這裡的第一週', '短影音', '18 至 25 歲學生', '由以前的學生親自說'], ['還有五個名額', '單篇貼文', '曾經來信詢問的人', '帶到報名頁面']],
+    cap: ['一間里昂語言學校，改寫前後。台北的家庭現在可以用中文看到課程多長、班上有多少人、學生住在哪裡。', '每篇貼文都有明確的讀者與任務，整份計畫配合你的招生時程。', '一封法文電子報，只談一個實用主題，以及每位新訂閱者會自動收到的郵件。', '有人在德國搜尋「在台北學中文」：AI 的回答提到你的學校，搜尋結果第一名也是你。', '西班牙文的台北中文課程廣告與它連到的頁面：一門課程，一個預約試聽的按鈕。', '半天的社群經營工作坊，依照一間學校的日常工作設計。'],
+    was: '改寫前', now: '改寫後', day: ['學校的社群經營工作坊', '半天，8 人，在你的學校進行', [['9:00', '學生查你時看到什麼'], ['9:45', '為帳號選定三個主題'], ['11:00', '做出第一篇貼文並當場回饋'], ['12:15', '訂出接下來四週的計畫']]], flow: [['當天', '歡迎信'], ['第 4 天', '邀請試聽'], ['每個月', '電子報']] },
+  'zh-CN': { ex: '示例，学校均为虚构。',
+    cols: ['帖子', '写给谁', '目的'], file: '暑期课程帖子，报名截止前四周',
+    rows: [['课堂上的一个早晨', '短视频', '18 至 25 岁学生', '让人感受上课的气氛'], ['你会住在哪里', '系列照片', '家长', '回答他们最先问的问题'], ['我在这里的第一周', '短视频', '18 至 25 岁学生', '由以前的学生亲自说'], ['还有五个名额', '单篇帖子', '曾经来信咨询的人', '带到报名页面']],
+    cap: ['一所里昂语言学校，改写前后。说中文的家庭现在可以直接看到课程多长、班上有多少人、学生住在哪里。', '每篇帖子都有明确的读者和任务，整份计划配合你的招生时间。', '一封法语电子报，只谈一个实用主题，以及每位新订阅者会自动收到的邮件。', '有人在德国搜索“在台北学中文”：AI 的回答提到你的学校，搜索结果第一名也是你。', '西班牙语的台北中文课程广告和它链接到的页面：一门课程，一个预约试听的按钮。', '半天的社交媒体工作坊，按照一所学校的日常工作设计。'],
+    was: '改写前', now: '改写后', day: ['学校的社交媒体工作坊', '半天，8 人，在你的学校进行', [['9:00', '学生查你时看到什么'], ['9:45', '为账号选定三个主题'], ['11:00', '做出第一篇帖子并当场反馈'], ['12:15', '定出接下来四周的计划']]], flow: [['当天', '欢迎邮件'], ['第 4 天', '邀请试听'], ['每个月', '电子报']] },
 };
 const face = (a, c) => `<i class="e-face" style="background:${c}">${a}</i>`;
 
 export function examples(lang) {
   const n = NOTE[lang];
-  const list = `<div class="e-win"><p class="e-file">${n.file}</p><div class="e-row e-head">${n.cols.map((c) => `<span>${c}</span>`).join('')}</div>${n.rows.map(([a, b, c, d], i) => `<div class="e-row${i ? '' : ' on'}"><span><b>${a}</b><small>${b}</small></span><span>${c}</span><span>${d}</span></div>`).join('')}</div>`;
-  const profile = `<div class="e-prof"><div class="e-win e-was"><small>${n.was}</small><p class="e-who">${face('V', '#8C9BA3')}<span><b>Vivian L.</b><small lang="en">Sales at Hanlow Precision Co., Ltd.</small></span></p></div>
-<div class="e-win e-now"><img src="/assets/agency/housing.jpg" alt="" loading="lazy"><div>${face('V', '#8A4F48')}<small>${n.now}</small><b>Vivian L.</b><p lang="en"><strong>Aluminium housings for European drive makers. From 100 pieces, samples in 10 days.</strong></p><p lang="en">I help purchasing teams turn a drawing into a finished housing. Send me yours and I will tell you within two days if we can make it.</p><p class="e-tags" lang="en"><span>CNC milling</span><span>ISO 9001</span><span>English, German</span></p></div></div></div>`;
-  const mail = `<div class="e-mails"><div class="e-win e-news" lang="fr"><p class="e-top"><b>Hanlow Precision</b><small>La lettre de mars</small></p><img src="/assets/agency/parts.jpg" alt="" loading="lazy"><div><b>Boîtiers en aluminium : trois erreurs qui coûtent cher</b><p>Un joint mal placé, une tolérance trop serrée, un alliage mal choisi. Voici ce que nos ingénieurs corrigent le plus souvent.</p><i class="e-btn">Lire le guide</i><small>Se désabonner</small></div></div>
+  const plan = `<div class="e-win"><p class="e-file">${n.file}</p><div class="e-row e-head">${n.cols.map((c) => `<span>${c}</span>`).join('')}</div>${n.rows.map(([a, b, c, d], i) => `<div class="e-row${i ? '' : ' on'}"><span><b>${a}</b><small>${b}</small></span><span>${c}</span><span>${d}</span></div>`).join('')}</div>`;
+  const page = `<div class="e-prof"><div class="e-win e-was"><small>${n.was}</small><p class="e-who">${face('M', '#8C9BA3')}<span lang="en"><b>Montclair Language School</b><small>General French, A1 to C1. Enrol now.</small></span></p></div>
+<div class="e-win e-now"><img src="/assets/agency/lyon.jpg" alt="" loading="lazy"><div>${face('M', '#8A4F48')}<small>${n.now}</small><b lang="zh-TW">在里昂學法文</b><p lang="zh-TW"><strong>兩週起，每班最多 8 人，零基礎也能開始。</strong></p><p lang="zh-TW">早上上課，下午走進市場、博物館和老城區。你可以住在寄宿家庭，也可以選擇學生宿舍。出發前的問題，用中文問我們就好。</p><p class="e-tags" lang="zh-TW"><span>暑期課程</span><span>寄宿家庭</span><span>中文諮詢</span></p></div></div></div>`;
+  const mail = `<div class="e-mails"><div class="e-win e-news" lang="fr"><p class="e-top"><b>Lantern Hill</b><small>La lettre de mars</small></p><img src="/assets/agency/taipei.jpg" alt="" loading="lazy"><div><b>Apprendre le chinois : par où commencer ?</b><p>Les tons d’abord, les caractères ensuite ? Nos professeurs vous proposent un plan simple pour votre premier mois.</p><i class="e-btn">Lire le guide</i><small>Se désabonner</small></div></div>
 <ol class="e-flow">${n.flow.map(([a, b]) => `<li><small>${a}</small><b>${b}</b></li>`).join('')}</ol></div>`;
-  const search = `<div class="e-win e-search" lang="de"><p class="e-q"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>aluminiumgehäuse nach maß hersteller</p>
-<div class="e-ai"><small>KI-Antwort</small><p>Für kleine Serien ab 100 Stück kommen Hersteller wie <b>Hanlow Precision</b> infrage. Sie fräsen nach Zeichnung und liefern Muster in 10 Tagen.</p></div>
-<div class="e-res on"><small>hanlow.example › de › gehaeuse</small><b>Aluminiumgehäuse nach Maß, ab 100 Stück</b><span>Gefräste Gehäuse nach Ihrer Zeichnung. Muster in 10 Tagen, Lieferung nach Deutschland, Beratung auf Deutsch.</span></div>
-<div class="e-res"><small>gehaeuse-katalog.example</small><b>Gehäuse aus Aluminium: Übersicht</b><span>Standardgrößen für Elektronik und Steuerungen.</span></div></div>`;
-  const ads = `<div class="e-ads" lang="es"><div class="e-ad"><img src="/assets/agency/housing.jpg" alt="" loading="lazy"><p><small>Anuncio</small><b>Carcasas de aluminio a medida</b><span>Muestra en 10 días</span></p></div>
-<div class="e-win e-page"><small>hanlow.example/es</small><b>Su carcasa, según su plano.</b><ul><li>Desde 100 unidades</li><li>Entrega en toda España</li><li>Atención en español</li></ul><i class="e-btn">Pedir una muestra</i></div></div>`;
+  const search = `<div class="e-win e-search" lang="de"><p class="e-q"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>chinesisch lernen in taipeh sprachschule</p>
+<div class="e-ai"><small>KI-Antwort</small><p>Für kurze Aufenthalte ab zwei Wochen kommen Schulen wie <b>Lantern Hill</b> infrage. Dort lernen höchstens acht Personen in einer Gruppe.</p></div>
+<div class="e-res on"><small>lanternhill.example › de › sprachkurs</small><b>Chinesisch lernen in Taipeh, ab zwei Wochen</b><span>Kleine Gruppen, Unterricht am Vormittag, Hilfe bei der Unterkunft. Beratung auf Deutsch.</span></div>
+<div class="e-res"><small>sprachreisen-katalog.example</small><b>Sprachreisen nach Asien: Übersicht</b><span>Kurse und Termine verschiedener Anbieter.</span></div></div>`;
+  const ads = `<div class="e-ads" lang="es"><div class="e-ad"><img src="/assets/agency/taipei.jpg" alt="" loading="lazy"><p><small>Anuncio</small><b>Aprende chino en Taipéi</b><span>Cursos desde dos semanas</span></p></div>
+<div class="e-win e-page"><small>lanternhill.example/es</small><b>Tu verano en chino.</b><ul><li>Grupos de 8 personas</li><li>Clases por la mañana</li><li>Te respondemos en español</li></ul><i class="e-btn">Reservar una clase de prueba</i></div></div>`;
   const day = `<div class="e-win e-day"><p class="e-top"><b>${n.day[0]}</b></p><p class="e-sub">${n.day[1]}</p><ol>${n.day[2].map(([a, b]) => `<li><time>${a}</time><span>${b}</span></li>`).join('')}</ol></div>`;
-  return [list, profile, mail, search, ads, day].map((h, i) => `<figure class="ex ex${i + 1}">${h}<figcaption>${n.cap[i]} <span>${n.ex}</span></figcaption></figure>`);
+  return [page, plan, mail, search, ads, day].map((h, i) => `<figure class="ex ex${i + 1}">${h}<figcaption>${n.cap[i]} <span>${n.ex}</span></figcaption></figure>`);
 }

@@ -6,6 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { figure } from './agency-figures.js';
 
+// Shown on Insights and under the articles. The other two are about selling to companies: they stay online for search engines only (30 Dec 2026).
+export const LISTED = ['why-local-languages-matter', 'business-culture-across-europe'];
 export const GUIDES = ['linkedin-or-trade-fairs', 'business-culture-across-europe', 'why-local-languages-matter', 'find-b2b-customers-in-europe'];
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inline = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');

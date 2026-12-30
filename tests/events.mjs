@@ -24,7 +24,7 @@ const two = await Promise.all(['p1@b.co', 'p2@b.co', 'p3@b.co'].map((e) => seat(
 forget(); ok('unknown event', (await seat('z@b.co', { event: '00000000-0000-4000-8000-000000000009' })).s === 404); ok('event with own link takes no seats', (await seat('z@b.co', { event: l[1].id })).s === 404);
 const hid = (await (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook('a') } })).json()).events; ok('hidden event takes no seats', (await seat('z@b.co', { event: hid.find((e) => e.title_en === 'Hidden').id })).s === 404); ok('past event takes no seats', (await seat('z@b.co', { event: hid.find((e) => e.title_en === 'Old').id })).s === 404);
 ok('two seats, no spam', hid.find((e) => e.id === E).people.length === 2 && !JSON.stringify(hid).includes('spam@'));
-forget(); const T = { lang: 'en', name: 'Lin', company: 'Training Co', email: 'lin@test.local', topic: 'linkedin', people: '8', place: 'Taichung', speak: 'zh', extra: 'Posts' };
+forget(); const T = { lang: 'en', name: 'Lin', company: 'Training Co', email: 'lin@test.local', topic: 'social', people: '8', place: 'Taichung', speak: 'zh', extra: 'Posts' };
 ok('training', (await post('/api/training', T)).s === 200); await new Promise((r) => setTimeout(r, 500)); ok('admin told', mails().at(-1).includes('New training request: Training Co'));
 for (const [k, d] of Object.entries({ 'no company': { company: '' }, 'bad topic': { topic: 'constructor' }, 'bad language': { speak: 'xx' }, 'too long': { extra: 'x'.repeat(2001) }, 'list as name': { name: ['a'] } })) ok(k, (await post('/api/training', { ...T, ...d })).s === 400);
 for (let i = 0; i < 4; i += 1) await post('/api/training', T); ok('sixth in an hour refused', (await post('/api/training', T)).s === 429);
