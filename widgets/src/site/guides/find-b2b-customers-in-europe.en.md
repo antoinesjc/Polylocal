@@ -87,4 +87,4 @@ The names in your list are personal data under European law. Note where each con
 None of this is complicated in theory. It’s slow, it’s full of details, and across borders it comes with extra friction that most sales advice doesn’t account for: language, the way decisions are made, and the fact that trust often has to be built in person before it can be built by email.
 
 If you’d rather not spend the next six months learning this the hard way, talk to us. We can build the list with you and check every contact on it.
-[See our buyer lists service](/services/buyer-lists)
+[See our services](/services)

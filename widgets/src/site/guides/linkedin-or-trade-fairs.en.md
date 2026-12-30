@@ -103,7 +103,7 @@ Together, these elements form your first impression in Europe.
 For many companies, the problem is not that they do nothing. It is that they don’t do it to the standard European buyers expect.
 
 From your company page to the profiles of your team, we help you build a consistent and professional presence, so buyers trust you when they look you up and find it easier to start a conversation.
-[See our LinkedIn optimization service](/services/linkedin-optimization)
+[See our services](/services)
 
 # Conclusion: don’t choose, combine
 Trade fairs and LinkedIn follow two different logics. Fairs create short, intense contact. LinkedIn builds long, steady trust. The strategy that works is not to replace one with the other, but to use both.

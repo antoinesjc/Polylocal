@@ -8,14 +8,14 @@ export const JOIN = {
   en: {
     foot: ['Contact us', 'Work with us'], mail: 'Email', link: 'Please add a full link, for example linkedin.com/in/yourname.', one: 'Please choose at least one.',
     contact: {
-      seo: ['Contact us | Polylocal', 'Do you want to sell in Europe, or do you have a question about our work? Send us a message in English or Chinese and we reply by email.'],
-      h1: 'Contact us', lead: 'Tell us what you would like to do in Europe, or ask us anything about our work. We read every message and reply by email.', langs: 'You can write in English or Chinese.', direct: 'Prefer to write an email?',
-      company: 'Company', phone: 'Phone, LINE or WeChat', site: 'Website', message: 'How can we help?', send: 'Send message', done: 'Thank you, we have your message. We will reply by email.',
+      seo: ['Contact us | Polylocal', 'Do you want to reach learners in another country, or do you have a question about our work? Send us a message in English or Chinese and we reply by email.'],
+      h1: 'Contact us', lead: 'Tell us which learners you would like to reach, or ask us anything about our work. We read every message and reply by email.', langs: 'You can write in English or Chinese.', direct: 'Prefer to write an email?',
+      company: 'Company or organisation', phone: 'Phone, LINE or WeChat', site: 'Website', message: 'How can we help?', send: 'Send message', done: 'Thank you, we have your message. We will reply by email.',
     },
     work: {
       seo: ['Work with us: freelance marketers in Europe | Polylocal', 'We are looking for freelance marketers for every European market and language. Tell us what you do, and we contact you when a project fits.'],
-      h1: 'Work with us', lead: 'We help Asian companies sell in Europe. For that we need people who know their own market from the inside.', cta: 'Tell us about you', alt: 'Dotted map of Europe',
-      open: 'Our open position', job: 'Freelance marketers, for any European market and language', body: 'For each project we look for someone who speaks the customer’s language and knows how marketing works in that country.',
+      h1: 'Work with us', lead: 'We help education companies reach learners in Europe. For that we need people who know their own market from the inside.', cta: 'Tell us about you', alt: 'Dotted map of Europe',
+      open: 'Our open position', job: 'Freelance marketers, for any European market and language', body: 'For each project we look for someone who speaks the learners’ language and knows how marketing works in that country.',
       facts: [['Type', 'Freelance, project by project'], ['Markets', 'Any European country'], ['Languages', 'Any European language']],
       howT: 'How it works', how: [['You tell us about you', 'Fill in the short form below.'], ['We look at your profile', 'If it fits our work, we add you to our freelancer database.'], ['We contact you', 'When a project matches your market and skills, we write to you.']], note: 'This is not a permanent job, and we cannot promise projects in advance.',
       formT: 'Tell us about you', formP: 'Write in English or Chinese. Name the countries you know well, not every country you could work for.',
@@ -28,13 +28,13 @@ export const JOIN = {
   'zh-TW': {
     foot: ['聯絡我們', '加入我們'], mail: 'Email', link: '請填寫完整連結，例如 linkedin.com/in/yourname。', one: '請至少選擇一項。',
     contact: {
-      seo: ['聯絡我們 | Polylocal', '想把產品賣到歐洲，或對我們的服務有疑問？用中文或英文留言給我們，我們會以 Email 回覆。'],
-      h1: '聯絡我們', lead: '你想在歐洲做什麼？對我們的服務有什麼疑問？都歡迎告訴我們。每則訊息我們都會看，並以 Email 回覆。', langs: '可以用中文或英文書寫。', direct: '想直接寫信？',
-      company: '公司名稱', phone: '電話、LINE 或 WeChat', site: '公司網站', message: '我們可以怎麼幫你？', send: '送出訊息', done: '謝謝你，我們已收到訊息，會以 Email 回覆你。',
+      seo: ['聯絡我們 | Polylocal', '想接觸海外學習者，或對我們的服務有疑問？用中文或英文留言給我們，我們會以 Email 回覆。'],
+      h1: '聯絡我們', lead: '你想接觸哪裡的學習者？對我們的服務有什麼疑問？都歡迎告訴我們。每則訊息我們都會看，並以 Email 回覆。', langs: '可以用中文或英文書寫。', direct: '想直接寫信？',
+      company: '公司或單位名稱', phone: '電話、LINE 或 WeChat', site: '網站', message: '我們可以怎麼幫你？', send: '送出訊息', done: '謝謝你，我們已收到訊息，會以 Email 回覆你。',
     },
     work: {
       seo: ['加入我們：徵求歐洲市場自由接案行銷人 | Polylocal', '我們徵求熟悉歐洲各國市場與語言的自由接案行銷人。告訴我們你的專長，有合適的專案時，我們會與你聯絡。'],
-      h1: '加入我們', lead: '我們協助亞洲企業把產品賣到歐洲，因此需要真正了解當地市場的人。', cta: '介紹你自己', alt: '歐洲點狀地圖',
+      h1: '加入我們', lead: '我們協助教育品牌接觸歐洲學習者，因此需要真正了解當地市場的人。', cta: '介紹你自己', alt: '歐洲點狀地圖',
       open: '目前職缺', job: '自由接案行銷人，\u200b歐洲市場與語言不限', body: '每個專案，我們都會尋找會說當地語言、也懂當地行銷的人。',
       facts: [['合作方式', '自由接案，依專案合作'], ['市場', '歐洲任一國家'], ['語言', '任一歐洲語言']],
       howT: '合作流程', how: [['介紹你自己', '填寫下方的簡短表單。'], ['我們看你的資料', '如果符合需求，我們會把你加入自由工作者名單。'], ['我們與你聯絡', '有符合你的市場與專長的專案時，我們會寫信給你。']], note: '這不是正職工作，我們也無法事先保證一定會有專案。',
@@ -48,13 +48,13 @@ export const JOIN = {
   'zh-CN': {
     foot: ['联系我们', '加入我们'], mail: '邮箱', link: '请填写完整链接，例如 linkedin.com/in/yourname。', one: '请至少选择一项。',
     contact: {
-      seo: ['联系我们 | Polylocal', '想把产品卖到欧洲，或对我们的服务有疑问？用中文或英语给我们留言，我们会通过邮件回复。'],
-      h1: '联系我们', lead: '你想在欧洲做什么？对我们的服务有什么疑问？都欢迎告诉我们。每条留言我们都会看，并通过邮件回复。', langs: '可以用中文或英语书写。', direct: '想直接发邮件？',
-      company: '公司名称', phone: '电话、微信或 LINE', site: '公司网站', message: '我们可以怎么帮你？', send: '发送留言', done: '谢谢你，我们已收到留言，会通过邮件回复你。',
+      seo: ['联系我们 | Polylocal', '想接触海外学习者，或对我们的服务有疑问？用中文或英语给我们留言，我们会通过邮件回复。'],
+      h1: '联系我们', lead: '你想接触哪里的学习者？对我们的服务有什么疑问？都欢迎告诉我们。每条留言我们都会看，并通过邮件回复。', langs: '可以用中文或英语书写。', direct: '想直接发邮件？',
+      company: '公司或单位名称', phone: '电话、微信或 LINE', site: '网站', message: '我们可以怎么帮你？', send: '发送留言', done: '谢谢你，我们已收到留言，会通过邮件回复你。',
     },
     work: {
       seo: ['加入我们：招募欧洲市场自由职业营销人 | Polylocal', '我们招募熟悉欧洲各国市场和语言的自由职业营销人。告诉我们你的专长，有合适的项目时，我们会与你联系。'],
-      h1: '加入我们', lead: '我们帮助亚洲企业把产品卖到欧洲，因此需要真正了解当地市场的人。', cta: '介绍你自己', alt: '欧洲点状地图',
+      h1: '加入我们', lead: '我们帮助教育品牌接触欧洲学习者，因此需要真正了解当地市场的人。', cta: '介绍你自己', alt: '欧洲点状地图',
       open: '目前职位', job: '自由职业营销人，\u200b欧洲市场和语言不限', body: '每个项目，我们都会寻找会说当地语言、也懂当地营销的人。',
       facts: [['合作方式', '自由职业，按项目合作'], ['市场', '欧洲任一国家'], ['语言', '任一欧洲语言']],
       howT: '合作流程', how: [['介绍你自己', '填写下方的简短表单。'], ['我们看你的资料', '如果符合需求，我们会把你加入自由职业者名单。'], ['我们与你联系', '有符合你的市场和专长的项目时，我们会给你发邮件。']], note: '这不是全职工作，我们也无法事先保证一定会有项目。',

@@ -2,7 +2,7 @@
 // Added by hand, with one click from a request or an event sign-up, by the contact form, or suggested by the agent (worker/agent.js).
 // Nothing here sends an email. The admin copies an approved text, sends it from his own mailbox, and says so with "I sent it".
 import { now, uid, Refuse, text, id, one, date, count, mail, sha } from './lib.js';
-import { TOPICS } from './events.js';
+import { topicName } from './events.js';
 
 const STATES = ['new', 'contacted', 'talking', 'proposal', 'won', 'lost'];
 export const TYPES = ['first', 'follow', 'audit', 'proposal'], WRITE = ['en', 'tw', 'cn'];
@@ -68,7 +68,7 @@ export const noFirst = (l, acts) => inChina(l) && !wrote(l, acts);
 // ---------- coming in from the website ----------
 const FROM = {
   async audit(db, i) { const a = must(await db.prepare('SELECT * FROM audits WHERE id=?').bind(i).first()); return { company: a.company, name: a.name, email: a.email, contact: a.contact, country: a.country, website: a.website, lang: a.lang, source: 'Free market audit', need: a.product }; },
-  async training(db, i) { const a = must(await db.prepare('SELECT * FROM trainings WHERE id=?').bind(i).first()); return { company: a.company, name: a.name, email: a.email, country: a.country, lang: a.lang, source: 'Training request', need: [TOPICS[a.topic] || a.topic, a.extra].filter(Boolean).join('. ') }; },
+  async training(db, i) { const a = must(await db.prepare('SELECT * FROM trainings WHERE id=?').bind(i).first()); return { company: a.company, name: a.name, email: a.email, country: a.country, lang: a.lang, source: 'Training request', need: [topicName(a.topic), a.extra].filter(Boolean).join('. ') }; },
   async seat(db, i) { const a = must(await db.prepare('SELECT s.*,e.title_en,e.title_tw,e.title_cn FROM seats s JOIN events e ON e.id=s.event_id WHERE s.id=?').bind(i).first()); return { company: a.company || a.name, name: a.name, email: a.email, lang: a.lang, source: `Event: ${a.title_en || a.title_tw || a.title_cn}` }; },
 };
 const LG = { en: 'en', tw: 'tw', cn: 'cn', 'zh-TW': 'tw', 'zh-CN': 'cn' };

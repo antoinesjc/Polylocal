@@ -1,5 +1,5 @@
-// Illustrations of the five services (homepage). Plain SVG, no text except the "you" label.
-// The clay dot is the buyer in every picture.
+// Illustrations of the six services (homepage). Plain SVG, no text except the "you" label.
+// The clay dot is the student or parent in every picture.
 const INK = '#17222A'; const CLAY = '#B57A72'; const SKY = '#81AEC4'; const DEEP = '#3E6C82'; const PALE = '#DCE9F0'; const GREY = '#C3D0D7';
 const bar = (x, y, w, fill = GREY, h = 9) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}"/>`;
 const box = (x, y, w, h, fill = '#fff', r = 10) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
@@ -7,13 +7,13 @@ const buyer = (x, y, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${CL
 const tick = (x, y, c = '#fff', w = 3.5) => `<path d="M${x - 6} ${y}l4.5 5 8-9.5" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const svg = (body) => `<svg viewBox="0 0 480 280" aria-hidden="true">${body}</svg>`;
 
-// A list of companies; the right buyer stands out.
-const list = () => {
-  const row = (y, a, b, c) => `<circle cx="112" cy="${y}" r="11" fill="${GREY}"/>${bar(138, y - 4, a)}${bar(258, y - 4, b, PALE)}${bar(342, y - 4, c, PALE)}`;
-  return svg(`${box(80, 26, 320, 254)}${row(56, 84, 56, 34)}${row(96, 64, 62, 34)}${row(196, 92, 48, 34)}${row(236, 70, 60, 34)}
-    <g class="m-pick">${box(52, 118, 376, 56, INK, 12)}${buyer(86, 146)}${bar(116, 141, 104, '#fff', 11)}${bar(244, 141, 76, SKY, 11)}<g class="m-pop"><circle cx="394" cy="146" r="15" fill="${SKY}"/>${tick(394, 146, INK)}</g></g>`);
-};
-// A profile the buyer looks up: line by line it becomes complete.
+// A post on a phone: people react, and one of them (clay) writes.
+const social = () => svg(`<rect x="150" y="14" width="180" height="300" rx="22" fill="${INK}"/>${box(160, 26, 160, 280, '#fff', 14)}<circle cx="182" cy="48" r="10" fill="${DEEP}"/>${bar(200, 43, 74, INK, 10)}
+    <rect x="160" y="68" width="160" height="112" fill="${SKY}"/><path d="M160 180v-22l44-38 34 28 26-18 56 44v6z" fill="${DEEP}"/>
+    <g class="m-say1">${bar(176, 196, 116, INK, 9)}</g><g class="m-say2">${bar(176, 214, 128)}</g><g class="m-say3">${bar(176, 232, 92)}</g>
+    <g class="m-in1">${box(40, 78, 92, 52)}${buyer(66, 104, 13)}${bar(88, 99, 30, INK, 9)}</g>
+    <g class="m-pop"><circle cx="376" cy="112" r="32" fill="${CLAY}"/><path d="M376 128c-22-14-20-30-9-30 5 0 8 4 9 7 1-3 4-7 9-7 11 0 13 16-9 30z" fill="#fff"/></g>`);
+// A page a family reads before they decide: line by line it becomes complete.
 const profile = () => svg(`${box(96, 24, 288, 236)}<path d="M96 34a10 10 0 0 1 10-10h268a10 10 0 0 1 10 10v54H96z" fill="${SKY}"/><rect x="118" y="60" width="62" height="62" rx="12" fill="${INK}" stroke="#fff" stroke-width="5"/>${bar(196, 104, 118, INK, 12)}
     ${[[150, 150], [184, 118], [218, 134]].map(([y, w], i) => `<g class="m-say${i + 1}"><circle cx="134" cy="${y}" r="12" fill="${DEEP}"/>${tick(134, y, '#fff', 3)}${bar(158, y - 5, w, DEEP, 10)}</g>`).join('')}
     <g class="m-pop"><circle cx="392" cy="196" r="34" fill="#fff" stroke="${INK}" stroke-width="7"/><path d="M417 221l24 24" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${buyer(392, 196, 17)}</g>`);
@@ -45,4 +45,4 @@ const train = () => svg(`<path d="M176 196l-26 62M304 196l26 62" stroke="${INK}"
     <g class="m-say1">${bar(156, 62, 118, INK, 11)}</g><g class="m-say2">${bar(156, 92, 160, DEEP, 10)}${bar(156, 112, 132, SKY, 10)}</g><g class="m-say3"><path d="M158 172l44-24 40 14 62-32" fill="none" stroke="${CLAY}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
     ${buyer(392, 92, 24)}<path d="M350 196a42 42 0 0 1 84 0v14h-84z" fill="${CLAY}"/>
     ${[64, 148, 232, 316].map((x, i) => `<circle cx="${x}" cy="226" r="19" fill="${[DEEP, INK, DEEP, INK][i]}"/><path d="M${x - 32} 280a32 32 0 0 1 64 0z" fill="${[DEEP, INK, DEEP, INK][i]}"/>`).join('')}`);
-export const serviceArt = (label) => [list(), profile(), mail(), search(label), ads(), train()];
+export const serviceArt = (label) => [profile(), social(), mail(), search(label), ads(), train()];

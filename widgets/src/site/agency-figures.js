@@ -2,12 +2,20 @@
 // Figures with numbers show only numbers that have a source in the article; the others say that they are an illustration.
 // Behaviour: agency-figures-client.js. Without JavaScript, or with reduced motion, the finished picture is shown.
 import EU from './dot-europe.js';
+import C from './dot-countries.js';
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const box = (name, title, body, note) => `<figure class="fig f-${name}" data-fig="${name}"><p class="fig-t">${esc(title)}</p>${body}${note ? `<figcaption>${esc(note)}</figcaption>` : ''}</figure>`;
 const T = {
   en: {
     note: 'Illustration, not measured data.',
+    reach: ['How many people in Taiwan each platform reaches', { YouTube: 19.1, Facebook: 17.1, Instagram: 12.6, Threads: 8.95 }, 'Millions of people that ads can reach. Source: DataReportal, November 2026.'],
+    worry: ['Parents who fear their child is falling behind', ['Nearly 8 in 10', 'The others'], 'Taiwan, parents of children under 12. Source: Child Welfare League Foundation, 2025.'],
+    demand: ['Teenagers and Mandarin in the United Kingdom', [[37, 'might be interested, if it were offered'], [5, 'can take it at their school']], 'One dot is one teenager in a hundred. Source: British Council, 2025.'],
+    leak: ['Many begin, few go on', [['GCSE 2012', 3042], ['GCSE 2023', 7854], ['A-level 2012', 3425], ['A-level 2023', 1643]], 'Exam entries in Mandarin. Source: British Council, 2025.'],
+    year: ['The education year 2027', ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], ['Holidays in Taiwan', 'Summer holidays in Europe', 'Book fairs'], ['Taiwan', 'Europe', 'Fairs'], 'One dot is one week. In Europe the exact weeks depend on the country. Fairs: Taipei, Bologna, Frankfurt.'],
+    ages: ['When a child can agree alone', { a13: ['13', 'Nine countries, from Portugal to Finland'], a14: ['14', 'Italy, Spain, Austria and three more'], a15: ['15', 'France, Greece, Czech Republic'], a16: ['16', 'Germany, Poland, the Netherlands and seven more'] }, 'Age of consent for personal data. Source: GDPRLocal, October 2026.'],
+    prices: ['Where book prices are fixed', ['Fixed prices', 'Other countries'], 'Eleven EU countries. Source: Cambridge Judge Business School, 2024.'],
     time: ['How visible you are to buyers', 'Trade fair', 'LinkedIn', ['Before', 'The fair', 'Weeks later', 'Months later']],
     sixty: ['When a buyer first contacts a supplier', 'Starts looking', 'First contact, at about 60%', 'Decides', 'Source: 6sense, 2025. Buyers in Europe, the Middle East and Africa.'],
     groups: ['Seven ways of doing business', { nordic: ['Nordic', 'Consensus, high trust'], germanic: ['Germanic and Benelux', 'Process, rules, quality'], french: ['France', 'Formality and debate'], south: ['Mediterranean', 'Relationships first'], central: ['Central Europe', 'Hierarchical but pragmatic'], east: ['Eastern and south-eastern', 'Formal processes'], baltic: ['Baltic', 'Digital and fast'] }, 'Choose a region to see where it is.'],
@@ -19,6 +27,13 @@ const T = {
   },
   'zh-TW': {
     note: '示意圖，非實際測量數據。',
+    reach: ['各平台在台灣能觸及多少人', { YouTube: 19.1, Facebook: 17.1, Instagram: 12.6, Threads: 8.95 }, '廣告可觸及人數，單位：百萬。資料來源：DataReportal，2026 年 11 月。'],
+    worry: ['擔心孩子落後的家長', ['將近八成', '其他家長'], '台灣，孩子未滿 12 歲的家長。資料來源：兒童福利聯盟，2025 年。'],
+    demand: ['英國青少年與中文', [[37, '如果學校有開課，可能有興趣'], [5, '在學校能修到中文課']], '每一點代表一百位青少年中的一位。資料來源：英國文化協會，2025 年。'],
+    leak: ['開始的人多，繼續的人少', [['GCSE 2012', 3042], ['GCSE 2023', 7854], ['A-level 2012', 3425], ['A-level 2023', 1643]], '中文科報考人次。資料來源：英國文化協會，2025 年。'],
+    year: ['2027 教育行銷年', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['台灣寒暑假', '歐洲暑假', '書展'], ['台灣', '歐洲', '書展'], '每一點代表一週。歐洲的確切日期依國家而定。書展：台北、波隆那、法蘭克福。'],
+    ages: ['孩子幾歲可以自己同意', { a13: ['13 歲', '葡萄牙、芬蘭等九國'], a14: ['14 歲', '義大利、西班牙、奧地利等六國'], a15: ['15 歲', '法國、希臘、捷克'], a16: ['16 歲', '德國、波蘭、荷蘭等十國'] }, '個人資料的同意年齡。資料來源：GDPRLocal，2026 年 10 月。'],
+    prices: ['哪些國家的書籍定價固定', ['固定定價', '其他國家'], '歐盟十一國。資料來源：劍橋大學 Judge 商學院，2024 年。'],
     time: ['買家看得見你的程度', '商展', 'LinkedIn', ['展前', '展期', '數週後', '數月後']],
     sixty: ['買家什麼時候第一次聯絡供應商', '開始尋找', '首次聯絡，約在六成', '做出決定', '資料來源：6sense，2025 年。歐洲、中東與非洲買家。'],
     groups: ['七種做生意的方式', { nordic: ['北歐', '共識決策、高度信任'], germanic: ['德語區與比荷盧', '流程、規範、品質'], french: ['法國', '正式、重視辯證'], south: ['南歐與地中海', '關係優先'], central: ['中歐', '有階層但務實'], east: ['東歐與東南歐', '流程正式'], baltic: ['波羅的海國家', '數位化、速度快'] }, '點選區域，查看所在位置。'],
@@ -30,6 +45,13 @@ const T = {
   },
   'zh-CN': {
     note: '示意图，非实际测量数据。',
+    reach: ['各平台在台湾能触达多少人', { YouTube: 19.1, Facebook: 17.1, Instagram: 12.6, Threads: 8.95 }, '广告可触达人数，单位：百万。资料来源：DataReportal，2026 年 11 月。'],
+    worry: ['担心孩子落后的家长', ['将近八成', '其他家长'], '孩子未满 12 岁的家长。资料来源：儿童福利联盟，2025 年。'],
+    demand: ['英国青少年与中文', [[37, '如果学校开课，可能有兴趣'], [5, '在学校能选到中文课']], '每一点代表一百位青少年中的一位。资料来源：英国文化教育协会，2025 年。'],
+    leak: ['开始的人多，继续的人少', [['GCSE 2012', 3042], ['GCSE 2023', 7854], ['A-level 2012', 3425], ['A-level 2023', 1643]], '中文科报考人次。资料来源：英国文化教育协会，2025 年。'],
+    year: ['2027 教育营销年', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['台湾寒暑假', '欧洲暑假', '书展'], ['台湾', '欧洲', '书展'], '每一点代表一周。欧洲的确切日期因国家而异。书展：台北、博洛尼亚、法兰克福。'],
+    ages: ['孩子几岁可以自己同意', { a13: ['13 岁', '葡萄牙、芬兰等九国'], a14: ['14 岁', '意大利、西班牙、奥地利等六国'], a15: ['15 岁', '法国、希腊、捷克'], a16: ['16 岁', '德国、波兰、荷兰等十国'] }, '个人数据的同意年龄。资料来源：GDPRLocal，2026 年 10 月。'],
+    prices: ['哪些国家的图书定价固定', ['固定定价', '其他国家'], '欧盟十一国。资料来源：剑桥大学 Judge 商学院，2024 年。'],
     time: ['买家看得见你的程度', '展会', 'LinkedIn', ['展前', '展期', '数周后', '数月后']],
     sixty: ['买家什么时候第一次联系供应商', '开始寻找', '首次联系，约在六成', '做出决定', '资料来源：6sense，2025 年。欧洲、中东与非洲买家。'],
     groups: ['七种做生意的方式', { nordic: ['北欧', '共识决策、高度信任'], germanic: ['德语区与比荷卢', '流程、规范、质量'], french: ['法国', '正式、重视辩证'], south: ['南欧与地中海', '关系优先'], central: ['中欧', '有层级但务实'], east: ['东欧与东南欧', '流程正式'], baltic: ['波罗的海国家', '数字化、速度快'] }, '点选区域，查看所在位置。'],
@@ -79,6 +101,31 @@ export function figure(name, lang) {
     const who = (i) => (i === 2 ? 'sky' : i === 8 ? 'clay' : '');
     let s = ''; for (let i = 0; i < 11; i += 1) { const x = 28 + i * 54.4; s += `<g class="man ${who(i)}" style="--d:${(i * 0.12).toFixed(2)}s"><circle cx="${x}" cy="22" r="13"/><path d="M${x - 21} 76v-12a21 21 0 0 1 42 0v12z"/></g>`; }
     return box(name, f[0], `<svg viewBox="0 0 600 82" aria-hidden="true">${s}</svg>${key([['sky', f[1][0]], ['clay', f[1][1]], ['grey', f[1][2]]])}`, f[2]);
+  }
+  if (name === 'reach' || name === 'leak') {
+    const rows = name === 'reach' ? Object.entries(f[1]) : f[1], max = name === 'reach' ? 20 : 8000;
+    return box(name, f[0], `<dl class="fig-bars">${rows.map(([l, v], i) => { const n = Math.round(v / max * 32); let s = ''; for (let k = 0; k < 32; k += 1) s += dot(6 + k * 12, 8, k === n - 1 ? 5.4 : 3.6, k < n ? `p ${name === 'leak' && i > 1 ? 'clay' : 'sky'}` : 'q', k < n ? 0.12 * i + k * 0.045 : undefined); return `<div><dt>${esc(l)}</dt><dd><svg viewBox="0 0 384 16" aria-hidden="true">${s}</svg><b>${v > 999 ? v.toLocaleString('en') : v}</b></dd></div>`; }).join('')}</dl>`, f[2]);
+  }
+  if (name === 'worry') {
+    let s = ''; for (let i = 0; i < 10; i += 1) { const x = 30 + i * 60; s += `<g class="man ${i < 8 ? 'clay' : ''}" style="--d:${(i * 0.12).toFixed(2)}s"><circle cx="${x}" cy="22" r="13"/><path d="M${x - 21} 76v-12a21 21 0 0 1 42 0v12z"/></g>`; }
+    return box(name, f[0], `<svg viewBox="0 0 600 82" aria-hidden="true">${s}</svg>${key([['clay', f[1][0]], ['grey', f[1][1]]])}`, f[2]);
+  }
+  if (name === 'demand') {
+    return box(name, f[0], `<div class="fig-two">${f[1].map(([v, l], g) => { let s = ''; for (let i = 0; i < 100; i += 1) { const c = i % 20, r = Math.floor(i / 20), n = c * 5 + r; s += dot(12 + c * 19.8, 12 + r * 20, 7, n < v ? `p ${g ? 'sky' : 'clay'}` : 'q', n < v ? n * 0.035 + g * 0.8 : undefined); } return `<div><p><b>${v}%</b> ${esc(l)}</p><svg viewBox="0 0 400 104" aria-hidden="true">${s}</svg></div>`; }).join('')}</div>`, f[2]);
+  }
+  if (name === 'year') {
+    // 52 weeks of 2027. Taiwan: 21 Jan to 10 Feb, July and August. Europe: late May to September, somewhere in Europe. Fairs: 16 Feb, 5 Apr, 6 Oct.
+    const on = [(w) => (w >= 3 && w <= 5) || (w >= 26 && w <= 34), (w) => w >= 21 && w <= 37, (w) => [6, 13, 39].includes(w)], cls = ['clay', 'sky', 'white'];
+    const rows = on.map((t2, r) => { let s = ''; for (let w = 0; w < 52; w += 1) s += dot(8 + w * 11.45, 10, t2(w) ? (r === 2 ? 6.4 : 5) : 3, t2(w) ? `p ${cls[r]}` : 'q', t2(w) ? w * 0.05 : undefined); return `<div><span>${esc(f[3][r])}</span><svg viewBox="0 0 600 20" aria-hidden="true">${s}</svg></div>`; }).join('');
+    return box(name, f[0], `<div class="fig-year">${rows}<div class="mo" aria-hidden="true"><span></span><p>${f[1].map((m) => `<i>${m}</i>`).join('')}</p></div></div>${key([['clay', f[2][0]], ['sky', f[2][1]], ['white', f[2][2]]])}`, f[4]);
+  }
+  if (name === 'ages') {
+    const G = { a13: 'be dk ee fi lv mt pt se gb', a14: 'at bg cy it lt es', a15: 'cz fr gr', a16: 'hr de hu ie lu nl pl ro sk si' }, keys = Object.keys(G);
+    return box(name, f[0], `<div class="fig-map"><svg viewBox="0 0 ${C.width} ${C.height}" aria-hidden="true"><path class="land" d="${C.dots.land}"/>${keys.map((k) => `<path class="g" data-g="${k}" d="${G[k].split(' ').map((c) => C.dots[c]).join('')}"/>`).join('')}</svg><div class="fig-list">${keys.map((k, i) => `<button type="button" data-g="${k}" aria-pressed="${i ? 'false' : 'true'}"><b>${esc(f[1][k][0])}</b><span>${esc(f[1][k][1])}</span></button>`).join('')}</div></div>`, f[2]);
+  }
+  if (name === 'prices') {
+    const fixed = 'at be hr fr de gr it nl pt si es'.split(' ');
+    return box(name, f[0], `<div class="fig-fix"><svg viewBox="0 0 ${C.width} ${C.height}" aria-hidden="true"><path class="land" d="${C.dots.land}${Object.keys(C.dots).filter((c) => c !== 'land' && !fixed.includes(c)).map((c) => C.dots[c]).join('')}"/>${fixed.map((c, i) => `<path class="p" style="--d:${(i * 0.18).toFixed(2)}s" d="${C.dots[c]}"/>`).join('')}</svg></div>${key([['clay', f[1][0]], ['grey', f[1][1]]])}`, f[2]);
   }
   throw new Error(`no figure ${name}`);
 }

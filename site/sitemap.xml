@@ -10,12 +10,12 @@
   <url><loc>https://polylocal.eu/services</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/services</loc></url>
   <url><loc>https://polylocal.eu/zh_CN/services</loc></url>
-  <url><loc>https://polylocal.eu/services/buyer-lists</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/services/buyer-lists</loc></url>
-  <url><loc>https://polylocal.eu/zh_CN/services/buyer-lists</loc></url>
-  <url><loc>https://polylocal.eu/services/linkedin-optimization</loc></url>
-  <url><loc>https://polylocal.eu/zh_TW/services/linkedin-optimization</loc></url>
-  <url><loc>https://polylocal.eu/zh_CN/services/linkedin-optimization</loc></url>
+  <url><loc>https://polylocal.eu/services/local-websites</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/local-websites</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/local-websites</loc></url>
+  <url><loc>https://polylocal.eu/services/social-media</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/services/social-media</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/services/social-media</loc></url>
   <url><loc>https://polylocal.eu/services/email-marketing</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/services/email-marketing</loc></url>
   <url><loc>https://polylocal.eu/zh_CN/services/email-marketing</loc></url>
@@ -58,6 +58,19 @@
   <url><loc>https://polylocal.eu/insight</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/insight</loc></url>
   <url><loc>https://polylocal.eu/zh_CN/insight</loc></url>
+  <url><loc>https://polylocal.eu/insight/chinese-learners-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/chinese-learners-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/chinese-learners-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/insight/education-marketing-taiwan</loc></url>
+  <url><loc>https://polylocal.eu/insight/education-marketing-calendar</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/education-marketing-calendar</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/education-marketing-calendar</loc></url>
+  <url><loc>https://polylocal.eu/insight/sell-educational-books-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/sell-educational-books-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/sell-educational-books-in-europe</loc></url>
+  <url><loc>https://polylocal.eu/insight/marketing-learning-apps-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_TW/insight/marketing-learning-apps-europe</loc></url>
+  <url><loc>https://polylocal.eu/zh_CN/insight/marketing-learning-apps-europe</loc></url>
   <url><loc>https://polylocal.eu/insight/linkedin-or-trade-fairs</loc></url>
   <url><loc>https://polylocal.eu/zh_TW/insight/linkedin-or-trade-fairs</loc></url>
   <url><loc>https://polylocal.eu/zh_CN/insight/linkedin-or-trade-fairs</loc></url>

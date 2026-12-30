@@ -8,7 +8,7 @@ const mails = () => readFileSync(LOG, 'utf8').split('\n').filter((x) => x.includ
 const enter = async (j, email) => { await post('/api/portal/login', { email }, {}, j); await new Promise((r) => setTimeout(r, 700)); return post('/api/portal/verify', { code: mails().at(-1).match(/(\d{6})/)[1] }, {}, j); };
 const state = async (j) => (await fetch(`${B}/api/portal/state`, { headers: { cookie: cook(j) } })).json();
 const sql = (q) => execSync(`npx wrangler d1 execute polylocal-portal --local --persist-to /tmp/pstate --command "${q}"`, { stdio: 'pipe' }).toString();
-const good = { lang: 'zh-TW', page: '/zh_TW/contactus', name: 'Lin', company: 'Test <b>Co</b>\n Ltd', email: 'Lin@Test.local', product: 'Pumps\nand valves', website: 'test.example', selling: 'none', markets: ['de', 'fr', 'de'], buyers: ['makers'], rivals: '', goal: 'first', services: ['seo', 'email'], budget: 'b', start: 'soon', call: 'zh', contact: 'LINE lin', extra: '' };
+const good = { lang: 'zh-TW', page: '/zh_TW/contactus', name: 'Lin', company: 'Test <b>Co</b>\n Ltd', email: 'Lin@Test.local', product: 'Pumps\nand valves', website: 'test.example', selling: 'none', markets: ['de', 'fr', 'de'], buyers: ['adults'], rivals: '', goal: 'begin', services: ['seo', 'email'], budget: 'b', start: 'soon', call: 'zh', contact: 'LINE lin', extra: '' };
 ok('good request', (await post('/api/audit', good)).s === 200); await new Promise((r) => setTimeout(r, 600));
 ok('admin gets an email', mails().some((m) => m.includes('admin@test.local') && m.includes('New market audit request: Test <b>Co</b> Ltd')), mails().at(-1));
 ok('other site refused', (await post('/api/audit', good, { origin: 'https://evil.example' })).s === 403);

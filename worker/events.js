@@ -3,7 +3,8 @@ import { LANGS, now, uid, reply, Refuse, text, id, one, date, count, link, mail 
 import { CURS, REFUNDS, price, costs, ready, problem } from './tickets.js';
 
 export const TAG = { en: 'en', 'zh-TW': 'tw', 'zh-CN': 'cn' };
-export const TOPICS = { found: 'SEO and AI search', linkedin: 'LinkedIn for export sales teams', email: 'Newsletters and email marketing', buyers: 'Understanding European buyers', own: 'Something else' };
+export const TOPICS = { found: 'SEO and AI search', social: 'Social media for education', email: 'Newsletters and email marketing', families: 'Understanding learners and parents abroad', own: 'Something else' };
+export const topicName = (x) => TOPICS[x] || { linkedin: 'LinkedIn for export sales teams', buyers: 'Understanding European buyers' }[x] || x; // the last two were offered until 30 Dec 2026
 export const SPEAK = { zh: 'Mandarin', en: 'English', both: 'Mandarin and English' };
 const TALK = [...Object.keys(SPEAK), 'es']; // the language of an event; trainings are not given in Spanish
 const PER_HOUR = 5, ALERTS_PER_DAY = 40;
@@ -79,7 +80,7 @@ export const training = (request, env, ctx, url, send) => safely(async () => {
   const db = env.PORTAL, r = [uid(), now(), Object.hasOwn(TAG, d.lang) ? TAG[d.lang] : 'en', request.cf?.country || '', line(d.name, 120, true), line(d.company, 160, true), mail(d.email), one(d.topic, Object.keys(TOPICS)), line(d.people, 60), line(d.place, 160), d.speak ? one(d.speak, Object.keys(SPEAK)) : '', text(d.extra, 2000)];
   if (await slow(db, request)) throw new Refuse('slow_down', 429);
   await db.prepare('INSERT INTO trainings (id,created,lang,country,name,company,email,topic,people,place,speak,extra) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(...r).run();
-  tell(env, ctx, url, send, `New training request: ${r[5]}`, [`${r[4]} from ${r[5]} asked about a training.`, `Topic: ${TOPICS[r[7]]}`, 'All answers are in the portal, under Requests.']);
+  tell(env, ctx, url, send, `New training request: ${r[5]}`, [`${r[4]} from ${r[5]} asked about a training.`, `Topic: ${topicName(r[7])}`, 'All answers are in the portal, under Requests.']);
   return reply({ ok: true });
 });
 
@@ -103,7 +104,7 @@ export async function eventsState(db, env) {
   const [events, seats, trainings, orders] = (await db.batch([
     db.prepare('SELECT * FROM events ORDER BY date DESC LIMIT 200'), db.prepare('SELECT id,event_id,created,lang,name,company,email,ask FROM seats ORDER BY created LIMIT 5000'), db.prepare('SELECT * FROM trainings ORDER BY created DESC LIMIT 300'), db.prepare("SELECT id,event_id,name,email,amount,cur,state,paid FROM orders WHERE state IN ('paid','refunded') ORDER BY paid LIMIT 5000"),
   ])).map((r) => r.results);
-  return { tickets: problem(env), events: events.map((e) => ({ ...e, speak: e.talk || e.speak, people: seats.filter((s) => s.event_id === e.id), orders: orders.filter((o) => o.event_id === e.id) })), trainings: trainings.map((t) => ({ ...t, topic: TOPICS[t.topic] || t.topic, speak: SPEAK[t.speak] || '' })) };
+  return { tickets: problem(env), events: events.map((e) => ({ ...e, speak: e.talk || e.speak, people: seats.filter((s) => s.event_id === e.id), orders: orders.filter((o) => o.event_id === e.id) })), trainings: trainings.map((t) => ({ ...t, topic: topicName(t.topic), speak: SPEAK[t.speak] || '' })) };
 }
 const must = (row) => { if (!row) throw new Refuse('not_found', 404); return row; };
 const clock = (v) => { if (!v) return ''; if (typeof v !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw new Refuse('invalid'); return v; };
