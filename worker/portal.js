@@ -20,7 +20,7 @@ import { TICKETS } from './tickets.js';
 import { WEB, webState } from './web.js';
 
 const CODE_LIFE = 600, CODE_TRIES = 5;
-const SESSION = { admin: 86400, client: 14 * 86400, freelancer: 14 * 86400 };
+const SESSION = { admin: 7 * 86400, client: 14 * 86400, freelancer: 14 * 86400 };
 
 function sixDigits() { // no bias towards low numbers
   const a = new Uint32Array(1);
