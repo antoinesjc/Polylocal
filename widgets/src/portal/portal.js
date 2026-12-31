@@ -65,7 +65,7 @@
       S = j; if (after !== false && $('#dlg').open) $('#dlg').close(); if (/^task\.(save|delete)$/.test(action) && $('#tsk').open) $('#tsk').close(); if (action === 'report.delete') WS.rep = null; if (action === 'map.delete') { WS.mapId = ''; MM = null; } draw();
       if (action === 'draft.save') { LV.edit = null; LV.dirty = false; LV.ver = ''; }
       if ($('#side').open) { if (by(S.leads || [], LV.id)) loadPanel(); else { LV.dirty = false; $('#side').close(); } }
-      toast(action.indexOf('letter.') === 0 && j.warn ? 'Sending stopped. Nobody gets it twice: click “Continue sending” to go on.' : j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : done);
+      toast(action.indexOf('letter.') === 0 && j.warn ? 'Sending stopped. Nobody gets it twice: click “Continue sending” to go on.' : j.warn === 'no_login' ? 'Saved. No email was sent: this client has no active login yet.' : j.warn ? 'Saved, but the email could not be sent.' : typeof done === 'function' ? done() : done);
     }).catch(function (e) {
       if (e.status === 401) { S = null; V.step = 'email'; if ($('#dlg').open) $('#dlg').close(); if ($('#side').open) $('#side').close(); if ($('#tsk').open) $('#tsk').close(); draw(); return; }
       toast((L() === 'en' && ERR[e.code]) || T[L()].e[e.code] || T[L()].e.other);
@@ -364,12 +364,13 @@
         (have.length ? '<section><h2>Found (' + have.length + ')</h2>' + table(have, true) + '</section>' : '');
     },
     moves: function () {
-      var B = S.books, y = yr(), src = {}; B.rows.forEach(function (r) { src[r.account] = 1; }); if (!src[V.src]) V.src = '';
+      var B = S.books, y = yr(), src = {}, read1 = B.accounts.filter(function (a) { return a.kind === 'stripe' && a.on && a.good; }), fresh = V.fresh || {}; B.rows.forEach(function (r) { src[r.account] = 1; }); if (!src[V.src]) V.src = '';
       var xs = V.ids ? B.rows.filter(function (r) { return V.ids.indexOf(r.id) >= 0; }) : B.rows.filter(function (r) { return r.date.slice(0, 4) === y && (!V.src || r.account === V.src) && (!V.cat || (V.cat === 'none' ? !r.cat : r.cat === V.cat)); }), n = V.more === 'moves' ? xs.length : 100;
       return '<div class="intro row"><h1>Movements</h1><div class="acts">' + (V.ids ? '' : yearPick() + '<label class="mini">Account <select id="src">' + opts(Object.keys(src).sort().map(function (k) { return [k, k]; }), V.src, 'All') + '</select></label><label class="mini">Category <select id="cat">' + opts([['none', 'No category']].concat(CATS), V.cat, 'All') + '</select></label>') + (B.rows.length ? btn('data-year', 'Download ' + y + ' for the accountant', 'btn line') : '') + btn('data-dlg="money"', 'Add by hand', 'btn') + '</div></div>' +
+        (read1.length ? '<div class="row"><p class="nil">Stripe last read: ' + stamp(Math.min.apply(null, read1.map(function (a) { return a.good; }))) + '. Wise payments come from the statements you upload.</p>' + btn('data-sync', 'Refresh from Stripe', 'btn line') + '</div>' : '') +
         (V.ids ? '<p class="lead"><span>' + esc(V.note) + '</span>' + btn('data-all', 'Show all movements') + '</p>' : '') +
         (xs.length ? '<div class="scroll"><table><thead><tr><th>Date</th><th>What</th><th>Category</th><th class="n">Amount</th><th class="n">In euros</th><th>Document</th></tr></thead><tbody>' + xs.slice(0, n).map(function (r) {
-          return '<tr><td>' + day(r.date) + '</td><td class="wrap">' + btn('data-dlg="money" data-id="' + esc(r.id) + '"', r.who || r.what || catName(r.cat) || 'Payment') + '<small>' + esc([r.account, r.project ? projName(r.project) : '', r.who ? r.what : '', r.country].filter(Boolean).join(', ')) + '</small></td><td>' + (r.cat ? esc(catName(r.cat)) : tag('warn', 'Choose')) + '</td><td class="n">' + amt(r.amount, r.cur) + '</td><td class="n">' + (r.eur == null ? '' : amt(r.eur)) + '</td><td>' + (r.doc ? ext(r.doc, 'Open') : r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : '') + '</td></tr>';
+          return '<tr><td>' + day(r.date) + '</td><td class="wrap">' + btn('data-dlg="money" data-id="' + esc(r.id) + '"', r.who || r.what || catName(r.cat) || 'Payment') + (fresh[r.id] ? ' ' + tag('good', 'New') : '') + '<small>' + esc([r.account, r.project ? projName(r.project) : '', r.who ? r.what : '', r.country].filter(Boolean).join(', ')) + '</small></td><td>' + (r.cat ? esc(catName(r.cat)) : tag('warn', 'Choose')) + '</td><td class="n">' + amt(r.amount, r.cur) + '</td><td class="n">' + (r.eur == null ? '' : amt(r.eur)) + '</td><td>' + (r.doc ? ext(r.doc, 'Open') : r.nodoc === 2 ? 'Cannot be found' : r.nodoc ? 'Not needed' : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>' + (xs.length > n ? '<p>' + btn('data-more="moves"', 'Show all ' + xs.length) + '</p>' : '') : '<p class="nil">No movements here.</p>');
     },
     connect: function () {
@@ -478,7 +479,13 @@
     else if (s.leadof) act('lead.from', { from: s.leadof, id: s.id }, 'Added to your leads.');
     else if (s.talentset) { V.talent = s.talentset; draw(); }
     else if (s.toclient) act('lead.client', { id: s.toclient }, 'Client created. Add the market and the goal.').then(function () { var l = S && by(S.leads, s.toclient); if (l && l.client_id) { if ($('#side').open) $('#side').close(); V.client = l.client_id; goClient(); draw(true); } });
-    else if ('sync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('books.sync', {}, 'Stripe and Wise are up to date.').then(function () { b.disabled = false; b.textContent = 'Update now'; }); }
+    else if ('sync' in s) {
+      var label = b.textContent, had = {}; S.books.rows.forEach(function (r) { had[r.id] = 1; }); b.disabled = true; b.textContent = 'Reading…';
+      act('books.sync', {}, function () { // says what came in, and which accounts did not answer
+        var nw = S.books.rows.filter(function (r) { return !had[r.id]; }), bad = S.books.accounts.filter(function (a) { return a.on && a.error; }).map(function (a) { return a.name; }); V.fresh = {}; nw.forEach(function (r) { V.fresh[r.id] = 1; }); draw();
+        return (nw.length ? nw.length + (nw.length > 1 ? ' new movements.' : ' new movement.') : bad.length ? 'Nothing new in the other accounts.' : 'Up to date, nothing new.') + (bad.length ? ' Could not read ' + bad.join(', ') + '. See Connections.' : '');
+      }).then(function () { b.disabled = false; b.textContent = label; });
+    }
     else if ('gsync' in s) { b.disabled = true; b.textContent = 'Reading…'; act('web.sync', {}, 'Read from Google.').then(function () { V.web = null; if (V.tab === 'web') draw(); }); }
     else if ('year' in s) yearCsv();
     else if (s.as) { V.as = s.as; V.lang = by(S.clients, s.as).lang; V.tab = ''; draw(true); }
