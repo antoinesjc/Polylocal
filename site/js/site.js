@@ -76,4 +76,11 @@
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.removeAttribute('open'); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.removeAttribute('open'); });
   }
+
+  // Tells the visitor count once that a person is here, not a robot. Sends nothing about the person and stores nothing (worker/web.js).
+  var acts = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'], here = function (e) {
+    if (!e.isTrusted || navigator.webdriver) return; acts.forEach(function (n) { removeEventListener(n, here, true); });
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/here');
+  };
+  acts.forEach(function (n) { addEventListener(n, here, { capture: true, passive: true }); });
 })();

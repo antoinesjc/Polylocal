@@ -11,7 +11,7 @@ import { leadsAgent } from './agent.js';
 import { tidyLeads } from './leads.js';
 import { syncBooks } from './books.js';
 import { buy, ticket, hook } from './tickets.js';
-import { countVisit, syncWeb } from './web.js';
+import { countVisit, sawPerson, syncWeb } from './web.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -97,6 +97,7 @@ async function route(request, env, url, indexed, ctx) {
   if (p === '/googleb40fbdb08e4d23fe.html') return new Response('google-site-verification: googleb40fbdb08e4d23fe.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
   if (p.startsWith('/api/poster/') && request.method === 'GET') return showPoster(env, url);
   if (p === '/api/events' && request.method === 'GET') return listEvents(env, url);
+  if (p === '/api/here') { if (request.method === 'POST') ctx.waitUntil(sawPerson(request, env).catch(() => {})); return new Response(null, { status: 204 }); }
   if (p === '/api/stripe') return hook(request, env, ctx, url, send);
   if (p === '/api/ticket/state') return ticket(request, env, ctx, url, send);
   const form = { '/api/ticket': buy, '/api/audit': audit, '/api/reserve': reserve, '/api/training': training, '/api/contact': contact, '/api/freelance': freelance }[p];

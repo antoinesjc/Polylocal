@@ -17,6 +17,8 @@ ok('inside the website', v('/a', { referer: 'https://polylocal.eu/', 'sec-fetch-
 ok('sources', sourceName('www.google.com.tw') === 'Google' && sourceName('l.instagram.com') === 'Instagram' && sourceName('chatgpt.com') === 'ChatGPT' && sourceName('gemini.google.com') === 'Gemini' && sourceName('mail.google.com') === 'Email' && sourceName('t.co') === 'X' && sourceName('com.linkedin.android') === 'LinkedIn' && sourceName('www.founduz.com') === 'founduz.com' && sourceName('notgoogle.com') === 'notgoogle.com' && sourceName('') === 'Direct');
 ok('utm', v('/?utm_source=chatgpt.com').source === 'ChatGPT' && v('/?utm_source=linkedin').source === 'LinkedIn' && v('/?utm_source=<script>').source === 'Direct' && v('/?email=a@b.c').path === '/');
 
+ok('campaign', v('/?utm_source=LinkedIn&utm_campaign=January post').camp === 'January post' && v('/?utm_campaign=<b>').camp === '' && v('/?utm_source=QR code').source === 'QR code' && v('/?utm_campaign=講座').camp === '講座');
+ok('page with the link, without its question mark', v('/', { referer: 'https://www.founduz.com/events/a?email=x@y.z' }).ref === 'founduz.com/events/a' && v('/', { referer: 'https://www.google.com/' }).ref === '' && v('/a', { referer: 'https://polylocal.eu/b' }).ref === '');
 // ---- pretend Google
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); let sites = [], fail = false; const asked = [];
 const srv = createServer((q, a) => { let b = ''; q.on('data', (c) => { b += c; }).on('end', () => {
@@ -41,9 +43,12 @@ await enter('a', 'admin@test.local'); await enter('f', 'free@test.local');
 const open = (path, ua = UA, more = '') => execSync(`curl -s -o /dev/null -w "%{http_code} %header{set-cookie}" -A "${ua}" -H "sec-fetch-dest: document" -H "sec-fetch-mode: navigate" ${more} "${B}${path}"`).toString().trim();
 ok('no cookie on a page', open('/', UA, '-H "referer: https://www.google.com/"') === '200'); open('/events', UA, '-H "referer: http://localhost:8799/" -H "sec-fetch-site: same-origin"'); open('/zh_TW/events', PHONE); open('/nothing-here'); open('/', 'curl/8');
 await new Promise((r) => setTimeout(r, 900));
+{ const x = (await web('a')).j; ok('nobody counts before a sign of life', x.daily.at(-1).visitors === 0 && x.daily.at(-1).robots === 2 && x.sources.length === 0 && x.latest.length === 0, x.daily); }
+const here = (ua, m = 'POST') => execSync(`curl -s -o /dev/null -w "%{http_code}" -X ${m} -A "${ua}" ${B}/api/here`).toString(); ok('sign of life', here(UA) === '204' && here(PHONE) === '204' && here('curl/8.0 long enough to be one') === '204'); await new Promise((r) => setTimeout(r, 700));
 ok('needs a login', (await web('')).s === 401); ok('not for freelancers', (await web('f')).s === 403 && (await post('/api/portal/do', { action: 'web.sync' }, 'f')).s === 403); ok('only known periods', (await web('a', 5)).s === 400);
 let r = await web('a'); const today = r.j.daily?.at(-1);
 ok('counted', r.s === 200 && today.visitors === 2 && today.views === 3, r.j); ok('pages', r.j.pages[0].name === '/events' && r.j.pages[0].visitors === 2, r.j.pages); ok('sources', r.j.sources.map((x) => x.name).sort().join() === 'Direct,Google', r.j.sources);
+ok('details of a source', r.j.bySource.find((x) => x.name === 'Google')?.views === 2 && r.j.bySource.find((x) => x.name === 'Google').pages[0].name === '/', r.j.bySource); ok('the way through the site', r.j.latest.length === 2 && r.j.latest.some((x) => x.source === 'Google' && x.pages.join() === '/,/events') && !JSON.stringify(r.j.latest).includes('visitor'), r.j.latest);
 const rows = sql('SELECT * FROM visits'); ok('no address saved', !/127\.0\.0\.1|::1|Mozilla/.test(rows)); ok('one secret', JSON.parse(sql("SELECT count(*) n FROM web WHERE key LIKE 'salt:%'"))[0].results[0].n === 1);
 
 // ---- Search Console

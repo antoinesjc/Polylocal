@@ -1,6 +1,7 @@
 // Website statistics for the admin: visits, counted here on the server, and Google Search Console, read once a day.
 //
-// Counting uses no cookie and no script on the page, so nothing is stored on or read from the visitor's device, and no notice has to ask for permission.
+// Counting uses no cookie, and nothing is stored on the visitor's device. A script on the page only says once that somebody is there (moved, scrolled, tapped or typed),
+// because most visits are robots that pretend to be a browser. It sends no other information (sawPerson below, site-client.js).
 // The IP address and browser name are turned into a code with a secret that is thrown away every day. Neither is saved, and nobody can be followed from one day to the next.
 import { now, sha, token, Refuse } from './lib.js';
 
@@ -15,7 +16,7 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|monito
 const HOSTING = /amazon|aws|google (?:cloud|llc)|microsoft|digitalocean|ovh|hetzner|linode|vultr|constant company|contabo|leaseweb|scaleway|alibaba|aliyun|tencent|huawei cloud|oracle/i;
 const NAMES = [[/(^|\.)google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/, 'Google'], [/(^|\.)bing\.com$/, 'Bing'], [/(^|\.)baidu\.com$/, 'Baidu'], [/(^|\.)yahoo\.[a-z.]+$/, 'Yahoo'], [/(^|\.)duckduckgo\.com$/, 'DuckDuckGo'], [/(^|\.)naver\.com$/, 'Naver'], [/(^|\.)ecosia\.org$/, 'Ecosia'],
   [/(^|\.)(chatgpt\.com|openai\.com)$/, 'ChatGPT'], [/(^|\.)perplexity\.ai$/, 'Perplexity'], [/(^|\.)claude\.ai$/, 'Claude'], [/^copilot\.microsoft\.com$/, 'Copilot'], [/(^|\.)deepseek\.com$/, 'DeepSeek'],
-  [/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\.android$|^linkedin$/, 'LinkedIn'], [/(^|\.)instagram\.com$|^instagram$/, 'Instagram'], [/(^|\.)(facebook\.com|fb\.com)$|^facebook$/, 'Facebook'], [/(^|\.)threads\.(net|com)$/, 'Threads'], [/^t\.co$|(^|\.)(x|twitter)\.com$/, 'X'], [/(^|\.)youtube\.com$/, 'YouTube'], [/(^|\.)line\.me$/, 'LINE'], [/(^|\.)(weixin|wechat)\.(qq\.)?com$|^weixin\.qq\.com$/, 'WeChat'], [/(^|\.)xiaohongshu\.com$/, 'Xiaohongshu']];
+  [/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\.android$|^linkedin$/, 'LinkedIn'], [/(^|\.)instagram\.com$|^instagram$/, 'Instagram'], [/(^|\.)(facebook\.com|fb\.com)$|^facebook$/, 'Facebook'], [/(^|\.)threads\.(net|com)$/, 'Threads'], [/^t\.co$|(^|\.)(x|twitter)\.com$/, 'X'], [/(^|\.)youtube\.com$/, 'YouTube'], [/(^|\.)line\.me$/, 'LINE'], [/(^|\.)(weixin|wechat)\.(qq\.)?com$|^weixin\.qq\.com$/, 'WeChat'], [/(^|\.)(xiaohongshu\.com|xhslink\.com)$|^xiaohongshu$/, 'Xiaohongshu'], [/^threads$/, 'Threads'], [/^line$/, 'LINE'], [/^wechat$/, 'WeChat'], [/^whatsapp$|(^|\.)whatsapp\.com$/, 'WhatsApp'], [/^email$/, 'Email'], [/^newsletter$/, 'Newsletter'], [/^qr code$/, 'QR code'], [/^partner$/, 'Partner']];
 const MAILS = /^(mail\.google\.com|com\.google\.android\.gm|outlook\.[a-z.]+|mail\.yahoo\.com|mail\.qq\.com)$/;
 export function sourceName(host) {
   const h = String(host || '').toLowerCase().replace(/^www\./, ''); if (!h) return 'Direct';
@@ -36,7 +37,9 @@ export function visit(request, url, status) {
   let from = ''; try { const r = new URL(h('referer')); from = /^(https?|android-app):$/.test(r.protocol) ? r.hostname : ''; } catch {}
   const inside = h('sec-fetch-site') === 'same-origin' || OWN.test(from) || from === url.hostname;
   const utm = (url.searchParams.get('utm_source') || '').trim(), said = /^[\w .-]{1,40}$/.test(utm) ? utm : '';
-  return { path: path.slice(0, 200), lang: m ? m[1].toLowerCase() : 'en', entry: inside ? 0 : 1, source: inside ? '' : sourceName(said || from), device: /mobi|android|iphone|ipad/i.test(ua) ? 'Phone or tablet' : 'Computer' };
+  const word = (k) => { const x = (url.searchParams.get(k) || '').trim(); return /^[\p{L}\p{N} ._-]{1,60}$/u.test(x) ? x : ''; };
+  let ref = ''; try { const r = new URL(h('referer')); if (!inside && r.protocol === 'https:' && r.pathname.length > 1) ref = `${r.hostname.replace(/^www\./, '')}${r.pathname}`.slice(0, 200); } catch {} // never what stands after the question mark
+  return { ref, camp: inside ? '' : word('utm_campaign'), path: path.slice(0, 200), lang: m ? m[1].toLowerCase() : 'en', entry: inside ? 0 : 1, source: inside ? '' : sourceName(said || from), device: /mobi|android|iphone|ipad/i.test(ua) ? 'Phone or tablet' : 'Computer' };
 }
 
 let salt = { date: '', value: '' };
@@ -45,13 +48,19 @@ async function secret(db, date) {
   await db.batch([db.prepare('INSERT OR IGNORE INTO web (key,value) VALUES (?,?)').bind(`salt:${date}`, JSON.stringify(token())), db.prepare("DELETE FROM web WHERE key>='salt:' AND key<?").bind(`salt:${date}`)]);
   salt = { date, value: await read(db, `salt:${date}`) }; return salt.value;
 }
+const who = async (request, db, date) => (await sha(`${await secret(db, date)}|${request.headers.get('cf-connecting-ip') || ''}|${request.headers.get('user-agent')}`)).slice(0, 16);
+// The page says that somebody is there. Only today's visits of the same device are marked.
+export async function sawPerson(request, env) {
+  const ua = request.headers.get('user-agent') || ''; if (ua.length < 20 || BOT.test(ua)) return;
+  const date = day(now()); await env.PORTAL.prepare('UPDATE visits SET human=1 WHERE date=? AND visitor=? AND human=0').bind(date, await who(request, env.PORTAL, date)).run();
+}
 export async function countVisit(request, env, url, status) {
   const v = visit(request, url, status); if (!v) return;
   const cf = request.cf || {}; if (env.PORTAL_DEV !== '1' && HOSTING.test(cf.asOrganization || '')) return;
-  const db = env.PORTAL, date = day(now()), ip = request.headers.get('cf-connecting-ip') || '';
-  const visitor = (await sha(`${await secret(db, date)}|${ip}|${request.headers.get('user-agent')}`)).slice(0, 16), country = /^[A-Z]{2}$/.test(cf.country || '') ? cf.country : '';
+  const db = env.PORTAL, date = day(now());
+  const visitor = await who(request, db, date), city = String(cf.city || '').slice(0, 60), country = /^[A-Z]{2}$/.test(cf.country || '') ? cf.country : '';
   // Nobody reads 200 pages in a day
-  await db.prepare('INSERT INTO visits (date,visitor,path,lang,entry,source,country,device) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM visits WHERE date=? AND visitor=?)<200').bind(date, visitor, v.path, v.lang, v.entry, v.source, country, v.device, date, visitor).run();
+  await db.prepare('INSERT INTO visits (date,visitor,path,lang,entry,source,country,device,ref,camp,city,human) SELECT ?,?,?,?,?,?,?,?,?,?,?,coalesce((SELECT max(human) FROM visits WHERE date=? AND visitor=?),0) WHERE (SELECT count(*) FROM visits WHERE date=? AND visitor=?)<200').bind(date, visitor, v.path, v.lang, v.entry, v.source, country, v.device, v.ref, v.camp, city, date, visitor, date, visitor).run();
 }
 
 // ---------- Google Search Console ----------
@@ -105,13 +114,24 @@ export async function webState(env, days) {
   if (![7, 28, 90, 365].includes(days)) throw new Refuse('invalid');
   const db = env.PORTAL, to = day(now()), from = add(to, 1 - days), before = add(from, -days), T = (d) => Date.parse(`${d}T00:00:00Z`) / 1000;
   const g = (await read(db, 'gsc')) || {}, gTo = (await db.prepare("SELECT max(date) d FROM gsc WHERE dim='total'").first()).d || to, gFrom = add(gTo, 1 - days);
-  const by = (col, more = '') => db.prepare(`SELECT ${col} name,count(DISTINCT date||visitor) visitors,count(*) views FROM visits WHERE date>=? ${more} GROUP BY ${col} ORDER BY visitors DESC,views DESC LIMIT 15`).bind(from);
+  const by = (col, more = '') => db.prepare(`SELECT ${col} name,count(DISTINCT date||visitor) visitors,count(*) views FROM visits WHERE date>=? AND human=1 ${more} GROUP BY ${col} ORDER BY visitors DESC,views DESC LIMIT 15`).bind(from);
   const found = (dim) => db.prepare('SELECT name,sum(clicks) clicks,sum(imps) imps,sum(pos)/max(sum(imps),1) pos FROM gsc WHERE dim=? AND date>=? GROUP BY name ORDER BY clicks DESC,imps DESC LIMIT 15').bind(dim, gFrom);
   const did = ['audits', 'trainings', 'seats', 'subscribers'].map((t) => db.prepare(`SELECT '${t}' name,sum(created>=?) n,sum(created<?) old FROM ${t} WHERE created>=?`).bind(T(from), T(from), T(before)));
-  const r = (await db.batch([db.prepare('SELECT min(date) d FROM visits'), db.prepare('SELECT date,count(DISTINCT visitor) visitors,count(*) views FROM visits WHERE date>=? GROUP BY date ORDER BY date').bind(before),
+  const r = (await db.batch([db.prepare('SELECT min(date) d FROM visits'), db.prepare('SELECT date,count(DISTINCT CASE WHEN human=1 THEN visitor END) visitors,sum(human) views,count(DISTINCT CASE WHEN human=0 THEN visitor END) robots FROM visits WHERE date>=? GROUP BY date ORDER BY date').bind(before),
     by('path'), by('source', 'AND entry=1'), by('country'), by('lang'), by('device'), ...did,
-    db.prepare("SELECT date,clicks,imps,pos FROM gsc WHERE dim='total' AND date>=? ORDER BY date").bind(add(gFrom, -days)), db.prepare("SELECT min(date) d FROM gsc WHERE dim='total'"), found('query'), found('page'), found('country')])).map((x) => x.results);
-  return { days, from, to, since: r[0][0].d || '', daily: r[1], pages: r[2], sources: r[3], countries: r[4], langs: r[5], devices: r[6], did: [7, 8, 9, 10].map((i) => ({ name: r[i][0].name, n: r[i][0].n || 0, old: r[i][0].old || 0 })),
+    db.prepare("SELECT date,clicks,imps,pos FROM gsc WHERE dim='total' AND date>=? ORDER BY date").bind(add(gFrom, -days)), db.prepare("SELECT min(date) d FROM gsc WHERE dim='total'"), found('query'), found('page'), found('country'),
+    // For each source: how much people read, and the first page, place, campaign and exact page they came from
+    db.prepare("SELECT f.source name,count(DISTINCT f.date||f.visitor) visitors,count(v.id) views FROM (SELECT date,visitor,source,min(id) id FROM visits WHERE date>=? AND human=1 AND entry=1 GROUP BY date,visitor) f JOIN visits v ON v.date=f.date AND v.visitor=f.visitor GROUP BY f.source ORDER BY visitors DESC LIMIT 25").bind(from),
+    ...['path', 'country', 'city', 'camp', 'ref'].map((c) => db.prepare(`SELECT source,${c} name,max(country) country,count(DISTINCT date||visitor) n FROM visits WHERE date>=? AND human=1 AND entry=1 AND ${c}<>'' GROUP BY source,${c} ORDER BY n DESC LIMIT 200`).bind(from)),
+    db.prepare('SELECT date,visitor,path,lang,entry,source,ref,camp,country,city,device FROM visits WHERE human=1 AND date||visitor IN (SELECT date||visitor FROM visits WHERE date>=? AND human=1 GROUP BY date,visitor ORDER BY max(id) DESC LIMIT 40) ORDER BY id').bind(from)])).map((x) => x.results);
+  const part = (i, s) => r[i].filter((x) => x.source === s).slice(0, 6).map(({ name, country, n }) => ({ name, country, n }));
+  const seen = {}; for (const { visitor, ...x } of r[22]) { // one line for each visitor, the pages in the order they were opened
+    const k = `${x.date}${visitor}`; (seen[k] ||= { date: x.date, source: x.source || 'Direct', ref: x.ref, camp: x.camp, country: x.country, city: x.city, device: x.device, pages: [] }).pages.push(x.path);
+    if (x.entry && seen[k].source === 'Direct' && x.source !== 'Direct') Object.assign(seen[k], { source: x.source, ref: x.ref, camp: x.camp });
+    const v = seen[k]; delete seen[k]; seen[k] = v; // the newest visitor last
+  }
+  const latest = Object.values(seen).reverse().map((x) => ({ ...x, more: Math.max(0, x.pages.length - 12), pages: x.pages.slice(0, 12) }));
+  return { latest, bySource: r[16].map((s) => ({ ...s, pages: part(17, s.name), countries: part(18, s.name), cities: part(19, s.name), camps: part(20, s.name), refs: part(21, s.name) })), days, from, to, since: r[0][0].d || '', daily: r[1], pages: r[2], sources: r[3], countries: r[4], langs: r[5], devices: r[6], did: [7, 8, 9, 10].map((i) => ({ name: r[i][0].name, n: r[i][0].n || 0, old: r[i][0].old || 0 })),
     google: { on: !!env.GOOGLE_KEY, at: g.at || 0, good: g.good || 0, error: g.error || '', site: g.site || '', from: gFrom, to: gTo, since: r[12][0].d || '', daily: r[11], queries: r[13], pages: r[14], countries: r[15] } };
 }
 export const WEB = {
